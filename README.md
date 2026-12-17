@@ -11,7 +11,7 @@ same sampling window. Some records describe the same stop.
 ## Build the paper
 
 From the repository root with uv, XeLaTeX, BibTeX and latexmk installed,
-run `make manuscript` to compile the paper using saved exhibits or
+run `make` to compile the paper using saved exhibits or
 `make paper` to regenerate the analysis first. Neither command submits
 inference jobs. `make check` builds the paper and runs tests and lint.
 
@@ -42,15 +42,14 @@ flags before geographic analysis.
 | `data/frames/` | Original JPEGs extracted from the GoPro recordings, stored locally |
 | `data/exif/` and `data/gps/` | Camera metadata and telemetry for 192 videos |
 | `data/samples/` | Sample membership and seed, with references to the source images |
-| `data/annotations/readings/` | Earlier OCR exports and location metadata |
-| `data/annotations/human/` and `data/annotations/models/` | Local human reviews, paid batch responses, costs, checkpoints and verified Astra readings |
+| `data/annotations/human/` and `data/annotations/batches/` | Original human reviews, batch records by model and legacy OCR inputs |
+| `data/annotations/` | Verified meter readings in `readings.parquet`, matched reviews in `validation.parquet` and estimated OpenAI spending in `costs.csv` |
 | `data/rider/` | Rider observations, fixed road labels and local air measurements |
 | `data/derived/` | Rebuildable intermediate files |
 
-Run `make images` to recreate the 720p JPEGs and manifest from the originals.
-`make verify-images` also checks the images against saved Astra responses and
-rebuilds the validated annotation files. Neither command calls a model.
-`make clean` removes LaTeX auxiliary files only.
+The paper uses the two saved Parquet files. Human exports, OpenAI jobs and
+generated datasets stay local. The [annotation guide](scripts/DELHI.md#meter-annotation)
+covers offline reconstruction, blind review and recovery of interrupted jobs.
 
 ### Raw Video (Harvard Dataverse)
 
@@ -88,9 +87,9 @@ Raw GoPro recordings with embedded GPS telemetry:
 
 ## Rider data
 
-[The rider export](data/rider/readings.json) contains 459 usable stops from 465 submissions. Run `make rider`
-with the original local manifest and neighboring route tool to reproduce it
-offline before matching air measurements and videos. See [rider provenance](scripts/DELHI.md#rider-noise-records)
+[The rider export](data/rider/readings.json) contains 459 usable stops from 465 submissions.
+`make paper` rebuilds it offline before matching air measurements and videos.
+See [rider provenance](scripts/DELHI.md#rider-noise-records)
 and [air measurements](scripts/DELHI.md#include-the-rider-air-measurements).
 
 ## License

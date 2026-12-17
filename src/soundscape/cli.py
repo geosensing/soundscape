@@ -311,7 +311,7 @@ def sample_frames_cmd(manifest_path, output_dir, frames_per_video, seed, start_s
     "output_dir",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output directory for readings (default: data/annotations/readings)",
+    help="Output directory for readings (default: data/annotations/batches/legacy)",
 )
 @click.option(
     "--model",
@@ -370,7 +370,7 @@ def ocr_readings_cmd(manifest_path, sample_manifest, output_dir, model, batch_id
     "readings_path",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to readings.json (default: data/annotations/readings/readings.json)",
+    help="Path to readings.json (default: data/annotations/batches/legacy/readings.json)",
 )
 @click.option(
     "--output",
@@ -542,7 +542,7 @@ def viewer_cmd(readings_path, output_path):
     "readings_pattern",
     type=str,
     required=True,
-    help="GoPro readings pattern (e.g., 'data/annotations/readings/delhi_*.json')",
+    help="GoPro readings (e.g., 'data/annotations/batches/legacy/delhi_*.json')",
 )
 @click.option(
     "--output",

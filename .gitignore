@@ -6,8 +6,11 @@
 /data/frames/
 /data/frames_720p/
 /data/annotations/human/
-/data/annotations/models/
-/data/annotations/readings/*.html
+/data/annotations/batches/*
+!/data/annotations/batches/legacy/
+/data/annotations/batches/legacy/*.html
+/data/annotations/*.parquet
+/data/annotations/costs.csv
 /data/archives/
 /ms/*.aux
 /ms/*.log

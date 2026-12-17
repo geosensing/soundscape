@@ -506,7 +506,7 @@ def process(
     config = load_config()
 
     if output_dir is None:
-        output_dir = Path(config["output_dir"]) / "annotations" / "readings"
+        output_dir = Path(config["output_dir"]) / "annotations" / "batches" / "legacy"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model_short = model.replace("claude-", "").replace("gemini-", "").replace("-4-5", "")

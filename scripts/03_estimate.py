@@ -144,7 +144,9 @@ def study_data():
     days = paired(r, "high")
     air = a[a.exclude_laptop_photo.eq(False)]
     pair = air[air.noise_id.isin(r.stop_id)]
-    rev = pd.read_csv("data/annotations/models/astra_review.csv")
+    rev = pd.read_parquet("data/annotations/validation.parquet").dropna(
+        subset=["review_db"]
+    )
     z = u[u.lat.eq(0)]
     good = u[u.location_status.eq("within_50m")]
     major = good.group.eq("major")
@@ -201,8 +203,8 @@ def study_data():
         HighCoverage=c.coverage.ge(0.8).sum(),
         CleanMed=c.loc[c.coverage.ge(0.8), "median"].median(),
         Review=len(rev),
-        Overlap=rev.decibel.count(),
-        Close=rev.abs_error.le(1).sum(),
+        Overlap=rev["gpt-6.3-astra"].count(),
+        Close=rev["gpt-6.3-astra"].sub(rev.review_db).abs().le(1).sum(),
         AirN=len(air),
         PM=air.pm25.median(),
         Pairs=len(pair),

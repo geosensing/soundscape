@@ -2,94 +2,60 @@
 
 Run from the soundscape root. For the paper, start with
 [Noise summaries and location checks](#noise-summaries-and-location-checks).
-Only the historical annotation steps below require the JPEGs. Run `make images`
-to regenerate them from `data/frames/` before opening a review or running
-a model. The original Gemini export has a frame assignment problem. The paper
-uses Astra readings verified against the actual images.
 
-## Check the old assignments offline
+## Meter annotation
 
-```sh
-python3 scripts/delhi_recovery.py
-```
-
-The script reads the full May 23 JSON, the June 12 review CSV and the separate
-192-frame Gemini sample. In data/annotations/models/candidates.csv, rows are
-zero-based positions in the original full JSON. A source row is a hypothesis
-about where the reading for this frame ended up. A blank source means no
-assignment. A blank candidate with a source means the model recorded no number.
-
-For each 100 consecutive frames, search for saved readings that match explicit
-review entries at the same offsets. The last batch contains 28 frames, so
-test both possible alignments. Require three exact matches and a lead of two
-over the next candidate. Drop any block overlapping another unique proposal
-with two or more matches. The final short block is left unresolved. This
-cannot detect every within-block swap. The sample column excludes all 500
-review frames and tests agreement with another run of the same model.
-No candidates enter the OpenAI run.
-
-## Read the displays again
-
-On this Mac, double-click [Run-Delhi.command](../Run-Delhi.command) in Finder
-to start or resume the paid run in Terminal. It uses Homebrew Python and the
-Terminal session's OPENAI_API_KEY. Leave the Mac open and connected. Check
-data/annotations/models/run.log for progress. A second launch cannot submit
-while the first process holds the run lock. The launcher checks for the
-expected unauthorized response to a credential-free request before upload.
-Run `./Run-Delhi.command --dry-run` to check the images without sending any.
-
-The equivalent Python commands are below.
+The paper uses the completed Delhi archive. No separate annotation step
+is required. To reproduce the transcription and validation results from
+the saved responses, run these commands from the project root.
 
 ```sh
-uv run scripts/delhi_batch.py
-uv run scripts/delhi_batch.py --submit
-uv run scripts/delhi_batch.py --submit --production
+uv run soundscape downsample
+uv run --with pyarrow python scripts/validate.py
 ```
 
-The first command checks the inputs and builds batches in memory without
-submitting them. The second requires OPENAI_API_KEY for the organization with
-the grant. Check its balance and expiration before submission. Each request
-sends one 720p JPEG, a frame identifier, and the transcription instructions.
-No review answer or GPS table is included. The last command reuses completed
-jobs and processes the remaining frames with the selected model. It also works
-from a fresh start. Keep the same output directory and run one process at a time.
+The first command restores missing 720p JPEGs from `data/frames/`.
+The second requires no API key. It checks image hashes, model names,
+batch IDs, counts and costs. All paths below are under `data/annotations/`.
 
-Start with GPT-5.4 mini. Ten frames check the response format and token use.
-The other 490 complete the review. Only 468 entries contain explicit readings.
-The form carried the original answer forward for the other 32. A model must
-get at least 445 of 468 within 1 dB and miss by more than 5 dB on at most
-four. An unreadable answer counts against accuracy. Only if mini fails these
-criteria does GPT-5.4 get the same review. If both fail, stop before production.
-A malformed or incomplete batch stops the run without escalating. Out-of-range
-review numbers remain in the comparison so their errors can be counted. Any
-value outside 30 to 130 dB disqualifies that model because the review rows
-will enter the final file. Production rejects out-of-range values outright.
-The reviewers saw the old readings and the comparison set selects the model.
-It cannot provide a blind estimate of final accuracy.
+| Path | Contents |
+|---|---|
+| `human/first_review.csv` and `human/second_review.csv` | Unedited exports. Join the historical paths by the unique JPEG filename. |
+| `batches/astra/`, `batches/sol/`, `batches/gpt54/` | Provider responses, request digests, tickets, status and usage for 31 jobs |
+| `batches/legacy/` | Original Gemini inventory, geocoded metadata and earlier OCR exports |
+| `readings.parquet` | One verified Astra result for each of 12,728 frames, including abstentions |
+| `validation.parquet` | One row per image in the 500-frame human draw, in original draw order |
+| `costs.csv` | One row per OpenAI batch. Join on `batch_id`. The folder is relative to `batches/`. |
 
-Check comparison.csv and scores.json in data/annotations/models. Each score lists
-the number within 1 dB, the number off by more than 5 dB and the denominator.
-Each job saves its ID, input digest, raw results, and estimated cost from usage.
-No automatic retries. If a job ticket lacks an ID, reconcile the input file
-and digest with the provider before restoring the ID. Deleting tickets risks
-double billing. A partial batch stops the run. Preserve all results for review.
+The ledger estimates spending using the historical rates and token usage.
+It excludes earlier non-OpenAI jobs. The original Gemini export had frame
+assignment errors. Only its frame identities and metadata enter the new
+transcription. See the [archived diagnostic](https://github.com/geosensing/soundscape/blob/c309b66/scripts/delhi_recovery.py).
 
-At 1280 by 720, 40 by 23 patches times 1.2 gives 1,104 image tokens.
-The reservation allows 2,048 total input tokens and 64 output tokens per frame.
-The mini review reserves $0.46. Including review and production, the full run
-reserves $11.61 if mini passes or $39.15 if GPT-5.4 passes after mini fails.
-The selected model reuses its 500 review predictions. The $40 local limit
-covers this directory only. It cannot check the grant or prevent other usage.
-Recheck [rates](https://developers.openai.com/api/docs/pricing) and
-[image accounting](https://developers.openai.com/api/docs/guides/images-vision)
-before reuse. The 25 production jobs run sequentially. Each
-[Batch job](https://developers.openai.com/api/docs/guides/batch) can take 24 hours.
+In `validation.parquet`, `review_db` is blank for the 32 untouched entries.
+A blank `second_status` means no second review. An explicit unreadable
+response has status `unreadable`. Model columns use the exact model IDs.
+`astra_pilot` identifies the 345 images in the original comparison even
+though Astra eventually read the full sample. `sol_repeated` identifies
+the 100 images assigned two additional draws. A blank draw in that subset
+indicates abstention. The comparison summaries go to `data/derived/`.
 
-The final openai.json keeps the original frame order and GPS. Responses are
-joined by filename and image digest. The script stops on missing or duplicate
-IDs, incomplete responses, invalid values, unexpected token use or more than
-15% unreadable production images in a job. Inspect disagreements and missing
-displays before rebuilding any geographic analysis.
+### Interrupted batches only
+
+Run `uv run python scripts/annotate.py` to check the archive locally.
+A complete run reports zero pending jobs and zero new frames.
+The planner reuses the 345 saved pilot results, then follows the original
+order in groups of up to 600. A deliberate null is a completed transcription.
+Only rejected request IDs qualify for the retry group.
+
+To recover a pending provider job, run
+`uv run --with 'openai>=2.14,<3' python scripts/annotate.py collect`.
+This downloads existing jobs and never submits requests. The separate
+`submit` mode of the same script can spend money. It sends up to ten
+outstanding batches at a time, accounting for unfinished jobs against the
+historical $99 local ceiling. Check current prices and available credit before
+any new run. An upload ticket without a batch ID needs reconciliation with
+the provider before continuing. Never delete a ticket to trigger a retry.
 
 ## Rider noise records
 
@@ -105,7 +71,7 @@ both reproduce the original 465 submissions from the manifest and the saved
 location cache. The plain and geocoded exports agree on all IDs, times,
 coordinates and meter readings. Only the geocoded export provides road labels.
 
-Run `make rider` to rebuild `data/rider/readings.json` offline. This runs
+Run `make paper` to rebuild `data/rider/readings.json` offline. This runs
 the route tool's exporter in a temporary directory and then applies the
 Delhi rules in `scripts/00_prepare_rider.py` before any matching. The
 manifest, logs and photographs remain unchanged.
@@ -134,7 +100,7 @@ keeps the road classifications fixed as the map changes.
 
 ## Include the rider air measurements
 
-Run `make analysis` from the project root with the neighboring
+Run `make paper` from the project root with the neighboring
 streetaqi and missing-women-rider-route-tool checkouts available. This is
 an offline join. The script checks each air ID, reading, timestamp and photo
 against the rider export. The raw field called co contains the values stored
@@ -158,13 +124,13 @@ values remain missing. No air photos leave the machine.
 
 ## Verify the sample and read disagreements blind
 
-Run `python3 scripts/delhi_review.py` after the comparison. It checks that
+After restoring the JPEGs, run `uv run python scripts/review.py`. It checks that
 shuffling the original JSON rows with Python seed 42 reproduces every reviewed
 frame in order. The first 500 include the ten used to check the API. Every
 frame had equal draw probability. Longer videos supplied more frames, and
 the 468 explicitly entered values are a subset selected during review.
 
-Open data/annotations/models/review.html in place. It reads original JPEGs by
+Open `data/derived/review.html` in place. It reads original JPEGs by
 relative path. Click to zoom around the pointer. Enter the number and press
 Enter to advance, or use Unreadable. Back and Compare reveal the old answers
 after a decision. Export a CSV before closing the browser. A separate browser
@@ -176,20 +142,15 @@ ten checks. Positions 78–117 include the remaining 34 readings where either
 model was missing or more than 1 dB off, and six checks. Positions 118–149
 cover the 32 without explicit entries. The rest complete the frame sample.
 The ordering depends only on the two GPT-5.4 runs. This targeted first pass
-cannot estimate overall accuracy. review_order.csv contains the answers and
-should be consulted after independent entry. Join exports by frame_path.
-
-Run `uv run scripts/delhi_batch.py --sol-review --submit` to reproduce the
-GPT-6.2 Sol comparison using the same images. Sol uses low reasoning effort
-because it does not accept none. This path cannot start production. Run the
-review builder again to include Sol in the same order. Existing results are
-reused by input hash. Sol estimates include the separate cache write rates.
+cannot estimate overall accuracy. The `position` field in
+`validation.parquet` gives this order. Join exports by image filename.
 
 ## Compare fresh readings
 
-Run `python3 scripts/delhi_reread.py /path/to/delhi-second-readings.csv`.
-The folder named from the export hash retains the original, the matched
-rows and the agreement counts. Each sensitivity check drops the first 5,
+Run `uv run python scripts/review.py /path/to/delhi-second-readings.csv`.
+This archives a new review separately. The published comparison always uses the original second export.
+Additional imports go to `human/` under a name derived from the file hash.
+Agreement counts go to `data/derived/`. Each sensitivity check drops the first 5,
 10 or 16 positions in the review queue. The browser export contains no
 timestamps, so this may differ from actual entry order. Numeric agreement
 uses all readable second entries, with missing predictions counted as
@@ -200,13 +161,8 @@ extrapolate from the deliberately difficult first group to all frames.
 
 The Astra run used the same ten pilot frames, then the first 335 remaining
 frames in the original shuffled order. Review batches use low reasoning and
-128 output tokens after the pilot used 13 to 57. Only validation is enabled.
-The two saved batches cost about $2.16 including cache writes. Rerun the
-offline comparison with the same second reading export.
-
-```sh
-python3 scripts/delhi_compare.py data/annotations/models/reread-77a0247ac308/export.csv
-```
+128 output tokens after the pilot used 13 to 57. The two saved batches cost about $2.16 including cache writes.
+Validation replays them locally.
 
 The comparison uses the shared frame IDs. Missing predictions count against
 agreement within 1 dB and are reported separately from numerical errors above
@@ -231,17 +187,10 @@ prompt, image, model and low reasoning effort. Their total output allowance
 is 96 tokens instead of 1,024 given the prior maximum of 58. They are
 repeated calls. Independence of their errors is an empirical question.
 
-From soundscape, use the following commands. Without --submit the first
-script checks the old readings and constructs the requests offline. With
---submit it reuses saved results when present and otherwise sends 200
-requests to OpenAI. The second script is offline.
+Validation uses the 200 saved responses in `sol-repeat` and the original
+Sol draw. It never requests new draws.
 
-```sh
-python3 scripts/delhi_repeat.py --submit
-python3 scripts/delhi_votes.py
-```
-
-In data/annotations/models/sol_votes.csv, majority requires two identical
+In `data/derived/sol_vote_scores.csv`, majority requires two identical
 numbers, median requires three numbers, and consensus averages the closest
 pair if they are at most 1 dB apart. Equally close pairs get equal weight.
 Keep missing results blank. The score file reports agreement within 1 dB
@@ -252,56 +201,16 @@ on a deliberately selected subset. No values replace the original series.
 
 ## Full Astra run
 
-The selected production model is GPT-6.3 Astra. The selection followed the
-model comparison. It did not pass the original automatic acceptance criteria.
-On the 322 overlapping frames with an explicit first review, 279 Astra
-answers were within 1 dB, seven missed by more than 5 dB and 31 were blank.
-These readings are model annotations. In particular, the roughly 15% missing
-in the initial 345 images warrant examining the settings in which readings
-are absent before estimating noise exposure.
-
-From the soundscape root, use these commands for the full run.
-
-```sh
-uv run scripts/delhi_astra.py
-uv run scripts/delhi_astra.py --submit
-uv run scripts/delhi_check.py
-```
-
-The first command builds requests in memory and checks sizes. The second
-is a paid operation if any jobs are still missing. It reuses the original 345
-Astra image responses and the tickets for all subsequent jobs. Keep all job
-directories intact. Each new batch contains up to 600 JPEGs. Limit the
-number of outstanding jobs to ten. The $99 local limit includes estimated
-spending on prior comparisons and the full reservation for pending batches.
-The 128-token output allowance and 1,280-token input reservation include
-room above the measured review usage. The reservation charges a 30-minute
-cache write for every input token. No client-side spending check accounts
-for other applications using the same grant. The worker uses the study's
-fixed frame inventory and 720p files. Keep both unchanged when resuming.
-
-Once every job has a ticket, resume with
-`uv run scripts/delhi_astra.py --collect && uv run scripts/delhi_check.py`.
-This checks each request digest and only downloads existing jobs. The 35%
-unreadable threshold stops paid submissions. Downloading already paid
-results continues even if a video shows no meter. Inspect the counts in
-each usage.json before analysis.
-
-In data/annotations/models the final astra_all.csv and astra_all.json contain
-one record per original frame. The checker validates the order, reads the
-raw response by the filename and image hash, and reconciles usage with
-each job. It adds road information from the existing geocoded file by
-checking the original frame and GPS fields, then writes astra_all.parquet
-and astra_costs.csv. Use the final tables instead of astra_progress files,
-which are interim checkpoints.
+The archive covers 12,728 images from 192 videos. Each custom ID combines
+the JPEG filename stem with the first 16 hex characters of its SHA-256
+digest. The validator joins by ID regardless of response order, checks
+the original frame and GPS fields and writes the full digest in Parquet.
 
 | Field | Meaning |
 |---|---|
 | raw_db | Meter transcription in dB, blank if the model abstained |
 | decibel | Numeric reading in the study range of 30 through 130 dB |
 | status | ok, display_unreadable or out_of_range |
-| confidence | Empty in CSV and JSON because the model was not asked for a probability |
-| job | Directory containing the raw response and job ticket |
 | batch_id | Provider batch identifier in Parquet |
 | sha256 | Digest of the exact JPEG in Parquet |
 
@@ -311,17 +220,16 @@ whereas an explicit null transcription counts as a completed annotation.
 
 The completed run recovered four rejected requests from batches 005 and
 006 in astra-retry-001. Keep output.jsonl and errors.jsonl for those two
-original jobs. The collector checks the retry payload against the rejected
-IDs. The checker writes astra_review.csv for the 468 explicit first readings,
-sorted by absolute difference from Astra. second_db records later targeted
-rereadings separately. Neither review changes the model output.
+original jobs. The validator checks the retry results against the rejected
+IDs. In `validation.parquet`, 468 frames have explicit first readings.
+`second_db` records later targeted rereadings separately. Neither review changes the model output.
 
 ## Noise summaries and location checks
 
-From soundscape run `make analysis`. The numbered scripts use the existing local StreetScope
+From soundscape run `make paper`. The numbered scripts use the existing local StreetScope
 Delhi GPS index and its separate day 8 CSV, the GoPro EXIF dumps,
-the route plan in the neighboring rider tool, `data/annotations/models/astra_all.parquet`,
-`data/annotations/models/astra_review.csv`, `data/rider/rider_stops.csv` and
+the route plan in the neighboring rider tool, `data/annotations/readings.parquet`,
+`data/annotations/validation.parquet`, `data/rider/rider_stops.csv` and
 `data/rider/readings.json`. Stage 01 reads the rider JSON directly and checks
 coordinates and both meter values against the field export for every retained ID.
 Use data/derived/frames.parquet for elapsed_s. Original

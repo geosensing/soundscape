@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("data/annotations/models")
+ROOT = Path("data/annotations")
 OUT = Path("data/derived")
 ROAD_GROUP = dict.fromkeys(["trunk", "primary", "secondary"], "major") | {
     "residential": "local"
@@ -196,7 +196,7 @@ def match(x, a, roads):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    x = pd.read_parquet(ROOT / "astra_all.parquet")
+    x = pd.read_parquet(ROOT / "readings.parquet")
     linked, roads = prepare_riders()
     u = match(x, linked, roads)
     end = x.groupby("video_id").frame_number.max() / u.VideoFrameRate
