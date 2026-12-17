@@ -1,13 +1,14 @@
 .DS_Store
-/data/delhi
-/data/rider
-/output/frames
-/output/rider/analysis
-!/output/rider/*.json
-/src/soundscape/__pycache__
-/output/samples/*.jpg
-/output/frames_720p
-/data/archives
+/data/delhi/
+/data/rider/*
+!/data/rider/readings.json
+!/data/rider/location_cache.json
+/data/frames/
+/data/frames_720p/
+/data/annotations/human/
+/data/annotations/models/
+/data/annotations/readings/*.html
+/data/archives/
 /ms/*.aux
 /ms/*.log
 /ms/*.blg
@@ -17,8 +18,6 @@
 /ms/*.out
 /ms/*.xdv
 /data/derived/
-
-/output/delhi_recode/
 
 .venv/
 .pytest_cache/

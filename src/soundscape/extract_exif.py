@@ -47,8 +47,7 @@ def process_videos(
     """Process all videos and extract EXIF metadata.
 
     Outputs:
-    - Individual JSON files per video in output/exif/
-    - Combined JSONL file with all metadata: output/exif.jsonl
+    - Individual JSON files per video in data/exif/
     """
     config = load_config()
     if output_dir is None:
@@ -57,7 +56,6 @@ def process_videos(
     ensure_output_dirs(output_dir)
     videos = find_videos(input_path)
     output_files = []
-    all_exif = []
 
     for video in videos:
         prefix = build_output_prefix(video)
@@ -66,21 +64,12 @@ def process_videos(
         if skip_existing and output_path.exists():
             print(f"Skipping {video.name} (EXIF already exists)")
             output_files.append(output_path)
-            with open(output_path) as f:
-                all_exif.append(json.load(f))
             continue
 
         print(f"Extracting EXIF from {video.name}...")
         exif_data = extract_exif_from_video(video)
         save_exif(exif_data, output_path)
         output_files.append(output_path)
-        all_exif.append(exif_data)
         print(f"  -> {output_path}")
-
-    jsonl_path = output_dir / "exif.jsonl"
-    with open(jsonl_path, "w") as f:
-        for exif in all_exif:
-            f.write(json.dumps(exif) + "\n")
-    print(f"Combined JSONL: {jsonl_path} ({len(all_exif)} records)")
 
     return output_files

@@ -30,8 +30,8 @@ def process(
     """Downsample all frames in input directory.
 
     Args:
-        input_dir: Directory containing frames (default: output/frames)
-        output_dir: Output directory (default: output/frames_720p)
+        input_dir: Directory containing frames (default: data/frames)
+        output_dir: Output directory (default: data/frames_720p)
         target_width: Target width in pixels
         target_height: Target height in pixels
         quality: JPEG quality (1-100)

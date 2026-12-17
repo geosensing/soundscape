@@ -133,7 +133,8 @@ def process(
         output_dir = Path(config["output_dir"])
 
     manifest = build_manifest(output_dir, frames_dir)
-    output_path = output_dir / "manifest.json"
+    output_path = output_dir / "derived" / "manifest.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     save_manifest(manifest, output_path)
 
     video_count = manifest["video_count"]

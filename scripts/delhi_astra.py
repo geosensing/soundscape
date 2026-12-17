@@ -40,7 +40,7 @@ def inventory():
     for row in frames:
         path = Path(row["frame_path"])
         expected = (
-            Path("output/frames_720p")
+            Path("data/frames_720p")
             / f"{row['video_id']}_{row['frame_number']:06d}.jpg"
         )
         if path != expected or path.is_symlink():

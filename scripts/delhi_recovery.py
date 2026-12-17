@@ -5,9 +5,16 @@ import json
 from collections import Counter
 from pathlib import Path
 
-SOURCE = Path("output/readings/delhi_full_12728_3-flash-preview_20260523_190001.json")
-REVIEW = Path("output/ground_truth_2026-06-12.csv")
-OUT = Path("output/delhi_recode")
+SOURCE = Path(
+    "data/annotations/readings/delhi_full_12728_3-flash-preview_20260523_190001.json"
+)
+REVIEW = Path("data/annotations/human/ground_truth_2026-06-12.csv")
+OUT = Path("data/annotations/models")
+
+
+def review_path(path):
+    # Human exports identify the original 720p JPEG by filename.
+    return str(Path("data/frames_720p") / Path(path).name)
 
 
 def inputs():
@@ -15,6 +22,8 @@ def inputs():
     paths = {r["frame_path"]: i for i, r in enumerate(rows)}
     with REVIEW.open() as f:
         labels = list(csv.DictReader(f))
+    for label in labels:
+        label["frame_path"] = review_path(label["frame_path"])
     gold = {paths[r["frame_path"]]: r for r in labels}
     if (
         len(paths) != len(rows)
@@ -68,7 +77,7 @@ def main():
         Path(r["frame_path"]).name: r["reading"]["decibel"]
         for r in json.loads(sample.read_text())["readings"]
     }
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     checks = []
     with (OUT / "candidates.csv").open("w", newline="") as f:
         writer = csv.writer(f)

@@ -5,11 +5,8 @@ from pathlib import Path
 import click
 
 from . import (
-    analyze,
-    analyze_rider,
     archive,
     build_manifest,
-    compare_locations,
     downsample,
     extract_exif,
     extract_frames,
@@ -90,14 +87,14 @@ def extract_frames_cmd(input_path, frame_interval, quality, output_dir, force):
     "input_dir",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Input frames directory (default: output/frames)",
+    help="Input frames directory (default: data/frames)",
 )
 @click.option(
     "--output",
     "output_dir",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output directory (default: output/frames_720p)",
+    help="Output directory (default: data/frames_720p)",
 )
 @click.option(
     "--width",
@@ -227,7 +224,7 @@ def extract_gps_cmd(input_path, max_spread_meters, output_dir, force):
     "frames_dir",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Frames directory to use (default: output/frames_720p)",
+    help="Frames directory to use (default: data/frames_720p)",
 )
 def build_manifest_cmd(output_dir, frames_dir):
     """5. Build manifest.json aggregating all metadata and frames."""
@@ -245,14 +242,14 @@ def build_manifest_cmd(output_dir, frames_dir):
     "manifest_path",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to manifest.json (default: output/manifest.json)",
+    help="Path to manifest.json (default: data/derived/manifest.json)",
 )
 @click.option(
     "--output",
     "output_dir",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output directory for sampled frames (default: output/samples)",
+    help="Directory for the sample manifest (default: data/samples)",
 )
 @click.option(
     "--frames-per-video",
@@ -301,7 +298,7 @@ def sample_frames_cmd(manifest_path, output_dir, frames_per_video, seed, start_s
     "manifest_path",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to manifest.json (default: output/manifest.json)",
+    help="Path to manifest.json (default: data/derived/manifest.json)",
 )
 @click.option(
     "--sample-manifest",
@@ -314,7 +311,7 @@ def sample_frames_cmd(manifest_path, output_dir, frames_per_video, seed, start_s
     "output_dir",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output directory for readings (default: output/readings)",
+    help="Output directory for readings (default: data/annotations/readings)",
 )
 @click.option(
     "--model",
@@ -366,21 +363,21 @@ def ocr_readings_cmd(manifest_path, sample_manifest, output_dir, model, batch_id
     "manifest_path",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to manifest.json (default: output/manifest.json)",
+    help="Path to manifest.json (default: data/derived/manifest.json)",
 )
 @click.option(
     "--readings",
     "readings_path",
     type=click.Path(exists=True, path_type=Path),
     default=None,
-    help="Path to readings.json (default: output/readings/readings.json)",
+    help="Path to readings.json (default: data/annotations/readings/readings.json)",
 )
 @click.option(
     "--output",
     "output_path",
     type=click.Path(path_type=Path),
     default=None,
-    help="Output path for merged manifest (default: output/manifest_with_readings.json)",
+    help="Output path for merged manifest (default: data/derived/manifest_with_readings.json)",
 )
 def merge_readings_cmd(manifest_path, readings_path, output_path):
     """8. Merge OCR readings into manifest."""
@@ -535,101 +532,7 @@ def viewer_cmd(readings_path, output_path):
 
 
 # =============================================================================
-# 12. Analyze
-# =============================================================================
-
-
-@main.command("analyze")
-@click.option(
-    "--readings",
-    "readings_path",
-    type=click.Path(exists=True, path_type=Path),
-    required=True,
-    help="Path to readings JSON file",
-)
-@click.option(
-    "--output",
-    "output_dir",
-    type=click.Path(path_type=Path),
-    default=None,
-    help="Output directory (default: output/analysis)",
-)
-def analyze_cmd(readings_path, output_dir):
-    """12. Generate publication-ready analysis tables and figures."""
-    analyze.process(readings_path=readings_path, output_dir=output_dir)
-
-
-# =============================================================================
-# 13. Analyze Rider Data
-# =============================================================================
-
-
-@main.command("analyze-rider")
-@click.option(
-    "--readings",
-    "readings_path",
-    type=click.Path(exists=True, path_type=Path),
-    required=True,
-    help="Path to rider readings JSON file",
-)
-@click.option(
-    "--output",
-    "output_dir",
-    type=click.Path(path_type=Path),
-    default=None,
-    help="Output directory (default: <readings_dir>/analysis)",
-)
-def analyze_rider_cmd(readings_path, output_dir):
-    """13. Analyze rider-collected noise data with road type metadata."""
-    analyze_rider.process(readings_path=readings_path, output_dir=output_dir)
-
-
-# =============================================================================
-# 14. Compare Locations
-# =============================================================================
-
-
-@main.command("compare-locations")
-@click.option(
-    "--rider",
-    "rider_path",
-    type=click.Path(exists=True, path_type=Path),
-    required=True,
-    help="Path to rider readings JSON file",
-)
-@click.option(
-    "--gopro",
-    "gopro_pattern",
-    type=str,
-    required=True,
-    help="Glob pattern for GoPro readings JSON files (e.g., 'output/readings/delhi_*.json')",
-)
-@click.option(
-    "--output",
-    "output_dir",
-    type=click.Path(path_type=Path),
-    default=None,
-    help="Output directory (default: output/comparison)",
-)
-@click.option(
-    "--max-distance",
-    "max_distance_m",
-    type=float,
-    default=100.0,
-    help="Maximum match distance in meters (default: 100)",
-)
-def compare_locations_cmd(rider_path, gopro_pattern, output_dir, max_distance_m):
-    """14. Compare rider and GoPro collection locations for overlap analysis."""
-    compare_locations.process(
-        rider_path=rider_path,
-        gopro_pattern=gopro_pattern,
-        output_dir=output_dir,
-        max_distance_m=max_distance_m,
-    )
-
-
-# =============================================================================
-# 15. Geocode GoPro Data
+# 12. Geocode GoPro Data
 # =============================================================================
 
 
@@ -639,7 +542,7 @@ def compare_locations_cmd(rider_path, gopro_pattern, output_dir, max_distance_m)
     "readings_pattern",
     type=str,
     required=True,
-    help="Glob pattern for GoPro readings JSON files (e.g., 'output/readings/delhi_*.json')",
+    help="GoPro readings pattern (e.g., 'data/annotations/readings/delhi_*.json')",
 )
 @click.option(
     "--output",
@@ -653,10 +556,10 @@ def compare_locations_cmd(rider_path, gopro_pattern, output_dir, max_distance_m)
     "cache_dir",
     type=click.Path(path_type=Path),
     default=None,
-    help="Directory for geocoding cache (default: output/.geocache)",
+    help="Directory for geocoding cache (default: data/.geocache)",
 )
 def geocode_gopro_cmd(readings_pattern, output_dir, cache_dir):
-    """15. Add road type metadata to GoPro data via reverse geocoding."""
+    """12. Add road type metadata to GoPro data via reverse geocoding."""
     geocode_gopro.process(
         readings_pattern=readings_pattern,
         output_dir=output_dir,

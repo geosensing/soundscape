@@ -11,16 +11,68 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("output/delhi_recode")
+ROOT = Path("data/annotations/models")
 OUT = Path("data/derived")
+ROAD_GROUP = dict.fromkeys(["trunk", "primary", "secondary"], "major") | {
+    "residential": "local"
+}
 
 
-def match(x):
+def prepare_riders():
+    source = json.loads(Path("data/rider/readings.json").read_text())
+    if source["source"] != "rider_form":
+        raise ValueError("Expected rider form readings")
+    rider = (
+        pd.json_normalize(source["readings"])[
+            [
+                "id",
+                "timestamp",
+                "gps.latitude",
+                "gps.longitude",
+                "reading.min_db",
+                "reading.max_db",
+                "metadata.day",
+                "metadata.itinerary",
+                "metadata.is_traffic_stop",
+                "metadata.is_traffic_jam",
+                "metadata.road_type",
+            ]
+        ]
+        .rename(columns=lambda name: name.split(".")[-1])
+        .rename(columns={"id": "stop_id"})
+    )
+    air = pd.read_csv("data/rider/rider_stops.csv")
+    linked = air.dropna(subset=["noise_id"]).copy()
+    pairs = rider.merge(
+        linked,
+        left_on="stop_id",
+        right_on="noise_id",
+        suffixes=("", "_air"),
+        validate="1:1",
+    )
+    if (
+        len(pairs) != len(rider)
+        or len(pairs) != len(linked)
+        or not all(
+            np.allclose(pairs["noise_" + k], pairs[k], equal_nan=True)
+            for k in ["min_db", "max_db", "latitude", "longitude"]
+        )
+    ):
+        raise ValueError("Rider exports disagree")
+    rider["valid"] = rider.min_db.le(rider.max_db)
+    rider["peak"] = rider.max_db.ge(85)
+    rider["group"] = rider.road_type.map(ROAD_GROUP)
+    rider["traffic"] = rider.is_traffic_stop | rider.is_traffic_jam
+    rider.to_parquet(OUT / "riders.parquet", index=False)
+    return linked, rider.set_index("stop_id").road_type
+
+
+def match(x, a, roads):
     fmt = "%Y:%m:%d %H:%M:%S"
     z = pd.DataFrame(
         [
             dict(json.loads(Path(f).read_text()), video_id=Path(f).stem[:-5])
-            for f in sorted(glob.glob("output/exif/*_exif.json"))
+            for f in sorted(glob.glob("data/exif/*_exif.json"))
         ]
     ).set_index("video_id")
     z["Duration"] = z.TrackDuration
@@ -29,7 +81,6 @@ def match(x):
     z["offset"] = (
         z.ts - pd.to_datetime(z.GPSDateTime, format=fmt + ".%f", errors="coerce")
     ).dt.total_seconds()
-    a = pd.read_csv("output/delhi_recode/rider_stops.csv").dropna(subset=["noise_id"])
     a["time"] = pd.to_datetime(
         a.noise_captured_at, format="mixed", utc=True
     ).dt.tz_localize(None)
@@ -105,11 +156,8 @@ def match(x):
         ["unmatched", "rider_only", "within_50m"],
         default="review",
     )
-    u["road_class"] = u.noise_id.map(
-        pd.read_parquet("output/rider/analysis/delhi_rider_data.parquet")
-        .set_index("stop_id")
-        .road_type
-    )
+    u["road_class"] = u.noise_id.map(roads)
+    u["group"] = u.road_class.map(ROAD_GROUP)
     return u[
         [
             "ts",
@@ -138,6 +186,7 @@ def match(x):
             "dist",
             "location_status",
             "road_class",
+            "group",
             "db",
             "mid",
         ]
@@ -147,7 +196,8 @@ def match(x):
 def main():
     OUT.mkdir(exist_ok=True)
     x = pd.read_parquet(ROOT / "astra_all.parquet")
-    u = match(x)
+    linked, roads = prepare_riders()
+    u = match(x, linked, roads)
     end = x.groupby("video_id").frame_number.max() / u.VideoFrameRate
     if not (
         (u.Duration - end).gt(0) & (u.Duration - end).le(50 / u.VideoFrameRate)

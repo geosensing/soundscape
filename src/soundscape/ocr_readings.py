@@ -506,7 +506,7 @@ def process(
     config = load_config()
 
     if output_dir is None:
-        output_dir = Path(config["output_dir"]) / "readings"
+        output_dir = Path(config["output_dir"]) / "annotations" / "readings"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model_short = model.replace("claude-", "").replace("gemini-", "").replace("-4-5", "")
@@ -522,7 +522,7 @@ def process(
         mapping_file = output_dir / f"{city}_sample_id_mapping.json"
     else:
         if manifest_path is None:
-            manifest_path = Path(config["output_dir"]) / "manifest.json"
+            manifest_path = Path(config["output_dir"]) / "derived" / "manifest.json"
         with open(manifest_path) as f:
             manifest_data = json.load(f)
         city = get_city_from_manifest(manifest_data)

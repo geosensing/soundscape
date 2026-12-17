@@ -24,7 +24,7 @@ A checkout without those local inputs can still compile the saved exhibits.
 
 | Step | Output |
 |---|---|
-| [01 Prepare data](scripts/01_prepare_data.py) | Corrected sample times and candidate locations under `data/derived/` |
+| [01 Prepare data](scripts/01_prepare_data.py) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.py) | Clip, threshold and road summaries under `data/derived/` |
 | [03 Estimate](scripts/03_estimate.py) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
 | [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [reading distributions](figs/readings.pdf) |
@@ -32,8 +32,24 @@ A checkout without those local inputs can still compile the saved exhibits.
 
 The original export assumed 50 frames per second for every clip.
 Use the frame rates from the camera metadata and check the location
-flags before geographic analysis. Older results under `output/analysis*`
-and `output/comparison/` predate the corrected transcription.
+flags before geographic analysis.
+
+## Data and image recovery
+
+| Location | Contents |
+|---|---|
+| `data/frames/` | Original JPEGs extracted from the GoPro recordings, stored locally |
+| `data/exif/` and `data/gps/` | Camera metadata and telemetry for 192 videos |
+| `data/samples/` | Sample membership and seed, with references to the source images |
+| `data/annotations/readings/` | Earlier OCR exports and location metadata |
+| `data/annotations/human/` and `data/annotations/models/` | Local human reviews, paid batch responses, costs, checkpoints and verified Astra readings |
+| `data/rider/` | Rider observations, fixed road labels and local air measurements |
+| `data/derived/` | Rebuildable intermediate files |
+
+Run `make images` to recreate the 720p JPEGs and manifest from the originals.
+`make verify-images` also checks the images against saved Astra responses and
+rebuilds the validated annotation files. Neither command calls a model.
+`make clean` removes LaTeX auxiliary files only.
 
 ### Raw Video (Harvard Dataverse)
 
@@ -67,43 +83,14 @@ Raw GoPro recordings with embedded GPS telemetry:
 | `build-manifest` | Combine metadata into manifest.json |
 | `ocr-readings` | OCR sound meter values |
 | `viewer` | Generate HTML viewer for QC |
-| `analyze` | Generate GoPro analysis tables and figures |
-| `analyze-rider` | Generate rider data analysis with road type breakdown |
-| `compare-locations` | Compare rider and GoPro locations for overlap |
 | `create-archives` | Create tar.gz for Dataverse |
 
-## Rider Data Pipeline
+## Rider data
 
-For data collected via the [rider route tool](https://github.com/soodoku/missing-women-rider-route-tool), conversion scripts are in that repo:
-
-```bash
-cd ../missing-women-rider-route-tool
-
-# Sound data -> soundscape
-python3 export_sound.py \
-    --manifest exports/2026-05-24/manifest.json \
-    --output ../../geosensing/soundscape/output/rider \
-    --geocode
-
-# Pollution data -> streetaqi
-python3 export_pollution.py \
-    --manifest exports/2026-05-24/manifest.json \
-    --output ../../geosensing/streetaqi/data/rider \
-    --city delhi \
-    --geocode
-```
-
-### Analyze Rider Data
-
-```bash
-# Generate rider-specific analysis (by road type, traffic conditions)
-uv run soundscape analyze-rider --readings output/rider/readings.json
-
-# Compare rider and GoPro locations for spatial overlap
-uv run soundscape compare-locations \
-    --rider output/rider/readings.json \
-    --gopro "output/readings/delhi_full_*.json"
-```
+[The rider export](data/rider/readings.json) contains 465 stops. Run `make rider`
+with the original local manifest and neighboring route tool to reproduce it
+offline and compare every byte. See [rider provenance](scripts/DELHI.md#rider-noise-records)
+and [air measurements](scripts/DELHI.md#include-the-rider-air-measurements).
 
 ## License
 

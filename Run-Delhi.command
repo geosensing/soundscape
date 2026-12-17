@@ -4,7 +4,7 @@ set -eu
 set -o pipefail
 cd "${0:A:h}"
 umask 077
-out=output/delhi_recode
+out=data/annotations/models
 mkdir -p "$out"
 python=/opt/homebrew/bin/python3
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
-from delhi_recovery import OUT, SOURCE
+from delhi_recovery import OUT, SOURCE, review_path
 
 
 def raw_responses():
@@ -153,7 +153,9 @@ def verified_rows():
 def compare_reviews(rows):
     readings = {r["frame_path"]: r for r in rows}
     with (OUT / "reread-77a0247ac308/export.csv").open() as f:
-        second = {r["frame_path"]: r["second_db"] for r in csv.DictReader(f)}
+        second = {
+            review_path(r["frame_path"]): r["second_db"] for r in csv.DictReader(f)
+        }
     comparison = []
     with (OUT / "review_order.csv").open() as f:
         for r in csv.DictReader(f):

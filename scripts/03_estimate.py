@@ -128,10 +128,123 @@ def stop_comparison(x, r, v):
     print(table.round(2))
 
 
-def main():
-    from paper_data import study_data, write_values
+def study_data():
+    u = pd.read_csv(BASE / "location_check.csv")
+    c = pd.read_csv(BASE / "clips.csv").query("count > 0")
+    x = pd.read_parquet(BASE / "frames.parquet")
+    t = pd.read_csv(BASE / "thresholds.csv").set_index("dB")
+    d = x.decibel.dropna()
+    a = pd.read_csv("data/rider/rider_stops.csv")
+    b = pd.read_parquet(BASE / "riders.parquet")
+    r = b[b.valid].copy()
+    q = r.groupby("group").peak.agg(["sum", "size", "mean"])
+    k = r[~r.traffic].groupby("group").peak.mean()
+    r["high"] = 100 * r.peak.astype(float)
+    days = paired(r, "high")
+    air = a[a.exclude_laptop_photo.eq(False)]
+    pair = air[air.noise_id.isin(r.stop_id)]
+    rev = pd.read_csv("data/annotations/models/astra_review.csv")
+    z = u[u.lat.eq(0)]
+    good = u[u.location_status.eq("within_50m")]
+    major = good.group.eq("major")
+    home = good.group.eq("local")
+    if (
+        len(u) != 192
+        or len(c) != 190
+        or len(d) != 11038
+        or len(r) != 461
+        or len(z) != 25
+    ):
+        raise ValueError("Review sample and caption changes before publication")
+    for level, row in t.iterrows():
+        assert row.at_least == d.ge(level).sum()
+    v = dict(
+        Typical=d.median(),
+        Lo=d.quantile(0.25),
+        Hi=d.quantile(0.75),
+        Clips=len(c),
+        Total=len(u),
+        Frames=len(x),
+        Valid=len(d),
+        AnyPeak=c.n85.gt(0).sum(),
+        Repeated=c.run85.sum(),
+        Loud=c["median"].ge(80).sum(),
+        Peaks=d.ge(85).sum(),
+        FramePct=t.loc[85, "pct_readable"],
+        RoadN=q.loc["major", "size"],
+        RoadHits=q.loc["major", "sum"],
+        RoadPct=100 * q.loc["major", "mean"],
+        HomeN=q.loc["local", "size"],
+        HomeHits=q.loc["local", "sum"],
+        HomePct=100 * q.loc["local", "mean"],
+        Days=len(days),
+        Higher=days.major.gt(days.local).sum(),
+        FilteredRoad=100 * k.major,
+        FilteredHome=100 * k.local,
+        Stops=len(r),
+        RiderN=len(b),
+        RiderPeak=r.peak.sum(),
+        RiderPct=100 * r.peak.mean(),
+        MaxMed=r.max_db.median(),
+        Missing=b.min_db.isna().sum(),
+        Inverted=b.min_db.gt(b.max_db).sum(),
+        EqMean=c.energy_db.mean(),
+        EqDrop=c.energy_without_100.mean(),
+        EqHigh=c.energy_db.ge(80).mean() * 100,
+        EqMiddle=c.energy_db.between(70, 80, inclusive="left").mean() * 100,
+        Extreme=d.ge(100).sum(),
+        ClipLength=u.Duration.median(),
+        Minutes=u.Duration.sum() / 60,
+        Fast=u.VideoFrameRate.eq(100).sum(),
+        Slow=u.VideoFrameRate.eq(50).sum(),
+        Dates=u.ts.str[:10].nunique(),
+        Blanks=x.status.eq("display_unreadable").sum(),
+        Outside=x.status.eq("out_of_range").sum(),
+        LowBound=x.decibel.fillna(30).median(),
+        HighBound=x.decibel.fillna(130).median(),
+        HighCoverage=c.coverage.ge(0.8).sum(),
+        CleanMed=c.loc[c.coverage.ge(0.8), "median"].median(),
+        Review=len(rev),
+        Overlap=rev.decibel.count(),
+        Close=rev.abs_error.le(1).sum(),
+        AirN=len(air),
+        PM=air.pm25.median(),
+        Pairs=len(pair),
+        Rho=f"{pair.pm25.rank().corr(pair.noise_max_db.rank()):.2f}",
+        Zeros=len(z),
+        Near=z.dist.le(50).sum(),
+        Far=z.dist.gt(50).sum(),
+        Distance=z.dist.median(),
+        Lag=z.lag.median(),
+        Matches=u.noise_id.count(),
+        Checked=len(good),
+        Stadium=u.lat.round(4).eq(28.5799).sum(),
+        MainMed=good[major].db.median(),
+        ResMed=good[home].db.median(),
+        MainCount=major.sum(),
+        ResCount=home.sum(),
+    )
 
-    r, x, v = study_data()
+    return r, x, days, v
+
+
+def fmt(value):
+    if isinstance(value, str):
+        return value
+    return format(value, ",.1f" if isinstance(value, float) else ",")
+
+
+def write_values(v):
+    Path("ms/values.tex").write_text(
+        "".join(
+            r"\newcommand{\dn" + name + "}{" + fmt(value) + "}\n"
+            for name, value in v.items()
+        )
+    )
+
+
+def main():
+    r, x, daily, v = study_data()
 
     r["route"] = r.itinerary.str.split("-").str[0].astype(int)
     if r.groupby("route").day.nunique().max() != 1:
@@ -142,11 +255,8 @@ def main():
         or r.groupby("date").day.nunique().max() != 1
     ):
         raise ValueError("Field day is not a calendar date")
-    r["traffic"] = r.is_traffic_stop | r.is_traffic_jam
-    r["high"] = 100 * r.peak.astype(float)
     v.update(check_plan(r))
     stop_comparison(x, r, v)
-    daily = paired(r, "high")
     daily.join(r.groupby(["day", "group"]).size().unstack().add_suffix("_n")).join(
         r.groupby("day").date.first()
     ).to_csv(BASE / "days.csv")
@@ -162,13 +272,13 @@ def main():
     )
     tab = []
 
-    def add(label, data, outcome="high", block=None):
-        by = paired(data, outcome, block)
+    def add(label, data=None, outcome="high", block=None):
+        by = daily if data is None else paired(data, outcome, block)
         point, lo, hi = estimate(by)
         tab.append([label, len(by), by.major.mean(), by.local.mean(), point, lo, hi])
         return lo, hi
 
-    v["Lower"], v["Upper"] = add("Maximum at least 85 dB", r)
+    v["Lower"], v["Upper"] = add("Maximum at least 85 dB")
     add("Exclude traffic stops and jams", r[~r.traffic])
     add("Compare within itineraries", r, block="route")
     r["period"] = r.timestamp.str[11:13].astype(int) // 2

@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 
 from delhi_batch import FULL, MINI, OUT, SOL
+from delhi_recovery import review_path
 from delhi_review import priority
 
 
@@ -13,7 +14,7 @@ def match(order, answers):
     known = {r["frame_path"] for r in order}
     by_path = {}
     for a in answers:
-        path = a["frame_path"]
+        path = review_path(a["frame_path"])
         if path not in known or path in by_path:
             raise ValueError(f"Unknown or duplicate image {path}")
         if a["second_status"] == "ok":

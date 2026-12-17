@@ -298,7 +298,7 @@ def main():
     mode.add_argument("--astra-pilot", action="store_true")
     mode.add_argument("--astra-review", action="store_true")
     args = parser.parse_args()
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "run.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -314,7 +314,7 @@ def run(args):
         path = Path(row["frame_path"])
         if (
             path
-            != Path("output/frames_720p")
+            != Path("data/frames_720p")
             / f"{row['video_id']}_{row['frame_number']:06d}.jpg"
         ):
             raise ValueError(path)

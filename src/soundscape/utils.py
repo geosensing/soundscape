@@ -20,7 +20,7 @@ def get_default_config() -> dict:
     """Return default configuration."""
     return {
         "data_dir": "data",
-        "output_dir": "output",
+        "output_dir": "data",
         "frames": {"interval": 50, "quality": 95},
         "gps": {"max_spread_meters": 50, "location_method": "median"},
         "processing": {"skip_existing": True},

@@ -1,67 +1,58 @@
-.PHONY: all frames exif gps manifest sample ocr merge single clean setup lint test
+.PHONY: manuscript analysis paper check lint test clean setup extract images verify-images sample rider
 
-all: frames exif gps manifest
+# Default build uses the exhibits in Git. No field data or API access required.
+manuscript:
+	cd ms && latexmk -xelatex -interaction=nonstopmode -halt-on-error soundscape.tex
 
-setup:
-	uv sync
-	@echo "Checking for required external tools..."
-	@command -v ffmpeg >/dev/null 2>&1 || (echo "ffmpeg not found. Install with: brew install ffmpeg" && exit 1)
-	@command -v exiftool >/dev/null 2>&1 || (echo "exiftool not found. Install with: brew install exiftool" && exit 1)
-	@echo "All dependencies installed."
-
-frames:
-	uv run soundscape extract-frames --input data/
-
-exif:
-	uv run soundscape extract-exif --input data/
-
-gps:
-	uv run soundscape extract-gps --input data/
-
-manifest:
-	uv run soundscape build-manifest
-
-sample:
-	uv run soundscape sample-frames
-
-ocr:
-	uv run soundscape ocr-readings
-
-merge:
-	uv run soundscape merge-readings
-
-single:
-ifndef VIDEO
-	$(error VIDEO is not set. Usage: make single VIDEO=path/to/video.MP4)
-endif
-	uv run soundscape extract-exif --input $(VIDEO)
-	uv run soundscape extract-gps --input $(VIDEO)
-	uv run soundscape extract-frames --input $(VIDEO)
-	uv run soundscape build-manifest
-
-clean:
-	rm -rf output/frames/* output/exif/* output/gps/* output/samples/* output/readings/*
-	rm -f output/manifest.json output/manifest_with_readings.json
-
-lint:
-	uv run --extra dev ruff check src/
-	uv run --extra dev ruff format --check src/
-
-test:
-	uv run --extra dev pytest
-
-.PHONY: analysis manuscript paper check
 analysis:
 	uv run scripts/01_prepare_data.py
 	uv run scripts/02_summarize.py
-	uv run --no-project --with ../geoestimate python scripts/03_estimate.py
+	uv run --no-project --with ../geoestimate --with pyarrow python scripts/03_estimate.py
 	Rscript --vanilla scripts/04_figures.R
 	Rscript --vanilla scripts/05_tables.R
-
-manuscript:
-	cd ms && latexmk -xelatex -interaction=nonstopmode -halt-on-error soundscape.tex
 
 paper: analysis
 	$(MAKE) manuscript
 
 check: paper test lint
+
+test:
+	uv run --extra dev pytest -q
+
+lint:
+	uv run --extra dev ruff check src tests scripts
+	uv run --extra dev ruff format --check src tests
+
+clean:
+	cd ms && latexmk -c soundscape.tex
+
+# Optional acquisition steps. The paper never launches a paid batch.
+setup:
+	uv sync --extra dev
+	@command -v ffmpeg
+	@command -v exiftool
+
+rider:
+	uv run python ../missing-women-rider-route-tool/export.py --type sound \
+		--manifest data/rider/export-2026-05-24/manifest.json \
+		--location-cache data/rider/location_cache.json --no-geocode \
+		--output data/derived/rider
+	cmp data/derived/rider/readings.json data/rider/readings.json
+	rm data/derived/rider/readings.json
+	rmdir data/derived/rider
+
+extract:
+	uv run soundscape extract-exif --input data/delhi
+	uv run soundscape extract-gps --input data/delhi
+	uv run soundscape extract-frames --input data/delhi
+
+images:
+	@test -n "$$(find data/frames -name '*.jpg' -print -quit)" || (echo "Missing original frames in data/frames" && exit 1)
+	uv run soundscape downsample
+	uv run soundscape build-manifest --frames-dir data/frames_720p
+
+verify-images: images
+	uv run scripts/delhi_check.py
+
+sample: images
+	uv run soundscape sample-frames

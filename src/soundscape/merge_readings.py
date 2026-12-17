@@ -57,9 +57,9 @@ def process(
     output_dir = Path(config["output_dir"])
 
     if manifest_path is None:
-        manifest_path = output_dir / "manifest.json"
+        manifest_path = output_dir / "derived" / "manifest.json"
     if readings_path is None:
-        readings_path = output_dir / "readings" / "readings.json"
+        readings_path = output_dir / "annotations" / "readings" / "readings.json"
 
     if not readings_path.exists():
         raise FileNotFoundError(f"Readings file not found: {readings_path}")

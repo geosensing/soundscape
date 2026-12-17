@@ -1,8 +1,11 @@
 # Delhi sound meter audit
 
-Run from the soundscape root. The original analysis has a frame assignment
-problem. Do not use it for comparisons across locations until the replacement
-has been checked. The rider data are outside this audit.
+Run from the soundscape root. For the paper, start with
+[Noise summaries and location checks](#noise-summaries-and-location-checks).
+Only the historical annotation steps below require the JPEGs. Run `make images`
+to regenerate them from `data/frames/` before opening a review or running
+a model. The original Gemini export has a frame assignment problem. The paper
+uses Astra readings verified against the actual images.
 
 ## Check the old assignments offline
 
@@ -11,7 +14,7 @@ python3 scripts/delhi_recovery.py
 ```
 
 The script reads the full May 23 JSON, the June 12 review CSV and the separate
-192-frame Gemini sample. In output/delhi_recode/candidates.csv, rows are
+192-frame Gemini sample. In data/annotations/models/candidates.csv, rows are
 zero-based positions in the original full JSON. A source row is a hypothesis
 about where the reading for this frame ended up. A blank source means no
 assignment. A blank candidate with a source means the model recorded no number.
@@ -30,7 +33,7 @@ No candidates enter the OpenAI run.
 On this Mac, double-click [Run-Delhi.command](../Run-Delhi.command) in Finder
 to start or resume the paid run in Terminal. It uses Homebrew Python and the
 Terminal session's OPENAI_API_KEY. Leave the Mac open and connected. Check
-output/delhi_recode/run.log for progress. A second launch cannot submit
+data/annotations/models/run.log for progress. A second launch cannot submit
 while the first process holds the run lock. The launcher checks for the
 expected unauthorized response to a credential-free request before upload.
 Run `./Run-Delhi.command --dry-run` to check the images without sending any.
@@ -64,7 +67,7 @@ will enter the final file. Production rejects out-of-range values outright.
 The reviewers saw the old readings and the comparison set selects the model.
 It cannot provide a blind estimate of final accuracy.
 
-Check comparison.csv and scores.json in output/delhi_recode. Each score lists
+Check comparison.csv and scores.json in data/annotations/models. Each score lists
 the number within 1 dB, the number off by more than 5 dB and the denominator.
 Each job saves its ID, input digest, raw results, and estimated cost from usage.
 No automatic retries. If a job ticket lacks an ID, reconcile the input file
@@ -88,6 +91,29 @@ IDs, incomplete responses, invalid values, unexpected token use or more than
 15% unreadable production images in a job. Inspect disagreements and missing
 displays before rebuilding any geographic analysis.
 
+## Rider noise records
+
+The route tool's [field exporter](https://github.com/Arun3107/missing-women-rider-route-tool/blob/ab575f0/export_data.py)
+wrote the May 24 manifest and noise logs. The local copies under
+`data/rider/export-2026-05-24/` match the route tool's
+`exports/export-2026-05-24-174933/` byte for byte for both files.
+The manifest SHA-256 is `9207aa34024b7c5f1389c3d546d53274487df35ae97ea969a94398dc9302a969`.
+
+The [sound exporter](https://github.com/Arun3107/missing-women-rider-route-tool/blob/a3983ea/export_sound.py)
+and its [successor](https://github.com/Arun3107/missing-women-rider-route-tool/blob/18068c6/export.py)
+both reproduce `data/rider/readings.json` from this manifest and the saved
+location cache. Run `make rider` to compare a fresh offline export byte for byte
+with the version used in the paper. The older export without location metadata
+has exactly the same 465 IDs, times, GPS coordinates and meter values. Its 460
+photo paths were relative to the route tool. The retained paths resolve here.
+
+The exporter uses the OpenStreetMap Nominatim reverse lookup at zoom 18.
+It takes the returned type only for features in the highway category.
+The 464 cached coordinate pairs cover 465 stops because two stops shared
+coordinates. Of the 461 usable stops, 29 lack a road type. They contribute
+to overall summaries and drop out of road comparisons. Reusing the cache
+keeps the road classifications fixed as the map changes.
+
 ## Include the rider air measurements
 
 Run `uv run scripts/delhi_air.py` from this directory with the neighboring
@@ -98,7 +124,7 @@ as CO2 in streetaqi. The monitor has distinct CO and CO2 fields. For example,
 day 9 photo 001 shows CO of 0 and CO2 of 414. The spot readings are PM2.5 in
 micrograms per cubic meter and CO2 in parts per million. No AQI is calculated.
 
-In output/delhi_recode, air_noise retains all air rows. The rider_stops
+In data/rider, air_noise retains all air rows. The rider_stops
 table also includes every unmatched rider noise record. Both are written
 in CSV and Parquet. A pair requires the same day, itinerary and part, a
 time difference of at most 120 seconds and a distance of at most 50 meters.
@@ -120,7 +146,7 @@ frame in order. The first 500 include the ten used to check the API. Every
 frame had equal draw probability. Longer videos supplied more frames, and
 the 468 explicitly entered values are a subset selected during review.
 
-Open output/delhi_recode/review.html in place. It reads original JPEGs by
+Open data/annotations/models/review.html in place. It reads original JPEGs by
 relative path. Click to zoom around the pointer. Enter the number and press
 Enter to advance, or use Unreadable. Back and Compare reveal the old answers
 after a decision. Export a CSV before closing the browser. A separate browser
@@ -161,7 +187,7 @@ The two saved batches cost about $2.16 including cache writes. Rerun the
 offline comparison with the same second reading export.
 
 ```sh
-python3 scripts/delhi_compare.py output/delhi_recode/reread-77a0247ac308/export.csv
+python3 scripts/delhi_compare.py data/annotations/models/reread-77a0247ac308/export.csv
 ```
 
 The comparison uses the shared frame IDs. Missing predictions count against
@@ -197,7 +223,7 @@ python3 scripts/delhi_repeat.py --submit
 python3 scripts/delhi_votes.py
 ```
 
-In output/delhi_recode/sol_votes.csv, majority requires two identical
+In data/annotations/models/sol_votes.csv, majority requires two identical
 numbers, median requires three numbers, and consensus averages the closest
 pair if they are at most 1 dB apart. Equally close pairs get equal weight.
 Keep missing results blank. The score file reports agreement within 1 dB
@@ -243,7 +269,7 @@ unreadable threshold stops paid submissions. Downloading already paid
 results continues even if a video shows no meter. Inspect the counts in
 each usage.json before analysis.
 
-In output/delhi_recode the final astra_all.csv and astra_all.json contain
+In data/annotations/models the final astra_all.csv and astra_all.json contain
 one record per original frame. The checker validates the order, reads the
 raw response by the filename and image hash, and reconciles usage with
 each job. It adds road information from the existing geocoded file by
@@ -276,7 +302,10 @@ rereadings separately. Neither review changes the model output.
 
 From soundscape run `make analysis`. The numbered scripts use the existing local StreetScope
 Delhi GPS index and its separate day 8 CSV, the GoPro EXIF dumps,
-astra_all.parquet, rider_stops.csv and the rider analysis Parquet.
+the route plan in the neighboring rider tool, `data/annotations/models/astra_all.parquet`,
+`data/annotations/models/astra_review.csv`, `data/rider/rider_stops.csv` and
+`data/rider/readings.json`. Stage 01 reads the rider JSON directly and checks
+coordinates and both meter values against the field export before any exclusions.
 Use data/derived/frames.parquet for elapsed_s. Original
 timestamp_seconds assumes 50 fps, but 190 of 192 videos have 100 fps.
 The last sampled frame must fall within one sampling interval of the

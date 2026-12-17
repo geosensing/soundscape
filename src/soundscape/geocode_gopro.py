@@ -154,7 +154,7 @@ def process(
     Args:
         readings_pattern: Glob pattern for input JSON files
         output_dir: Where to save geocoded files (default: same directory)
-        cache_dir: Where to store geocoding cache (default: output/.geocache)
+        cache_dir: Where to store geocoding cache (default: data/.geocache)
     """
     paths = sorted([Path(p) for p in glob_module.glob(readings_pattern)])
     if not paths:
@@ -162,7 +162,7 @@ def process(
         return
 
     if cache_dir is None:
-        cache_dir = Path("output/.geocache")
+        cache_dir = Path("data/.geocache")
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     for path in paths:

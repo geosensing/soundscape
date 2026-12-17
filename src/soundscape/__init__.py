@@ -3,11 +3,8 @@
 __version__ = "0.1.0"
 
 __all__ = [
-    "analyze",
-    "analyze_rider",
     "archive",
     "build_manifest",
-    "compare_locations",
     "downsample",
     "extract_exif",
     "extract_frames",
@@ -21,11 +18,8 @@ __all__ = [
 ]
 
 from . import (
-    analyze,
-    analyze_rider,
     archive,
     build_manifest,
-    compare_locations,
     downsample,
     extract_exif,
     extract_frames,

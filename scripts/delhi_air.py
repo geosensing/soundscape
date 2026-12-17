@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
-from delhi_recovery import OUT
 from pyproj import Geod
 
+OUT = Path("data/rider")
 AIR = Path("../streetaqi")
 PHOTOS = AIR / "data/rider/export-2026-05-24"
 EXPORT = Path("../missing-women-rider-route-tool/exports/export-2026-05-24-174933")
@@ -105,7 +105,7 @@ def main():
     with Path("data/rider/export-2026-05-24/noise_logs.csv").open() as f:
         noise = list(csv.DictReader(f))
     link(rows, noise)
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     write(rows, "air_noise")
     matched = {r["noise_id"] for r in rows if r["noise_id"]}
     combined = rows.copy()

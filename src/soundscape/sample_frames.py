@@ -2,7 +2,6 @@
 
 import json
 import random
-import shutil
 from pathlib import Path
 
 from .utils import get_city_from_manifest, load_config
@@ -48,18 +47,16 @@ def get_eligible_frames(
 
 def sample_frames(
     manifest_path: Path,
-    output_dir: Path,
     frames_per_video: int = 1,
     seed: int = 42,
     start_skip_seconds: float = 10.0,
     end_skip_seconds: float = 5.0,
 ) -> list[dict]:
-    """Sample random frames from each video and copy to output directory.
+    """Sample random frames from each video without copying images.
 
     Returns list of sampled frame info with video metadata attached.
     """
     random.seed(seed)
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = load_manifest(manifest_path)
     sampled = []
@@ -85,14 +82,10 @@ def sample_frames(
                 print(f"Warning: Frame not found: {src_path}")
                 continue
 
-            dst_path = output_dir / frame["filename"]
-            shutil.copy2(src_path, dst_path)
-
             sampled.append(
                 {
                     "video_id": video_id,
-                    "frame_path": str(dst_path),
-                    "original_path": frame["path"],
+                    "frame_path": str(src_path),
                     "frame_number": frame["frame_number"],
                     "timestamp_seconds": (
                         frame["frame_number"] / frame_rate if frame_rate else None
@@ -126,11 +119,11 @@ def process(
     start_skip_seconds: float = 10.0,
     end_skip_seconds: float = 5.0,
 ) -> Path:
-    """Sample frames and save to output directory."""
+    """Write a sample manifest referencing existing frames."""
     config = load_config()
 
     if manifest_path is None:
-        manifest_path = Path(config["output_dir"]) / "manifest.json"
+        manifest_path = Path(config["output_dir"]) / "derived" / "manifest.json"
     if output_dir is None:
         output_dir = Path(config["output_dir"]) / "samples"
 
@@ -140,9 +133,9 @@ def process(
     print(f"Sampling {frames_per_video} frame(s) per video (seed={seed})...")
     print(f"Skipping first {start_skip_seconds}s and last {end_skip_seconds}s")
 
+    output_dir.mkdir(parents=True, exist_ok=True)
     sampled = sample_frames(
         manifest_path=manifest_path,
-        output_dir=output_dir,
         frames_per_video=frames_per_video,
         seed=seed,
         start_skip_seconds=start_skip_seconds,

@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("output/delhi_recode")
 OUT = Path("data/derived")
 
 
@@ -88,27 +87,7 @@ def videos(x):
 
 
 def riders():
-    a = pd.read_csv(ROOT / "rider_stops.csv")
-    field = a.loc[a.exclude_laptop_photo.eq(False)]
-    print("Field PM2.5", field.pm25.describe())
-    b = pd.read_parquet("output/rider/analysis/delhi_rider_data.parquet")
-    r = a.dropna(subset=["noise_id"]).merge(
-        b, left_on="noise_id", right_on="stop_id", suffixes=("_air", ""), validate="1:1"
-    )
-    if len(r) != 465 or not all(
-        np.allclose(r["noise_" + k], r[k], equal_nan=True)
-        for k in ["min_db", "max_db", "latitude", "longitude"]
-    ):
-        raise ValueError("Rider exports disagree")
-    r = r[r.min_db.le(r.max_db)].copy()
-    r["peak"] = r.max_db.ge(85)
-    print("Rider stops, median max, >=85", len(r), r.max_db.median(), r.peak.sum())
-    pair = r[r.exclude_laptop_photo.eq(False) & r.pm25.notna()]
-    print(
-        "Air pairs, rank correlation",
-        len(pair),
-        pair.pm25.rank().corr(pair.max_db.rank()),
-    )
+    r = pd.read_parquet(OUT / "riders.parquet").query("valid")
     roads = r.groupby("road_type").agg(
         stops=("stop_id", "size"),
         median_min=("min_db", "median"),
