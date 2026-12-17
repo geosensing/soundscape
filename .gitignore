@@ -8,7 +8,17 @@
 /output/samples/*.jpg
 /output/frames_720p
 /data/archives
-ms/soundscape.tex
+/ms/*.aux
+/ms/*.log
+/ms/*.blg
+/ms/*.bbl
+/ms/*.fdb_latexmk
+/ms/*.fls
+/ms/*.out
+/ms/*.xdv
+/data/derived/
+
+/output/delhi_recode/
 
 .venv/
 .pytest_cache/

@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+
+\RequirePackage{fontspec}
+
+\usepackage{xcolor}
+
+% Apple's text gray (from the cls)
+\definecolor{fgcolor}{HTML}{333333}
+\color{fgcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,mathtools,amsthm}
+\usepackage{unicode-math}
+
+% TeX Gyre Pagella, a Palatino, with its matching math font. Loaded by filename
+% because XeTeX resolves filenames through kpathsea and font names through
+% fontconfig, and a TinyTeX install registers neither its serif nor its math
+% faces with the latter. Loading by filename also means fontspec cannot guess
+% the companion weights, so each is named.
+\setmainfont{texgyrepagella-regular.otf}[
+  BoldFont       = texgyrepagella-bold.otf,
+  ItalicFont     = texgyrepagella-italic.otf,
+  BoldItalicFont = texgyrepagella-bolditalic.otf,
+]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont   = texgyreheros-bold.otf,
+  ItalicFont = texgyreheros-italic.otf,
+  Scale      = MatchLowercase,
+]
+\setmonofont{texgyrecursor-regular.otf}[
+  BoldFont = texgyrecursor-bold.otf,
+  Scale    = MatchLowercase,
+]
+\setmathfont{texgyrepagella-math.otf}
+% For a tighter page, swap the three faces above for LibertinusSerif-Regular.otf,
+% LibertinusSans-Regular.otf and LibertinusMath-Regular.otf.
+\usepackage{booktabs}
+\usepackage{microtype}
+% Long inline math and code paths otherwise overrun the margin.
+\setlength{\emergencystretch}{2em}
+\usepackage{enumitem}
+\usepackage[authoryear,round]{natbib} % for \citet / \citep
+\usepackage{graphicx}
+\usepackage{setspace,float,xurl}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setstretch{1.12}
+\setcounter{secnumdepth}{0}
+\graphicspath{{../figs/}}
+\input{values.tex}
+\title{Street Noise in Delhi}
+\author{Varun K.R. \and Gaurav Sood}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How often did sound levels reach 85 dB on Delhi streets? The answer depends on what we count. The meter reached 85 dB in \dnAnyPeak{} of \dnClips{} videos but in only \dnFramePct\% of readable frames. In rider logs from \dnStops{} stops, the share of stops recording a maximum of at least 85 dB was \dnGap{} percentage points higher on major roads than on residential streets, averaging the difference across \dnDays{} field days. In matched videos, both the mean and the median were about \dnTypicalGap{} dB higher on major roads. The video maxima showed a much smaller difference. We show why the sampling design supports comparisons along the routes while leaving the citywide prevalence of loud streets unknown.
+\end{abstract}
+
+\section{Introduction}
+A person waiting at a junction might hear one very loud sound during an otherwise quiet half minute. A meter that saves the maximum will record the event. A photograph of the display taken a second later might miss it. Both measurements describe the same visit, yet they answer different questions. How often does a visitor encounter a loud sound? How much of the visit is loud?
+
+We study that distinction using two records from motorbike fieldwork in Delhi in April and May 2026. The rider logged minimum and maximum readings at stops. Video of the meter lets us follow the display through part of a visit. We ask how the chance of a high maximum varies across roads and whether that pattern survives when we give each visit the same sampling schedule.
+
+The road comparison matters for interpreting a mobile survey. The rider passes through major roads to get from one sampled neighborhood to another. Traffic can prompt an extra stop on the way. A survey can therefore include many quiet residential destinations yet record many loud events in transit. We trace the link between planned waypoints and realized measurements, compare roads within days and itineraries, and examine how much the two records agree at matched stops.
+
+\newpage
+\section{What street surveys measure}
+An equivalent sound level, $L_{\mathrm{eq}}$, describes the steady sound that would deliver the same energy as the varying sound over a given interval. An increase of 10 dB multiplies sound energy by ten. The A in dBA denotes a frequency adjustment that reflects human hearing.
+
+A single loud event can determine the maximum at a stop while leaving the median reading almost unchanged. Toronto illustrates how far a maximum can also lie above an energy average. Across 220 sites, the study reported a 24-hour equivalent level of 62.9~dBA and a mean one-second maximum of 99.6~dBA \citep{toronto}. In New York, ten-minute equivalent levels averaged 77.2~dBA at high-traffic sites and 68.4~dBA at low-traffic sites. Even at the same site, readings varied considerably. Within-site variation accounted for 46\% of the total variance \citep{nyc}. In Milan, even 15 minutes of monitoring often proved insufficient to estimate the hourly level accurately \citep{milan}.
+
+Delhi studies have mapped how noise falls with distance from major roads \citep{alam2021}, paired sound measurements with residents' reports of annoyance \citep{chauhan2024}, and used 24-hour measurements at 201 locations to predict noise from traffic and land use \citep{kumar2025}. At 100 sites, \citet{chauhan2023} found that 90\% of hourly equivalent levels fell between 70 and 80~dBA. We examine how frequently loud moments occur within short visits.
+
+Earlier Delhi field photography documented departures from planned locations and times. It also showed how weighting sightings and weighting sites answer different questions \citep{sooddelhi2017}. Other work sampled street locations for image coding \citep{streetsense2018} and routed motorcycles through sampled segments to count people \citep{missingstreets2026}. Here we can check where along such a route the rider actually measured sound.
+
+\section{From a street sample to a sample of stops}
+The field plan used OpenStreetMap road segments and a routing algorithm to group sampled locations into itineraries \citep{geo_sampling,allocator}. We compared the Delhi sampling file with the navigation plan. After removing repeated coordinates where routes join, all \dnWaypoints{} distinct waypoints matched the sampling file one to one within a meter. The plan contained \dnPlanRoutes{} itineraries. Usable noise records cover \dnRoutes{} of them.
+
+The protocol called for a reading every five kilometers and at traffic stops. We can verify which stops the rider marked as traffic stops or jams. For the others we cannot verify exact spacing. The median distance from a recorded stop to the nearest waypoint in the entire plan was \dnWayMedian{} meters. Only \dnNearPoint{} of \dnStops{} usable stops fell within 50 meters of any waypoint. Proximity alone would not establish that the rider stopped because of the waypoint.
+
+We analyze observed stops. The waypoint probabilities cannot tell us how often the rider would stop on each road. Estimating personal exposure would also require knowing how long people spend there.
+
+\newpage
+\section{Two measures of a loud visit}
+The rider logged \dnRiderN{} stops from April 28 to May 16, 2026. We excluded \dnMissing{} records with missing readings and \dnInverted{} with the reported minimum above the maximum. The median maximum was \dnMaxMed{} dB. At \dnRiderPeak{} of \dnStops{} stops (\dnRiderPct\%), the maximum reached 85 dB. We use 85 dB as a descriptive threshold and check surrounding thresholds below.
+
+The GoPro recorded \dnMinutes{} minutes across \dnTotal{} clips on \dnDates{} dates from April 30 through May 14. The median clip lasted \dnClipLength{} seconds. We read the display every 50 frames, usually twice a second. The median of \dnValid{} readable displays was \dnTypical{} dB. The middle half lay between \dnLo{} and \dnHi{} dB.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{readings.pdf}
+\caption{How often the meter reached a given level. Each readable frame counts once on the left. Each usable rider stop counts once on the right. Parentheses give stop counts for road classes with at least 20 stops. The two sources overlap.}
+\end{figure}
+
+A maximum at or above the threshold was common even in short recordings. In \dnAnyPeak{} of the \dnClips{} clips with readable displays, at least one reading reached 85 dB. Only \dnRepeated{} clips had five consecutive readings that high. Missing displays break a sequence, so longer episodes may go undetected. The median itself reached 80 dB in \dnLoud{} clips.
+
+\subsection{Comparison across roads}
+We use the map label attached to each rider coordinate. At a junction this can identify a side street even when sound comes from a larger road. Major roads comprise the trunk, primary and secondary classes. We compare them with residential roads and show tertiary roads separately in the figure. Among major-road stops, \dnRoadHits{} of \dnRoadN{} maxima reached 85 dB (\dnRoadPct\%). On residential roads the count was \dnHomeHits{} of \dnHomeN{} (\dnHomePct\%). Both the number and mix of stops varied by day. We next give both road classes the same distribution of field days.
+
+\newpage
+\section{How much did roads differ on the same day?}
+For each field day $d$, let $p_{Md}$ and $p_{Rd}$ denote the percentages of major-road and residential stops with a maximum of at least 85 dB. We calculate the gap on each day and give each of the $D$ days with both classes equal weight,
+\[
+\widehat{\Delta}=\frac{1}{D}\sum_{d=1}^{D}(p_{Md}-p_{Rd}).
+\]
+This comparison removes differences common to a day, such as an unusually quiet holiday. It leaves differences in neighborhoods, time of day, traffic and the length of each stop. We interpret the gap as an association.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.92\linewidth]{days.pdf}
+\caption{Daily difference in the share of stops reaching 85 dB. Parentheses give counts on major and residential roads, respectively. Gray dots show observed differences. The blue dot gives each day equal weight. The line shows a 95\% $t$ interval across days.}
+\end{figure}
+
+The major-road share was higher on \dnHigher{} of \dnDays{} days. The remaining day was a tie. The average daily shares were \dnMajorDay\% and \dnLocalDay\%, a difference of \dnGap{} percentage points. Dropping one day at a time gave gaps from \dnLOMin{} to \dnLOMax{} points.
+
+For an indication of how much the result might vary across similar field days, we use the sample standard deviation of the daily differences divided by $\sqrt D$ and a Student $t$ critical value with $D-1$ degrees of freedom. The resulting 95\% interval is \dnLower{} to \dnUpper{} points. It treats days as independent draws with approximately normal gaps. Repeated neighborhoods and common conditions can violate that assumption. We show every day because the sample is small.
+
+\newpage
+\section{How sensitive is the road comparison?}
+The rider marked \dnTraffic{} stops as traffic stops or jams. Congestion could raise sound levels and prompt the rider to take a reading. Removing these records leaves a substantial gap. The gap also remains when we first compare roads on the same itinerary. In that calculation we retain the \dnMixed{} itineraries with both classes, average their differences within each day, then average across days. We repeat the calculation within two-hour periods starting at even hours, averaging the available periods within each date. These are exploratory checks chosen after inspecting the data.
+
+\begin{table}[H]
+\centering
+\caption{Major roads and residential streets on the same field day}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{../tabs/contrasts.tex}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+The first seven rows report percentages and percentage point differences. Rows two through five use the 85 dB threshold. The last two rows report decibels. Each row uses days with both groups after restrictions. Intervals describe variation across days under the assumptions in the text. We computed them with \texttt{geoestimate} \citep{geoestimate} and checked them against the paired $t$ formula.
+\end{minipage}
+\end{table}
+
+The average minimum reading was also higher on major roads. A single brief burst could raise the maximum, but it would be unlikely to account for the difference in minima. We cannot tell whether a given burst came from a horn, an engine, construction or handling the instrument.
+
+\subsection{Holding the recording window fixed}
+A longer visit gives the meter more chances to register a peak. We linked clips to distinct rider records by time and checked each position against a separate GPS track (Appendix). We took one display per second for the first 20 seconds of each video and required at least 16 readable displays. Among \dnMajorWindow{} major-road clips and \dnHomeWindow{} residential clips, \dnMajorHigh\% and \dnHomeHigh\% reached 85 dB. The medians of the clip medians were \dnMajorTypical{} and \dnHomeTypical{} dB.
+
+For those very same stops the rider maxima reached 85 dB in \dnMajorLogged\% and \dnHomeLogged\% of visits. The smaller gap in the video sample warns against treating the size of the logged difference as a property of the roads alone. The windows may cover different moments. Discrete samples can miss a brief event, and some displays remain unreadable.
+
+\newpage
+\section{What changes when each stop counts once?}
+Each of the \dnChecked{} linked stops has one video and one rider log. We summarize the readable displays within a video first. A longer clip then contributes no more weight than a shorter one. The median describes a typical moment. The arithmetic mean uses every displayed value. The energy average gives louder readings greater weight. The maximum asks how loud the display got, even if only once.
+
+\begin{table}[H]
+\centering
+\caption{Five ways to describe the same \dnChecked{} stops}
+\small
+\input{../tabs/stop_summary.tex}
+\par\smallskip
+\begin{minipage}{.96\linewidth}\footnotesize
+The first column defines a single value per stop. The remaining columns summarize those values across stops of all road classes. Each video contributes its entire readable sequence.
+\end{minipage}
+\end{table}
+
+The video maximum reached 85 dB at \dnFullStopMax{} stops. The rider maximum did so at \dnFullStopLogged{}. At \dnVideoFive{} stops the highest video reading exceeded the logged maximum by more than 5 dB. The two records cannot reliably substitute for one another. A recording can include meter handling or a display error. A maximum saved later can cover a different interval.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.93\linewidth]{stop_gaps.pdf}
+\caption{Average daily road gaps on the \dnStopDays{} days with linked stops in both groups. Each point compares the day's mean stop summaries across roads, averaged over days. Lines show 95\% $t$ intervals across days. Blue marks the within-stop median.}
+\end{figure}
+
+The video mean and median give nearly identical road gaps. The gap for the video maximum is \dnLoudestGap{} dB, with an interval that includes zero. On the same days and stops the rider maximum gives \dnMaxdbGap{} dB. Subtracting the two gaps within each day yields a difference of \dnExtra{} dB (95\% interval \dnExtraLow{} to \dnExtraHigh{}). With so few paired days, the intervals are approximate.
+
+\newpage
+\section{Interpreting short measurements}
+\subsection{A comparison with longer studies}
+If $L_i$ denotes the displayed value for readable sample $i$, we approximate the energy level of a clip with $n$ readings by
+\[
+  10\log_{10}\left(\frac{1}{n}\sum_{i=1}^n 10^{L_i/10}\right).
+\]
+Samples within a clip are equally spaced before missing displays are removed. We average the resulting estimates equally across clips. The mean was \dnEqMean{} dB. Excluding the \dnExtreme{} readings of at least 100 dB lowered it to \dnEqDrop{} dB. We retain the readings in the main calculation. This sensitivity check does not establish that these loud events were ambient sounds.
+
+The mean lies between the New York study's Manhattan estimate of 74.6 dBA and its high-traffic estimate of 77.2 dBA \citep{nyc}. In Delhi, \dnEqMiddle\% of our clip estimates fell between 70 and 80 dB, excluding 80, and \dnEqHigh\% reached 80 dB. A passing vehicle or a quiet interval can carry much more weight in half a minute than in the hour that \citet{chauhan2023} observed. We cannot rank cities or infer a change over time from these figures.
+
+\subsection{Do loud stops also have more particulate pollution?}
+Studies in Chennai and Los Angeles measured both air pollution and noise near traffic \citep{chennai,shu}. The two hazards can share a source while differing in how quickly they dissipate. In Delhi, after excluding a photograph of a laptop, we had \dnAirN{} field measurements of fine particulate matter from the rider survey \citep{streetaqi}. The median was \dnPM{} micrograms per cubic meter.
+
+We paired each air reading with a noise record only when exactly one candidate lay on the same itinerary part and day within two minutes and 50 meters. Across \dnPairs{} usable pairs, the Spearman rank correlation between PM$_{2.5}$ and maximum noise was \dnRho{}. This exploratory association compares a spot concentration with a maximum that may have occurred earlier. It tells us little about joint exposure over a day.
+
+\section{Conclusion}
+Major roads more often registered high maxima than residential streets on the days we observed both. The difference survived a comparison within itineraries. The matched videos show a clearer difference in typical readings than in maxima. The two sources disagree about the size of the peak difference. A follow-up survey could distinguish duration from road conditions by recording continuously for a fixed interval at randomly selected destinations and logging additional traffic stops separately.
+
+\newpage
+\appendix
+\section{Appendix. Checking the measurements}
+\subsection{Timing and transcription}
+The original export assumed 50 frames per second. Camera metadata showed that \dnFast{} clips ran at 100 frames per second and \dnSlow{} at 50. We used the video track duration and verified that each final sample lay within one sampling interval of the end. The project retains the original export and computes elapsed time from frame number and frame rate.
+
+GPT-6.3 Astra transcribed the large digits in \dnFrames{} frames to tenths of a decibel. The instructions allowed an empty response for an ambiguous or obscured display. We retained readings from 30 through 130 dB, excluding \dnBlanks{} unreadable frames and \dnOutside{} displays outside the range. Assigning every missing reading to the lower and then the upper endpoint bounds the median between \dnLowBound{} and \dnHighBound{} dB. This calculation leaves open how many peaks we missed.
+
+Of \dnReview{} explicit first human readings, Astra returned \dnOverlap{} usable readings, of which \dnClose{} were within 1 dB. A second review targeted disagreements. The first review can contain mistakes, and the targeted review cannot estimate population error. Reading the display correctly also leaves uncertainty about calibration, frequency weighting and meter handling.
+
+\subsection{Linking a video to a stop}
+All \dnZeros{} zero-coordinate clips came from May 6, when the GPS clocks reset to 2021. Another \dnStadium{} clips shared a stadium coordinate. We estimated the daily median difference between the camera creation time and GPS time. Interpolating from May 5 and 7 gave \dnLag{} seconds for May 6. We found a unique rider log within two minutes after the estimated end of \dnMatches{} clips.
+
+We compared each candidate with the StreetScope track point closest in time to the clip midpoint within three minutes. On May 6 the median separation was \dnDistance{} meters. We kept \dnNear{} matches within 50 meters and flagged \dnFar{} others. Across dates, \dnChecked{} clips passed both checks. Road classes come from the matched rider records. The linkage uses no sound readings. Across all road classes, \dnPairWindows{} linked clips passed the fixed-window rule. The two measures disagreed at \dnDiscordant{} stops. Only the video reached 85 dB at \dnClipOnly{} and only the rider record did so at \dnRiderOnly{}.
+
+\subsection{Regulatory interpretation}
+Delhi's daytime limits include 55 dBA for residential zones and 65 dBA for commercial zones \citep{dpcc}. They apply to equivalent levels in designated zones. Road labels cannot identify the legal zone, and our short display samples cannot establish compliance, hearing damage or a resident's daily exposure.
+
+\newpage
+\bibliographystyle{working-paper-apsr}
+\bibliography{references}
+\end{document}

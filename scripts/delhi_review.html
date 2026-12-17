@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delhi · Sound meter review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#122e36;font:16px/1.45 system-ui}
+main{max-width:1300px;margin:auto;padding:18px 3vw}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:normal 29px Georgia;margin:0}small,footer{font-size:13px;color:#49646c}
+button,input{font:inherit;border:1px solid #abc0bf;background:white;color:inherit;padding:9px 13px;border-radius:7px}
+button{cursor:pointer}button:hover{background:#def0eb}button:disabled{opacity:.45;cursor:default}
+.primary{background:#006957;color:white;border-color:#006957}.primary:hover{background:#034a40}
+#view{background:#132d34;overflow:auto;border-radius:10px;margin:12px 0;max-height:62vh;display:grid}
+img{max-height:62vh;max-width:100%;margin:auto;cursor:zoom-in}
+img.zoom{max-height:none;max-width:none;width:2304px;cursor:zoom-out}
+form{display:flex;flex-wrap:wrap;gap:9px;align-items:center}input{width:108px;font-size:19px}
+#results{margin:14px 0;padding:12px 16px;background:#dfebe5;border-radius:8px;white-space:pre-wrap}
+#status{font-weight:600}progress{accent-color:#006957;width:100%;height:6px}
+footer{margin-top:12px}button:focus-visible,input:focus-visible{outline:3px solid #d88a2f}
+</style>
+<main>
+<header><h1>Delhi · Sound meter review</h1><span id="status"></span><button id="download">Export readings</button></header>
+<progress id="bar" max="500"></progress>
+<div class="line"><span id="frame"></span><small>Click the photo to zoom. Click again to fit.</small></div>
+<div id="view"><img id="photo" alt="Original Delhi sound meter frame"></div>
+<div class="line">
+<form id="entry">
+<label for="db">Display in dB</label>
+<input id="db" type="number" step="0.1" min="30" max="130" inputmode="decimal" placeholder="—" required autocomplete="off">
+<button class="primary">Save &amp; next</button>
+<button type="button" id="unknown">Unreadable</button>
+</form>
+<div><button id="previous">Back</button> <button id="reveal">Compare</button> <button id="next">Next</button></div>
+</div>
+<div id="results" hidden></div>
+<footer><span id="hint">Read the large digits including the decimal. If unsure, mark unreadable. Enter saves.</span>
+<button id="resume">First unfinished</button></footer>
+<p><small id="storage"></small></p>
+</main>
+<script>
+const rows=__ROWS__, get=id=>document.getElementById(id), key='delhi-sound-review-v1';
+let answers={},persistent=true;
+try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){persistent=false}
+const first=()=>rows.findIndex(r=>!Object.hasOwn(answers,r.frame_path));
+let index=Math.max(0,first());
+function draw(){
+ const r=rows[index], answer=answers[r.frame_path], done=Object.keys(answers).length;
+ get('status').textContent='Frame '+(index+1)+' of '+rows.length+'   ·   '+done+' saved';
+ get('bar').value=done;
+ get('frame').textContent=r.frame_path.split('/').pop()+(answer===null?'   ·   Marked unreadable':'');
+ get('photo').className=''; get('photo').src='../../'+r.frame_path;
+ get('results').hidden=true; get('reveal').disabled=answer===undefined;
+ get('db').value=answer??''; get('previous').disabled=index===0;
+ get('next').disabled=index===rows.length-1; get('resume').disabled=first()<0;
+ get('storage').textContent=persistent?'Saved in this browser only. Export your readings before switching browsers or moving the file.':'Local saving unavailable. Export before closing.';
+ get('db').focus({preventScroll:true});get('db').select()
+}
+function record(value){
+ answers[rows[index].frame_path]=value;
+ try{localStorage.setItem(key,JSON.stringify(answers))}catch(e){persistent=false}
+ if(index<rows.length-1)index++;
+ draw();
+}
+get('entry').onsubmit=e=>{e.preventDefault();record(get('db').valueAsNumber)};
+get('unknown').onclick=()=>record(null);
+get('previous').onclick=()=>{index--;draw()};
+get('next').onclick=()=>{index++;draw()};
+get('resume').onclick=()=>{index=first();draw()};
+get('photo').onclick=e=>{
+ const img=e.target,box=img.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height,v=get('view');
+ img.classList.toggle('zoom'); v.scrollLeft=x*img.width-v.clientWidth/2; v.scrollTop=y*img.height-v.clientHeight/2
+};
+get('reveal').onclick=()=>{
+ const r=rows[index],ref=r.explicit_review==='true'?r.review_db:'No explicit entry';
+ const vals=['Your reading   '+(answers[r.frame_path]??'Unreadable'),'Earlier review   '+ref];
+ for(const k of Object.keys(r).filter(k=>k.startsWith('gpt-')))vals.push(k+'   '+(r[k]||'Unreadable'));
+ get('results').textContent=vals.join('     ·     ');get('results').hidden=!get('results').hidden
+};
+get('download').onclick=()=>{
+ const lines=['frame_path,second_db,second_status'];
+ for(const r of rows){let v=answers[r.frame_path];if(v!==undefined)lines.push([r.frame_path,v??'',v===null?'unreadable':'ok'].join(','))}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'}));
+ a.download='delhi-second-readings.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+draw()
+</script>
+</html>

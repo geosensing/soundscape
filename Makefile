@@ -44,8 +44,24 @@ clean:
 	rm -f output/manifest.json output/manifest_with_readings.json
 
 lint:
-	uv run ruff check src/
-	uv run ruff format --check src/
+	uv run --extra dev ruff check src/
+	uv run --extra dev ruff format --check src/
 
 test:
-	uv run pytest
+	uv run --extra dev pytest
+
+.PHONY: analysis manuscript paper check
+analysis:
+	uv run scripts/01_prepare_data.py
+	uv run scripts/02_summarize.py
+	uv run --no-project --with ../geoestimate python scripts/03_estimate.py
+	Rscript --vanilla scripts/04_figures.R
+	Rscript --vanilla scripts/05_tables.R
+
+manuscript:
+	cd ms && latexmk -xelatex -interaction=nonstopmode -halt-on-error soundscape.tex
+
+paper: analysis
+	$(MAKE) manuscript
+
+check: paper test lint
