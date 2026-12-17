@@ -87,7 +87,7 @@ def videos(x):
 
 
 def riders():
-    r = pd.read_parquet(OUT / "riders.parquet").query("valid")
+    r = pd.read_parquet(OUT / "riders.parquet")
     roads = r.groupby("road_type").agg(
         stops=("stop_id", "size"),
         median_min=("min_db", "median"),

@@ -1,7 +1,7 @@
 {
   "source": "rider_form",
   "export_date": "2026-05-24T18:01:03.350785+00:00",
-  "reading_count": 465,
+  "reading_count": 459,
   "readings": [
     {
       "id": "9c964913-a886-46d8-8c5e-2c264deff610",
@@ -1828,70 +1828,6 @@
       }
     },
     {
-      "id": "aa762e79-b92f-4a8a-bce2-b2b9df79546a",
-      "timestamp": "2026-05-15T11:55:12.397000+05:30",
-      "timestamp_utc": "2026-05-15T06:25:12.397+00:00",
-      "gps": {
-        "latitude": 28.7037333,
-        "longitude": 76.9778921
-      },
-      "reading": {
-        "min_db": null,
-        "max_db": null,
-        "status": "ok"
-      },
-      "frame_path": "data/rider/export-2026-05-24/images/noise/day-14/029_itinerary-79-part-1.jpg",
-      "image": {
-        "local_path": "images/noise/day-14/029_itinerary-79-part-1.jpg",
-        "original_name": "1778826291845981511910037164794.jpg",
-        "remote_url": "https://rpkmdnqkhfbbvuzlvozs.supabase.co/storage/v1/object/public/noise-photos/day-14/1778826312605-day-14-itinerary-79-part-1.jpg"
-      },
-      "metadata": {
-        "day": 14,
-        "itinerary": "79-1",
-        "title": "Itinerary 79 - Part 1",
-        "stop_id": "Duplicate",
-        "is_traffic_stop": false,
-        "is_traffic_jam": false,
-        "note_raw": "Duplicate",
-        "address": "Kanjhawalan Tehsil, North West Delhi, Delhi, 110081, India",
-        "road_type": "residential",
-        "road_name": ""
-      }
-    },
-    {
-      "id": "9eda80fa-1bef-4ef4-8842-67b1ec309d40",
-      "timestamp": "2026-05-15T11:55:05.978000+05:30",
-      "timestamp_utc": "2026-05-15T06:25:05.978+00:00",
-      "gps": {
-        "latitude": 28.7037432,
-        "longitude": 76.9778889
-      },
-      "reading": {
-        "min_db": null,
-        "max_db": null,
-        "status": "ok"
-      },
-      "frame_path": "data/rider/export-2026-05-24/images/noise/day-14/030_itinerary-79-part-1.jpg",
-      "image": {
-        "local_path": "images/noise/day-14/030_itinerary-79-part-1.jpg",
-        "original_name": "1778826291845981511910037164794.jpg",
-        "remote_url": "https://rpkmdnqkhfbbvuzlvozs.supabase.co/storage/v1/object/public/noise-photos/day-14/1778826306572-day-14-itinerary-79-part-1.jpg"
-      },
-      "metadata": {
-        "day": 14,
-        "itinerary": "79-1",
-        "title": "Itinerary 79 - Part 1",
-        "stop_id": "Duplicate",
-        "is_traffic_stop": false,
-        "is_traffic_jam": false,
-        "note_raw": "Duplicate",
-        "address": "Kanjhawalan Tehsil, North West Delhi, Delhi, 110081, India",
-        "road_type": "residential",
-        "road_name": ""
-      }
-    },
-    {
       "id": "52004f72-ea33-4e11-9053-f4e1ceb72d52",
       "timestamp": "2026-05-15T11:38:54.871000+05:30",
       "timestamp_utc": "2026-05-15T06:08:54.871+00:00",
@@ -2401,38 +2337,6 @@
         "address": "Vande Mataram Marg, Central Ridge Reserve Forest, New Delhi, Delhi, 110021, India",
         "road_type": "secondary",
         "road_name": "Vande Mataram Marg"
-      }
-    },
-    {
-      "id": "f43a9792-2275-461b-8638-6badf8acae35",
-      "timestamp": "2026-05-14T19:29:30.749000+05:30",
-      "timestamp_utc": "2026-05-14T13:59:30.749+00:00",
-      "gps": {
-        "latitude": 28.5639007,
-        "longitude": 77.1337555
-      },
-      "reading": {
-        "min_db": 73.2,
-        "max_db": 99.8,
-        "status": "ok"
-      },
-      "frame_path": "data/rider/export-2026-05-24/images/noise/day-15/007_itinerary-42-part-1.jpg",
-      "image": {
-        "local_path": "images/noise/day-15/007_itinerary-42-part-1.jpg",
-        "original_name": "17787671353824051100009758740830.jpg",
-        "remote_url": "https://rpkmdnqkhfbbvuzlvozs.supabase.co/storage/v1/object/public/noise-photos/day-15/1778767170911-day-15-itinerary-42-part-1.jpg"
-      },
-      "metadata": {
-        "day": 15,
-        "itinerary": "42-1",
-        "title": "Itinerary 42 - Part 1",
-        "stop_id": "42.4",
-        "is_traffic_stop": false,
-        "is_traffic_jam": true,
-        "note_raw": "42.4 traffic jam",
-        "address": "Delhi Cantonment, New Delhi, Delhi, 110037, India",
-        "road_type": "secondary",
-        "road_name": ""
       }
     },
     {
@@ -2977,38 +2881,6 @@
         "address": "Najafgarh Nangloi Road, Baprola, Najafgarh, Punjabi Bagh Tehsil, West Delhi, Delhi, 110043, India",
         "road_type": "primary",
         "road_name": "Najafgarh Nangloi Road"
-      }
-    },
-    {
-      "id": "8018b86c-5238-4248-b785-90935dca9327",
-      "timestamp": "2026-05-14T13:42:04.932000+05:30",
-      "timestamp_utc": "2026-05-14T08:12:04.932+00:00",
-      "gps": {
-        "latitude": 28.6661832,
-        "longitude": 76.9792174
-      },
-      "reading": {
-        "min_db": 50,
-        "max_db": 66.3,
-        "status": "ok"
-      },
-      "frame_path": "data/rider/export-2026-05-24/images/noise/day-15/025_itinerary-15-part-1.jpg",
-      "image": {
-        "local_path": "images/noise/day-15/025_itinerary-15-part-1.jpg",
-        "original_name": "17787463053205721777491417312447.jpg",
-        "remote_url": "https://rpkmdnqkhfbbvuzlvozs.supabase.co/storage/v1/object/public/noise-photos/day-15/1778746326221-day-15-itinerary-15-part-1.jpg"
-      },
-      "metadata": {
-        "day": 15,
-        "itinerary": "15-1",
-        "title": "Itinerary 15 - Part 1",
-        "stop_id": "15.8",
-        "is_traffic_stop": false,
-        "is_traffic_jam": false,
-        "note_raw": "15.8",
-        "address": "Punjabi Bagh Tehsil, West Delhi, Delhi, 124507, India",
-        "road_type": "residential",
-        "road_name": ""
       }
     },
     {
@@ -14806,62 +14678,36 @@
         "road_type": "residential",
         "road_name": ""
       }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "bcd390af-df1a-444e-9476-3e6b181e12d1",
+      "reason": "inverted"
     },
     {
       "id": "de95fb77-ad56-4490-bd22-99cd372c2085",
-      "timestamp": "2026-04-28T11:49:25.327000+05:30",
-      "timestamp_utc": "2026-04-28T06:19:25.327+00:00",
-      "gps": {
-        "latitude": 28.6444849,
-        "longitude": 77.0946593
-      },
-      "reading": {
-        "min_db": 84.1,
-        "max_db": 60.7,
-        "status": "ok"
-      },
-      "frame_path": null,
-      "image": null,
-      "metadata": {
-        "day": 1,
-        "itinerary": "11-1",
-        "title": "Itinerary 11 - Part 1",
-        "stop_id": "1st",
-        "is_traffic_stop": false,
-        "is_traffic_jam": false,
-        "note_raw": "1st stop",
-        "address": "JJ Colony, Patel Nagar, West Delhi, Delhi, 110018, India",
-        "road_type": "residential",
-        "road_name": ""
-      }
+      "reason": "inverted"
     },
     {
-      "id": "bcd390af-df1a-444e-9476-3e6b181e12d1",
-      "timestamp": "2026-04-28T11:49:23.057000+05:30",
-      "timestamp_utc": "2026-04-28T06:19:23.057+00:00",
-      "gps": {
-        "latitude": 28.6444849,
-        "longitude": 77.0946593
-      },
-      "reading": {
-        "min_db": 84.1,
-        "max_db": 60.7,
-        "status": "ok"
-      },
-      "frame_path": null,
-      "image": null,
-      "metadata": {
-        "day": 1,
-        "itinerary": "11-1",
-        "title": "Itinerary 11 - Part 1",
-        "stop_id": "1st",
-        "is_traffic_stop": false,
-        "is_traffic_jam": false,
-        "note_raw": "1st stop",
-        "address": "JJ Colony, Patel Nagar, West Delhi, Delhi, 110018, India",
-        "road_type": "residential",
-        "road_name": ""
-      }
+      "id": "8018b86c-5238-4248-b785-90935dca9327",
+      "reason": "duplicate",
+      "retained_id": "89f8d573-d18e-4f06-97c2-5b538f48c722",
+      "sha256": "72d45c49dcc1ec539e9570d03f8c0bbdac5f86b0a3b8a8d0787cab7b0111151f"
+    },
+    {
+      "id": "f43a9792-2275-461b-8638-6badf8acae35",
+      "reason": "duplicate",
+      "retained_id": "72a74b5f-cef3-4a47-ac8d-fe7447aa2399",
+      "sha256": "bbeb3f3ea56a64eae6fa8e6defea657e198a8737ae15007e5927a3014acb8823"
+    },
+    {
+      "id": "9eda80fa-1bef-4ef4-8842-67b1ec309d40",
+      "reason": "missing"
+    },
+    {
+      "id": "aa762e79-b92f-4a8a-bce2-b2b9df79546a",
+      "reason": "missing"
     }
   ]
 }

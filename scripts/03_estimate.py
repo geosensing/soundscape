@@ -135,8 +135,9 @@ def study_data():
     t = pd.read_csv(BASE / "thresholds.csv").set_index("dB")
     d = x.decibel.dropna()
     a = pd.read_csv("data/rider/rider_stops.csv")
-    b = pd.read_parquet(BASE / "riders.parquet")
-    r = b[b.valid].copy()
+    r = pd.read_parquet(BASE / "riders.parquet")
+    audit = json.loads(Path("data/rider/readings.json").read_text())["exclusions"]
+    reasons = [row["reason"] for row in audit]
     q = r.groupby("group").peak.agg(["sum", "size", "mean"])
     k = r[~r.traffic].groupby("group").peak.mean()
     r["high"] = 100 * r.peak.astype(float)
@@ -148,13 +149,7 @@ def study_data():
     good = u[u.location_status.eq("within_50m")]
     major = good.group.eq("major")
     home = good.group.eq("local")
-    if (
-        len(u) != 192
-        or len(c) != 190
-        or len(d) != 11038
-        or len(r) != 461
-        or len(z) != 25
-    ):
+    if len(u) != 192 or len(c) != 190 or len(d) != 11038 or len(z) != 25:
         raise ValueError("Review sample and caption changes before publication")
     for level, row in t.iterrows():
         assert row.at_least == d.ge(level).sum()
@@ -182,12 +177,13 @@ def study_data():
         FilteredRoad=100 * k.major,
         FilteredHome=100 * k.local,
         Stops=len(r),
-        RiderN=len(b),
+        RiderN=len(r) + len(audit),
         RiderPeak=r.peak.sum(),
         RiderPct=100 * r.peak.mean(),
         MaxMed=r.max_db.median(),
-        Missing=b.min_db.isna().sum(),
-        Inverted=b.min_db.gt(b.max_db).sum(),
+        Missing=reasons.count("missing"),
+        Inverted=reasons.count("inverted"),
+        Duplicates=reasons.count("duplicate"),
         EqMean=c.energy_db.mean(),
         EqDrop=c.energy_without_100.mean(),
         EqHigh=c.energy_db.ge(80).mean() * 100,

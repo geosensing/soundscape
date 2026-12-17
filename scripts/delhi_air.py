@@ -5,6 +5,7 @@
 """Preserve Delhi rider air measurements and link unambiguous noise stops."""
 
 import csv
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -104,6 +105,12 @@ def main():
     rows = source()
     with Path("data/rider/export-2026-05-24/noise_logs.csv").open() as f:
         noise = list(csv.DictReader(f))
+    rider = json.loads((OUT / "readings.json").read_text())
+    keep = {r["id"] for r in rider["readings"]}
+    excluded = {r["id"] for r in rider["exclusions"]}
+    if keep & excluded or keep | excluded != {r["id"] for r in noise}:
+        raise ValueError("Field log IDs disagree with the rider export")
+    noise = [r for r in noise if r["id"] in keep]
     link(rows, noise)
     OUT.mkdir(parents=True, exist_ok=True)
     write(rows, "air_noise")

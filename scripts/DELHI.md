@@ -101,22 +101,40 @@ The manifest SHA-256 is `9207aa34024b7c5f1389c3d546d53274487df35ae97ea969a94398d
 
 The [sound exporter](https://github.com/Arun3107/missing-women-rider-route-tool/blob/a3983ea/export_sound.py)
 and its [successor](https://github.com/Arun3107/missing-women-rider-route-tool/blob/18068c6/export.py)
-both reproduce `data/rider/readings.json` from this manifest and the saved
-location cache. Run `make rider` to compare a fresh offline export byte for byte
-with the version used in the paper. The older export without location metadata
-has exactly the same 465 IDs, times, GPS coordinates and meter values. Its 460
-photo paths were relative to the route tool. The retained paths resolve here.
+both reproduce the original 465 submissions from the manifest and the saved
+location cache. The plain and geocoded exports agree on all IDs, times,
+coordinates and meter readings. Only the geocoded export provides road labels.
+
+Run `make rider` to rebuild `data/rider/readings.json` offline. This runs
+the route tool's exporter in a temporary directory and then applies the
+Delhi rules in `scripts/00_prepare_rider.py` before any matching. The
+manifest, logs and photographs remain unchanged.
+
+1. Exclude missing minima or maxima (two submissions) and minima above
+   maxima (two more). These categories take precedence over photo duplicates.
+2. Compare the SHA-256 hashes of the remaining photos. For the same image,
+   require agreement on the meter values, day, itinerary, note and road type.
+   Stop for review if they conflict. Keep the earliest timestamp, breaking
+   ties by ID. Keep records without photos when their readings are valid.
+3. Pass the 459 retained IDs to air and video matching. The JSON's
+   `exclusions` array records each rejected ID and reason. For repeats it
+   also includes the retained ID and photo hash.
+
+The two repeated photos came from stops 15.8 and 42.4 on May 14. Counting
+the repeated entries separately would give a 44.44 percentage point gap
+across days. Counting each once gives 44.15. Filtering before matching also
+resolves one previously ambiguous video match and two air matches.
 
 The exporter uses the OpenStreetMap Nominatim reverse lookup at zoom 18.
 It takes the returned type only for features in the highway category.
-The 464 cached coordinate pairs cover 465 stops because two stops shared
-coordinates. Of the 461 usable stops, 29 lack a road type. They contribute
+The 464 cached coordinate pairs cover 465 submissions because two stops shared
+coordinates. Of the 459 usable stops, 29 lack a road type. They contribute
 to overall summaries and drop out of road comparisons. Reusing the cache
 keeps the road classifications fixed as the map changes.
 
 ## Include the rider air measurements
 
-Run `uv run scripts/delhi_air.py` from this directory with the neighboring
+Run `make analysis` from the project root with the neighboring
 streetaqi and missing-women-rider-route-tool checkouts available. This is
 an offline join. The script checks each air ID, reading, timestamp and photo
 against the rider export. The raw field called co contains the values stored
@@ -125,7 +143,7 @@ day 9 photo 001 shows CO of 0 and CO2 of 414. The spot readings are PM2.5 in
 micrograms per cubic meter and CO2 in parts per million. No AQI is calculated.
 
 In data/rider, air_noise retains all air rows. The rider_stops
-table also includes every unmatched rider noise record. Both are written
+table also includes every unmatched retained rider noise record. Both are written
 in CSV and Parquet. A pair requires the same day, itinerary and part, a
 time difference of at most 120 seconds and a distance of at most 50 meters.
 These are working thresholds. A positive time difference means air was
@@ -305,7 +323,7 @@ Delhi GPS index and its separate day 8 CSV, the GoPro EXIF dumps,
 the route plan in the neighboring rider tool, `data/annotations/models/astra_all.parquet`,
 `data/annotations/models/astra_review.csv`, `data/rider/rider_stops.csv` and
 `data/rider/readings.json`. Stage 01 reads the rider JSON directly and checks
-coordinates and both meter values against the field export before any exclusions.
+coordinates and both meter values against the field export for every retained ID.
 Use data/derived/frames.parquet for elapsed_s. Original
 timestamp_seconds assumes 50 fps, but 190 of 192 videos have 100 fps.
 The last sampled frame must fall within one sampling interval of the

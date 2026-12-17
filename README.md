@@ -24,6 +24,7 @@ A checkout without those local inputs can still compile the saved exhibits.
 
 | Step | Output |
 |---|---|
+| [00 Prepare rider records](scripts/00_prepare_rider.py) | Deduplicated readings and an exclusion log before [air matching](scripts/delhi_air.py) |
 | [01 Prepare data](scripts/01_prepare_data.py) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.py) | Clip, threshold and road summaries under `data/derived/` |
 | [03 Estimate](scripts/03_estimate.py) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
@@ -87,9 +88,9 @@ Raw GoPro recordings with embedded GPS telemetry:
 
 ## Rider data
 
-[The rider export](data/rider/readings.json) contains 465 stops. Run `make rider`
+[The rider export](data/rider/readings.json) contains 459 usable stops from 465 submissions. Run `make rider`
 with the original local manifest and neighboring route tool to reproduce it
-offline and compare every byte. See [rider provenance](scripts/DELHI.md#rider-noise-records)
+offline before matching air measurements and videos. See [rider provenance](scripts/DELHI.md#rider-noise-records)
 and [air measurements](scripts/DELHI.md#include-the-rider-air-measurements).
 
 ## License

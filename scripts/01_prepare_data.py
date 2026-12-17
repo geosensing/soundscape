@@ -59,7 +59,8 @@ def prepare_riders():
         )
     ):
         raise ValueError("Rider exports disagree")
-    rider["valid"] = rider.min_db.le(rider.max_db)
+    if not rider.min_db.le(rider.max_db).all():
+        raise ValueError("Invalid rider reading survived preparation")
     rider["peak"] = rider.max_db.ge(85)
     rider["group"] = rider.road_type.map(ROAD_GROUP)
     rider["traffic"] = rider.is_traffic_stop | rider.is_traffic_jam
