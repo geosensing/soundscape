@@ -22,10 +22,17 @@ batch IDs, counts and costs. All paths below are under `data/annotations/`.
 |---|---|
 | `human/first_review.csv` and `human/second_review.csv` | Unedited exports. Join the historical paths by the unique JPEG filename. |
 | `batches/astra/`, `batches/sol/`, `batches/gpt54/` | Provider responses, request digests, tickets, status and usage for 31 jobs |
-| `batches/legacy/` | Original Gemini inventory, geocoded metadata and earlier OCR exports |
+| `batches/gemini/` | 192-image pilot, full frame inventory and its geocoded copy |
+| `batches/haiku/` | 192-image Haiku pilot, earlier 74-image Claude pilot and both ID maps |
 | `readings.parquet` | One verified Astra result for each of 12,728 frames, including abstentions |
 | `validation.parquet` | One row per image in the 500-frame human draw, in original draw order |
 | `costs.csv` | One row per OpenAI batch. Join on `batch_id`. The folder is relative to `batches/`. |
+
+The 74-image `sample_readings.json` and `sample_id_mapping.json` are filed
+under Haiku provisionally. The export identifies an Anthropic batch but
+omits the model. The [original CLI](https://github.com/geosensing/soundscape/blob/b6667a5/src/soundscape/cli.py#L250-L252)
+defaulted to Haiku and also allowed Sonnet. Exclude that pilot from
+model-specific comparisons unless the batch metadata confirms the model.
 
 The ledger estimates spending using the historical rates and token usage.
 It excludes earlier non-OpenAI jobs. The original Gemini export had frame

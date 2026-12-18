@@ -11,8 +11,8 @@ from PIL import Image
 OUT = Path("data/annotations")
 BATCHES = OUT / "batches"
 DERIVED = Path("data/derived")
-LEGACY = BATCHES / "legacy"
-SOURCE = LEGACY / "delhi_full_12728_3-flash-preview_20260523_190001.json"
+GEMINI = BATCHES / "gemini"
+SOURCE = GEMINI / "delhi_full_12728_3-flash-preview_20260523_190001.json"
 IMAGES = Path("data/frames_720p")
 REVIEW = OUT / "human/first_review.csv"
 SECOND = OUT / "human/second_review.csv"

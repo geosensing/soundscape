@@ -42,7 +42,7 @@ flags before geographic analysis.
 | `data/frames/` | Original JPEGs extracted from the GoPro recordings, stored locally |
 | `data/exif/` and `data/gps/` | Camera metadata and telemetry for 192 videos |
 | `data/samples/` | Sample membership and seed, with references to the source images |
-| `data/annotations/human/` and `data/annotations/batches/` | Original human reviews, batch records by model and legacy OCR inputs |
+| `data/annotations/human/` and `data/annotations/batches/` | Original human reviews and batch records grouped by model family |
 | `data/annotations/` | Verified meter readings in `readings.parquet`, matched reviews in `validation.parquet` and estimated OpenAI spending in `costs.csv` |
 | `data/rider/` | Rider observations, fixed road labels and local air measurements |
 | `data/derived/` | Rebuildable intermediate files |

@@ -506,7 +506,8 @@ def process(
     config = load_config()
 
     if output_dir is None:
-        output_dir = Path(config["output_dir"]) / "annotations" / "batches" / "legacy"
+        family = "gemini" if is_gemini_model(model) else model.removeprefix("claude-").split("-")[0]
+        output_dir = Path(config["output_dir"]) / "annotations" / "batches" / family
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model_short = model.replace("claude-", "").replace("gemini-", "").replace("-4-5", "")
