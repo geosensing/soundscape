@@ -134,7 +134,7 @@ def study_data():
     x = pd.read_parquet(BASE / "frames.parquet")
     t = pd.read_csv(BASE / "thresholds.csv").set_index("dB")
     d = x.decibel.dropna()
-    a = pd.read_csv("data/rider/rider_stops.csv")
+    a = pd.read_parquet("data/rider/rider_stops.parquet")
     r = pd.read_parquet(BASE / "riders.parquet")
     audit = json.loads(Path("data/rider/readings.json").read_text())["exclusions"]
     reasons = [row["reason"] for row in audit]

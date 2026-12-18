@@ -41,7 +41,7 @@ def prepare_riders():
         .rename(columns=lambda name: name.split(".")[-1])
         .rename(columns={"id": "stop_id"})
     )
-    air = pd.read_csv("data/rider/rider_stops.csv")
+    air = pd.read_parquet("data/rider/rider_stops.parquet")
     linked = air.dropna(subset=["noise_id"]).copy()
     pairs = rider.merge(
         linked,

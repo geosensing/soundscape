@@ -78,7 +78,8 @@ both reproduce the original 465 submissions from the manifest and the saved
 location cache. The plain and geocoded exports agree on all IDs, times,
 coordinates and meter readings. Only the geocoded export provides road labels.
 
-Run `make paper` to rebuild `data/rider/readings.json` offline. This runs
+Run `uv run scripts/00_prepare_rider.py` to rebuild `data/rider/readings.json`
+offline. This runs
 the route tool's exporter in a temporary directory and then applies the
 Delhi rules in `scripts/00_prepare_rider.py` before any matching. The
 manifest, logs and photographs remain unchanged.
@@ -115,9 +116,14 @@ as CO2 in streetaqi. The monitor has distinct CO and CO2 fields. For example,
 day 9 photo 001 shows CO of 0 and CO2 of 414. The spot readings are PM2.5 in
 micrograms per cubic meter and CO2 in parts per million. No AQI is calculated.
 
-In data/rider, air_noise retains all air rows. The rider_stops
-table also includes every unmatched retained rider noise record. Both are written
-in CSV and Parquet. A pair requires the same day, itinerary and part, a
+Stage 00 writes one linked table, `data/rider/rider_stops.parquet`. Its
+463 rows include 94 pairs, 365 noise-only stops and four air-only readings.
+Select rows with a nonmissing `id` for all 98 air readings or a nonmissing
+`noise_id` for all 459 retained noise stops. Noise measurements and location
+fields use the `noise_` prefix. The separate `readings.json` keeps the
+road labels, traffic flags and exclusion history.
+
+A pair requires the same day, itinerary and part, a
 time difference of at most 120 seconds and a distance of at most 50 meters.
 These are working thresholds. A positive time difference means air was
 recorded later. Zero or multiple candidates leave noise fields empty.
@@ -236,7 +242,7 @@ IDs. In `validation.parquet`, 468 frames have explicit first readings.
 From soundscape run `make paper`. The numbered scripts use the existing local StreetScope
 Delhi GPS index and its separate day 8 CSV, the GoPro EXIF dumps,
 the route plan in the neighboring rider tool, `data/annotations/readings.parquet`,
-`data/annotations/validation.parquet`, `data/rider/rider_stops.csv` and
+`data/annotations/validation.parquet`, `data/rider/rider_stops.parquet` and
 `data/rider/readings.json`. Stage 01 reads the rider JSON directly and checks
 coordinates and both meter values against the field export for every retained ID.
 Use data/derived/frames.parquet for elapsed_s. Original

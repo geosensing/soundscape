@@ -27,7 +27,7 @@ A checkout without those local inputs can still compile the saved exhibits.
 
 | Step | Output |
 |---|---|
-| [00 Prepare rider records](scripts/00_prepare_rider.py) | Deduplicated readings and an exclusion log before [air matching](scripts/delhi_air.py) |
+| [00 Prepare rider records](scripts/00_prepare_rider.py) | Deduplicated noise readings, an exclusion log and [air matches](scripts/DELHI.md#include-the-rider-air-measurements) |
 | [01 Prepare data](scripts/01_prepare_data.py) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.R) | Clip, threshold and road summaries under `data/derived/` |
 | [03 Estimate](scripts/03_estimate.py) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
@@ -91,7 +91,9 @@ Raw GoPro recordings with embedded GPS telemetry:
 ## Rider data
 
 [The rider export](data/rider/readings.json) contains 459 usable stops from 465 submissions.
-`make paper` rebuilds it offline before matching air measurements and videos.
+Run `uv run scripts/00_prepare_rider.py` to rebuild it offline and match air
+measurements. The local `data/rider/rider_stops.parquet` preserves unmatched
+observations from both sources. `make paper` runs this step before video matching.
 See [rider provenance](scripts/DELHI.md#rider-noise-records)
 and [air measurements](scripts/DELHI.md#include-the-rider-air-measurements).
 
