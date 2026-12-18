@@ -45,6 +45,15 @@ indicates abstention. The comparison summaries go to `data/derived/`.
 
 ### Collection history
 
+The original [batch script and transcription prompt](https://github.com/geosensing/soundscape/blob/c309b66/scripts/delhi_batch.py),
+[full Astra run](https://github.com/geosensing/soundscape/blob/c309b66/scripts/delhi_astra.py)
+and [two additional Sol draws](https://github.com/geosensing/soundscape/blob/c309b66/scripts/delhi_repeat.py)
+document how the predictions were collected. The [blind review script](https://github.com/geosensing/soundscape/blob/c309b66/scripts/delhi_review.py)
+records the historical ordering procedure. To inspect those scripts with
+their original imports, run `git archive c309b66 scripts | tar -x -C /path/to/empty-directory`
+from a full clone. These scripts use historical paths and can incur API
+charges. Rebuild the analysis from saved responses using the R command above.
+
 The [collection revision](https://github.com/geosensing/soundscape/tree/d7f42e9)
 preserves JPEG preparation, batch planning, submission and recovery.
 The completed archive includes the 345-image pilot, production groups of
