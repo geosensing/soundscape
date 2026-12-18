@@ -126,9 +126,9 @@
         "is_traffic_stop": false,
         "is_traffic_jam": false,
         "note_raw": "6.2",
-        "address": "Delhi\u2013Dehradun Expressway, Laxmi Nagar, East Delhi, Delhi, 110031, India",
+        "address": "Delhi–Dehradun Expressway, Laxmi Nagar, East Delhi, Delhi, 110031, India",
         "road_type": "trunk",
-        "road_name": "Delhi\u2013Dehradun Expressway"
+        "road_name": "Delhi–Dehradun Expressway"
       }
     },
     {
@@ -4958,9 +4958,9 @@
         "is_traffic_stop": false,
         "is_traffic_jam": false,
         "note_raw": "3.3",
-        "address": "Delhi\u2013Dehradun Expressway, Gamri Village, Khajuri, Seelam Pur Tehsil, North East Delhi, Delhi, 420420, India",
+        "address": "Delhi–Dehradun Expressway, Gamri Village, Khajuri, Seelam Pur Tehsil, North East Delhi, Delhi, 420420, India",
         "road_type": "trunk",
-        "road_name": "Delhi\u2013Dehradun Expressway"
+        "road_name": "Delhi–Dehradun Expressway"
       }
     },
     {
@@ -13822,7 +13822,7 @@
         "is_traffic_stop": false,
         "is_traffic_jam": false,
         "note_raw": "64.3",
-        "address": "\u0915\u094d\u0932\u092c \u090f\u0935\u0947\u0928\u094d\u092f\u0942, Trilok Puri, Mayur Vihar Tehsil, East Delhi, Delhi, 110091, India",
+        "address": "क्लब एवेन्यू, Trilok Puri, Mayur Vihar Tehsil, East Delhi, Delhi, 110091, India",
         "road_type": null,
         "road_name": ""
       }

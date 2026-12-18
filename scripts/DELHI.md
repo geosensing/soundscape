@@ -7,16 +7,11 @@ Run from the soundscape root. For the paper, start with
 
 The paper uses the completed Delhi archive. No separate annotation step
 is required. To reproduce the transcription and validation results from
-the saved responses, run these commands from the project root.
-
-```sh
-uv run soundscape downsample
-uv run --with pyarrow python scripts/validate.py
-```
-
-The first command restores missing 720p JPEGs from `data/frames/`.
-The second requires no API key. It checks image hashes, model names,
-batch IDs, counts and costs. All paths below are under `data/annotations/`.
+the saved responses, run `Rscript --vanilla scripts/validate.R` from the
+project root. It matches the hash prefix on each request to the archived
+image inventory, checks job IDs, model names, counts and costs, and rebuilds
+the tables offline. It does not re-encode or rehash photographs.
+All paths below are under `data/annotations/`.
 
 | Path | Contents |
 |---|---|
@@ -24,6 +19,7 @@ batch IDs, counts and costs. All paths below are under `data/annotations/`.
 | `batches/astra/`, `batches/sol/`, `batches/gpt54/` | Provider responses, request digests, tickets, status and usage for 31 jobs |
 | `batches/gemini/` | 192-image pilot, full frame inventory and its geocoded copy |
 | `batches/haiku/` | 192-image Haiku pilot, earlier 74-image Claude pilot and both ID maps |
+| `inventory.parquet` | Local input frozen at migration from the verified image paths and SHA-256 hashes in the old readings and the two order columns in validation. Preserve it with the human exports. |
 | `readings.parquet` | One verified Astra result for each of 12,728 frames, including abstentions |
 | `validation.parquet` | One row per image in the 500-frame human draw, in original draw order |
 | `costs.csv` | One row per OpenAI batch. Join on `batch_id`. The folder is relative to `batches/`. |
@@ -47,22 +43,12 @@ though Astra eventually read the full sample. `sol_repeated` identifies
 the 100 images assigned two additional draws. A blank draw in that subset
 indicates abstention. The comparison summaries go to `data/derived/`.
 
-### Interrupted batches only
+### Collection history
 
-Run `uv run python scripts/annotate.py` to check the archive locally.
-A complete run reports zero pending jobs and zero new frames.
-The planner reuses the 345 saved pilot results, then follows the original
-order in groups of up to 600. A deliberate null is a completed transcription.
-Only rejected request IDs qualify for the retry group.
-
-To recover a pending provider job, run
-`uv run --with 'openai>=2.14,<3' python scripts/annotate.py collect`.
-This downloads existing jobs and never submits requests. The separate
-`submit` mode of the same script can spend money. It sends up to ten
-outstanding batches at a time, accounting for unfinished jobs against the
-historical $99 local ceiling. Check current prices and available credit before
-any new run. An upload ticket without a batch ID needs reconciliation with
-the provider before continuing. Never delete a ticket to trigger a retry.
+The [collection revision](https://github.com/geosensing/soundscape/tree/d7f42e9)
+preserves JPEG preparation, batch planning, submission and recovery.
+The completed archive includes the 345-image pilot, production groups of
+up to 600 and one retry of rejected requests. A null is a completed response.
 
 ## Rider noise records
 
@@ -78,10 +64,9 @@ both reproduce the original 465 submissions from the manifest and the saved
 location cache. The plain and geocoded exports agree on all IDs, times,
 coordinates and meter readings. Only the geocoded export provides road labels.
 
-Run `uv run scripts/00_prepare_rider.py` to rebuild `data/rider/readings.json`
-offline. This runs
-the route tool's exporter in a temporary directory and then applies the
-Delhi rules in `scripts/00_prepare_rider.py` before any matching. The
+Run `Rscript --vanilla scripts/00_prepare_rider.R` to rebuild
+`data/rider/readings.json` directly from the field manifest and location cache.
+The R script applies the Delhi rules before matching. The
 manifest, logs and photographs remain unchanged.
 
 1. Exclude missing minima or maxima (two submissions) and minima above
@@ -137,9 +122,10 @@ values remain missing. No air photos leave the machine.
 
 ## Verify the sample and read disagreements blind
 
-After restoring the JPEGs, run `uv run python scripts/review.py`. It checks that
-shuffling the original JSON rows with Python seed 42 reproduces every reviewed
-frame in order. The first 500 include the ten used to check the API. Every
+Run `Rscript --vanilla scripts/review.R` with the original JPEGs in
+`data/frames/`. The saved draw order comes from shuffling the original JSON
+rows with Python seed 42. The R validator checks the first export against
+this order and all three 500-image pilot runs. The first 500 include the ten used to check the API. Every
 frame had equal draw probability. Longer videos supplied more frames, and
 the 468 explicitly entered values are a subset selected during review.
 
@@ -160,7 +146,7 @@ cannot estimate overall accuracy. The `position` field in
 
 ## Compare fresh readings
 
-Run `uv run python scripts/review.py /path/to/delhi-second-readings.csv`.
+Run `Rscript --vanilla scripts/review.R /path/to/delhi-second-readings.csv`.
 This archives a new review separately. The published comparison always uses the original second export.
 Additional imports go to `human/` under a name derived from the file hash.
 Agreement counts go to `data/derived/`. Each sensitivity check drops the first 5,
@@ -258,7 +244,8 @@ gap records that delay and rd identifies the itinerary. lat/lon preserve
 the original clip coordinates. r_lat/r_lon are candidate rider positions.
 meters compares those two where both are geographically plausible.
 slat/slon come from the StreetScope point nearest the midpoint in time
-within 180 seconds. dt is its signed time difference in seconds and dist
+within 180 seconds. Identical fixes duplicated under day 7 and day 8
+IDs use the day 8 label from the supplemental track. dt is its signed time difference in seconds and dist
 is approximate distance in meters from the rider. Use within_50m for
 the stricter subset. Both time windows and the distance cutoff are
 exploratory. A nearby route does not establish an exact microphone position.
@@ -276,7 +263,7 @@ roads.csv uses only rider stops with both readings and minimum <= maximum.
 Road class comes from the existing map labels, separate from legal zoning.
 
 Run `make paper` with the inputs above, the local route plan, StreetScope
-sampled points, ../geoestimate, uv, XeLaTeX and latexmk. Run `make manuscript`
+sampled points, R, XeLaTeX and latexmk. Run `make manuscript`
 to compile the same manuscript from the saved figures and tables.
 
 The main outcome is a rider maximum of at least 85 dB. In data/derived/days.csv,

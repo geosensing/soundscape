@@ -10,16 +10,21 @@ same sampling window. Some records describe the same stop.
 
 ## Build the paper
 
-From the repository root with uv, XeLaTeX, BibTeX and latexmk installed,
+From the repository root with XeLaTeX, BibTeX and latexmk installed,
 run `make` to compile the paper using saved exhibits or
 `make paper` to regenerate the analysis first. Neither command submits
-inference jobs. `make check` builds the paper and runs tests and lint.
+inference jobs. `make check` builds the paper and runs the analysis checks.
 
-Summaries use R with `arrow` and `dplyr`. The paper uses PDF figures.
+The analysis runs in R (4.4 or newer). Install its dependencies once.
+
+```r
+install.packages(c("arrow", "data.table", "digest", "dplyr", "geodist",
+                   "ggplot2", "jsonlite", "kableExtra", "knitr", "patchwork",
+                   "R.utils", "readr", "stringr", "tidyr"))
+```
+
+The numbered scripts run in order. Shared functions live in [R/](R/).
 Run `Rscript --vanilla scripts/04_figures.R --png` for local PNG copies.
-
-Figures use `ggplot2` and `patchwork`. Tables use `knitr` and `kableExtra`. [R/theme.R](R/theme.R)
-provides the shared paper theme used by `quota_spending` and `know_hidden`.
 
 The full analysis needs the local annotations and neighboring project
 data listed in [the data and methods guide](scripts/DELHI.md#noise-summaries-and-location-checks).
@@ -27,10 +32,10 @@ A checkout without those local inputs can still compile the saved exhibits.
 
 | Step | Output |
 |---|---|
-| [00 Prepare rider records](scripts/00_prepare_rider.py) | Deduplicated noise readings, an exclusion log and [air matches](scripts/DELHI.md#include-the-rider-air-measurements) |
-| [01 Prepare data](scripts/01_prepare_data.py) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
+| [00 Prepare rider records](scripts/00_prepare_rider.R) | Deduplicated noise readings, an exclusion log and [air matches](scripts/DELHI.md#include-the-rider-air-measurements) |
+| [01 Prepare data](scripts/01_prepare_data.R) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.R) | Clip, threshold and road summaries under `data/derived/` |
-| [03 Estimate](scripts/03_estimate.py) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
+| [03 Estimate](scripts/03_estimate.R) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
 | [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [reading distributions](figs/readings.pdf) |
 | [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
 
@@ -50,9 +55,9 @@ flags before geographic analysis.
 | `data/rider/` | Rider observations, fixed road labels and local air measurements |
 | `data/derived/` | Rebuildable intermediate files |
 
-The paper uses the two saved Parquet files. Human exports, OpenAI jobs and
+The paper uses the saved readings and validation tables. Human exports, OpenAI jobs and
 generated datasets stay local. The [annotation guide](scripts/DELHI.md#meter-annotation)
-covers offline reconstruction, blind review and recovery of interrupted jobs.
+covers offline reconstruction, blind review and archived jobs.
 
 ### Raw Video (Harvard Dataverse)
 
@@ -75,23 +80,30 @@ Raw GoPro recordings with embedded GPS telemetry:
 
 ---
 
-## Pipeline Commands
+## Shared data and project boundaries
 
-| Command | Description |
-|---------|-------------|
-| `extract-frames` | Extract JPEG frames from video |
-| `downsample` | Resize frames to 720p |
-| `extract-exif` | Extract video metadata |
-| `extract-gps` | Extract GPS from GoPro telemetry |
-| `build-manifest` | Combine metadata into manifest.json |
-| `ocr-readings` | OCR sound meter values |
-| `viewer` | Generate HTML viewer for QC |
-| `create-archives` | Create tar.gz for Dataverse |
+[The input manifest](data/sources.csv) records paths and SHA-256 checksums.
+[R/inputs.R](R/inputs.R) verifies each upstream file before use. By default
+these projects are siblings of Soundscape. To use another checkout, set the
+environment variable in the second column to its root.
+
+| Producer | Environment variable | Inputs |
+|---|---|---|
+| [mw_bikecam_india](https://github.com/geosensing/mw_bikecam_india) | `MW_BIKECAM_INDIA` | Delhi GPS index, day 8 track and sampled points |
+| [mw_rider_routes](https://github.com/geosensing/mw_rider_routes) | `MW_RIDER_ROUTES` | Planned itineraries |
+| [streetaqi](https://github.com/geosensing/streetaqi) | `STREETAQI` | Air readings and photographs |
+| [Original rider app](https://github.com/Arun3107/missing-women-rider-route-tool) | `MISSING_WOMEN_RIDER_ROUTE_TOOL` | Field logs and photographs for independent verification |
+
+Some field files are local. A Git checkout alone cannot restore them.
+Soundscape owns meter interpretation, linkage rules, exclusions, estimates
+and exhibits. The [historical collection tools](https://github.com/geosensing/soundscape/tree/d7f42e9)
+cover raw video processing, paid submissions and uploads. The current
+workflow starts from saved observations and never submits a job.
 
 ## Rider data
 
 [The rider export](data/rider/readings.json) contains 459 usable stops from 465 submissions.
-Run `uv run scripts/00_prepare_rider.py` to rebuild it offline and match air
+Run `Rscript --vanilla scripts/00_prepare_rider.R` to rebuild it offline and match air
 measurements. The local `data/rider/rider_stops.parquet` preserves unmatched
 observations from both sources. `make paper` runs this step before video matching.
 See [rider provenance](scripts/DELHI.md#rider-noise-records)

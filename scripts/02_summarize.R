@@ -12,12 +12,7 @@ stopifnot(
   all(frames$VideoFrameRate > 0)
 )
 
-# Each frame represents the same duration within a clip. Average energy before
-# converting back to dB, leaving clips without readable displays in the inventory.
-energy_level <- function(db) {
-  if (all(is.na(db))) return(NA_real_)
-  10 * log10(mean(10^(db / 10), na.rm = TRUE))
-}
+source("R/analysis.R")
 
 five_loud <- function(db) {
   runs <- rle(!is.na(db) & db >= 85)
