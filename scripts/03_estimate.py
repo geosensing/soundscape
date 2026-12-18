@@ -144,9 +144,17 @@ def study_data():
     days = paired(r, "high")
     air = a[a.exclude_laptop_photo.eq(False)]
     pair = air[air.noise_id.isin(r.stop_id)]
-    rev = pd.read_parquet("data/annotations/validation.parquet").dropna(
+    annotations = Path("data/annotations")
+    models = pd.read_parquet(annotations / "readings.parquet", columns=["model"])
+    if models["model"].isna().any() or models["model"].nunique() != 1:
+        raise ValueError("Expected one production model across all readings")
+    model = models["model"].iat[0]
+    rev = pd.read_parquet(annotations / "validation.parquet").dropna(
         subset=["review_db"]
     )
+    if model not in rev:
+        raise ValueError(f"Missing validation predictions for {model}")
+    reviewed = rev[model]
     z = u[u.lat.eq(0)]
     good = u[u.location_status.eq("within_50m")]
     major = good.group.eq("major")
@@ -203,8 +211,8 @@ def study_data():
         HighCoverage=c.coverage.ge(0.8).sum(),
         CleanMed=c.loc[c.coverage.ge(0.8), "median"].median(),
         Review=len(rev),
-        Overlap=rev["gpt-6.3-astra"].count(),
-        Close=rev["gpt-6.3-astra"].sub(rev.review_db).abs().le(1).sum(),
+        Overlap=reviewed.count(),
+        Close=reviewed.sub(rev.review_db).abs().le(1).sum(),
         AirN=len(air),
         PM=air.pm25.median(),
         Pairs=len(pair),

@@ -25,7 +25,7 @@ frames <- share_panel("Frames reaching each level (%)",
 stops <- share_panel("Stops reaching 85 dB (%)",
                      sprintf("%s (%d)", tools::toTitleCase(roads$road_type), roads$stops),
                      roads$pct)
-save_figure(frames + stops, "figs/readings", width = 7.1, height = 2.4, png = TRUE)
+save_figure(frames + stops, "figs/readings", width = 7.1, height = 2.4)
 
 days <- read_tab("days")
 days <- days[order(days$date), ]
@@ -45,7 +45,7 @@ daily <- ggplot(days, aes(gap, row)) +
   scale_x_continuous(breaks = seq(0, 80, 20), limits = c(-2, 80)) +
   labs(x = "Share reaching 85 dB, major minus residential (percentage points)", y = NULL) +
   theme_paper()
-save_figure(daily, "figs/days", width = 7, height = 4.1, png = TRUE)
+save_figure(daily, "figs/days", width = 7, height = 4.1)
 
 stops <- read_tab("stop_summary")
 stops$row <- factor(stops$summary, levels = rev(stops$summary))
@@ -59,4 +59,4 @@ road_gaps <- ggplot(stops, aes(gap, row, color = summary == "Video median")) +
   scale_x_continuous(breaks = seq(-5, 25, 5), limits = c(-5, 25)) +
   labs(x = "Major minus residential roads (dB)", y = NULL) +
   theme_paper()
-save_figure(road_gaps, "figs/stop_gaps", width = 6.5, height = 2.1, png = TRUE)
+save_figure(road_gaps, "figs/stop_gaps", width = 6.5, height = 2.1)

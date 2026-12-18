@@ -14,7 +14,7 @@ paper:
 	rmdir data/derived/rider
 	uv run scripts/delhi_air.py
 	uv run scripts/01_prepare_data.py
-	uv run scripts/02_summarize.py
+	Rscript --vanilla scripts/02_summarize.R
 	uv run --no-project --with ../geoestimate --with pyarrow python scripts/03_estimate.py
 	Rscript --vanilla scripts/04_figures.R
 	Rscript --vanilla scripts/05_tables.R

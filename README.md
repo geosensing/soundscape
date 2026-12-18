@@ -15,6 +15,9 @@ run `make` to compile the paper using saved exhibits or
 `make paper` to regenerate the analysis first. Neither command submits
 inference jobs. `make check` builds the paper and runs tests and lint.
 
+Summaries use R with `arrow` and `dplyr`. The paper uses PDF figures.
+Run `Rscript --vanilla scripts/04_figures.R --png` for local PNG copies.
+
 Figures use `ggplot2` and `patchwork`. Tables use `knitr` and `kableExtra`. [R/theme.R](R/theme.R)
 provides the shared paper theme used by `quota_spending` and `know_hidden`.
 
@@ -26,7 +29,7 @@ A checkout without those local inputs can still compile the saved exhibits.
 |---|---|
 | [00 Prepare rider records](scripts/00_prepare_rider.py) | Deduplicated readings and an exclusion log before [air matching](scripts/delhi_air.py) |
 | [01 Prepare data](scripts/01_prepare_data.py) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
-| [02 Summarize](scripts/02_summarize.py) | Clip, threshold and road summaries under `data/derived/` |
+| [02 Summarize](scripts/02_summarize.R) | Clip, threshold and road summaries under `data/derived/` |
 | [03 Estimate](scripts/03_estimate.py) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
 | [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [reading distributions](figs/readings.pdf) |
 | [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |

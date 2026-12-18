@@ -31,10 +31,10 @@ geom_estimate <- function(...) {
   )
 }
 
-save_figure <- function(plot, stem, width = 7, height = 4.5, png = FALSE, dpi = 180) {
+save_figure <- function(plot, stem, width = 7, height = 4.5, dpi = 180) {
   dir.create(dirname(stem), showWarnings = FALSE, recursive = TRUE)
   ggplot2::ggsave(paste0(stem, ".pdf"), plot, width = width, height = height)
-  if (isTRUE(png)) {
+  if ("--png" %in% commandArgs(trailingOnly = TRUE)) {
     ggplot2::ggsave(paste0(stem, ".png"), plot, width = width, height = height, dpi = dpi)
   }
   invisible(paste0(stem, ".pdf"))
