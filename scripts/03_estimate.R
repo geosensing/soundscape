@@ -9,7 +9,7 @@ clips <- filter(read_tab("clips"), count > 0)
 x <- arrow::read_parquet(file.path(out, "frames.parquet"))
 thresholds <- read_tab("thresholds")
 d <- na.omit(x$decibel)
-air <- arrow::read_parquet("data/rider/rider_stops.parquet") |> filter(!exclude_laptop_photo)
+air <- arrow::read_parquet("data/rider/rider_stops.parquet") |> filter(field_reading)
 r <- arrow::read_parquet(file.path(out, "riders.parquet")) |>
   mutate(high = 100 * peak, route = as.integer(sub("-.*", "", itinerary)),
          date = substr(timestamp, 1, 10), period = as.integer(substr(timestamp, 12, 13)) %/% 2)

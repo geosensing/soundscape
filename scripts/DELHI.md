@@ -94,9 +94,9 @@ keeps the road classifications fixed as the map changes.
 ## Include the rider air measurements
 
 Run `make paper` from the project root with the neighboring
-streetaqi and missing-women-rider-route-tool checkouts available. This is
-an offline join. The script checks each air ID, reading, timestamp and photo
-against the rider export. The raw field called co contains the values stored
+StreetAQI release available. This is an offline join. StreetAQI verifies
+the original log and records a hash for each photograph. Soundscape checks
+the release checksum, unique IDs and unique photo hashes before matching. The raw field called co contains the values stored
 as CO2 in streetaqi. The monitor has distinct CO and CO2 fields. For example,
 day 9 photo 001 shows CO of 0 and CO2 of 414. The spot readings are PM2.5 in
 micrograms per cubic meter and CO2 in parts per million. No AQI is calculated.

@@ -91,8 +91,7 @@ environment variable in the second column to its root.
 |---|---|---|
 | [mw_bikecam_india](https://github.com/geosensing/mw_bikecam_india) | `MW_BIKECAM_INDIA` | Delhi GPS index, day 8 track and sampled points |
 | [mw_rider_routes](https://github.com/geosensing/mw_rider_routes) | `MW_RIDER_ROUTES` | Planned itineraries |
-| [streetaqi](https://github.com/geosensing/streetaqi) | `STREETAQI` | Air readings and photographs |
-| [Original rider app](https://github.com/Arun3107/missing-women-rider-route-tool) | `MISSING_WOMEN_RIDER_ROUTE_TOOL` | Field logs and photographs for independent verification |
+| [streetaqi](https://github.com/geosensing/streetaqi) | `STREETAQI` | Air readings, photo hashes and field flags |
 
 Some field files are local. A Git checkout alone cannot restore them.
 Soundscape owns meter interpretation, linkage rules, exclusions, estimates

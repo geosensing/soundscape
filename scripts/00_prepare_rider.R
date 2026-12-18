@@ -79,20 +79,11 @@ stopifnot(!anyDuplicated(noise$id), setequal(noise$id, ids))
 noise <- filter(noise, id %in% ids[keep]) |>
   select(id, min_db, max_db, day, itinerary_id, part, captured_at, latitude, longitude, local_image_path)
 
-raw <- dirname(source_file("field"))
+# StreetAQI verifies the source logs and photos before releasing these records.
 air <- read_parquet(source_file("air"))
-original <- read.csv(file.path(raw, "pollution_logs.csv"))
-stopifnot(nrow(air) == 98, nrow(original) == 98, !anyDuplicated(air$id), setequal(original$id, air$id))
-original <- original[match(air$id, original$id), ]
+stopifnot(nrow(air) == 98, !anyDuplicated(air$id), !anyDuplicated(air$photo_sha256),
+          !anyNA(air$field_reading), sum(air$field_reading) == 97)
 utc <- function(x) as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC")
-photos <- function(dir) vapply(file.path(dir, air$image_local_path), hash, "", USE.NAMES = FALSE)
-stopifnot(
-  all(air$pm25 == original$pm25), all(air$co2 == original$co),
-  all(abs(as.numeric(air$captured_at) - as.numeric(utc(original$captured_at))) < 1e-6),
-  all(air$image_local_path == original$local_image_path),
-  identical(photos(raw), photos(file.path(Sys.getenv("STREETAQI", "../streetaqi"), field)))
-)
-air$exclude_laptop_photo <- air$image_local_path == "images/pollution/day-01/001_itinerary-11-part-1.jpg"
 
 # Score candidates before dropping ambiguous matches. Never reuse a noise stop.
 keys <- c("day", "itinerary_id", "part")
@@ -104,7 +95,7 @@ candidates <- inner_join(air, noise, by = keys, suffix = c("", "_noise"), relati
   ) |>
   filter(abs(air_minus_noise_seconds) <= 120, distance_m <= 50)
 pairs <- candidates |>
-  filter(n() == 1, !exclude_laptop_photo, .by = id) |>
+  filter(n() == 1, field_reading, .by = id) |>
   select(id, noise_id = id_noise, air_minus_noise_seconds, distance_m)
 stopifnot(!anyDuplicated(pairs$noise_id))
 stops <- air |>
