@@ -111,3 +111,35 @@ and [air measurements](scripts/DELHI.md#include-the-rider-air-measurements).
 ## License
 
 MIT
+
+## Ho Chi Minh City meter frames
+
+Run `Rscript --vanilla scripts/hcmc.R` from this checkout with the verified
+Drive download in `data/archives/hcmc`. The video EXIF summary and extraction
+audit live in `data/hcmc`. The original compressed EXIF files stay in the
+download. The script matches videos by Drive ID, checks counts per video
+and writes `data/derived/hcmc/frames.parquet` and `gps_issues.csv`. Missing
+coordinates do not disqualify a frame. Delhi analysis stays separate.
+
+With Python 3.13+, Pillow 12 and OpenAI SDK 2, use the Delhi protocol from
+`c309b66`. Run `python3 scripts/downsample.py` for 1280 × 720 JPEGs at quality
+85 under `data/frames_720p/hcmc`. Then `python3 scripts/hcmc_batch.py` writes an
+offline plan with image IDs, payload sizes and hashes. It keeps only one
+request group in memory. The ten pilot frames span the ordered inventory.
+The remaining groups contain at most 600 images each.
+
+Only the explicit `--submit-pilot` option can incur charges. Verify authorization
+and rates first. The budget uses historical Delhi rates. Inspect any partial
+job before retrying. The job ticket, provider responses and usage stay under
+`data/annotations/hcmc/batches/pilot`. Rerun the R command after collection.
+A completed null means absent, hidden, ambiguous or unreadable. Missing results
+stay pending. Out-of-range values stay in raw_db only. Check all ten against
+the originals and review cost and errors before expanding. Run
+`PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_hcmc.py`
+to replay a local Delhi batch.
+
+For local [Zenodo packaging](scripts/ZENODO.md), run
+`python3 scripts/zenodo_images.py` with both cities' original images and
+the Delhi inventory available. It checks archive members against originals
+and writes the ZIPs and checksums in `data/archives/zenodo`. Review image
+privacy, permissions, access settings and license before upload.

@@ -32,3 +32,4 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+/data/annotations/hcmc/
