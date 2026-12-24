@@ -3,11 +3,24 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
+from hcmc_batch import groups_by_size
 from meter_batch import ASTRA, decode, request, usage_cost
 
 
 class MeterTest(unittest.TestCase):
+    def test_group_limits(self):
+        image = Mock()
+        image.stat.return_value.st_size = 75_000_000
+        index = {str(i): (image, "") for i in range(601)}
+        groups = list(groups_by_size(index, ["0", "1"]))
+        self.assertEqual(groups, [["0"], ["1"]])
+        image.stat.return_value.st_size = 1000
+        groups = list(groups_by_size(index, index))
+        self.assertEqual([len(g) for g in groups], [600, 1])
+        self.assertEqual(groups[0] + groups[1], list(index))
+
     def test_contract(self):
         obj = request(ASTRA, "frame", b"jpeg")
         self.assertEqual(obj["url"], "/v1/responses")
