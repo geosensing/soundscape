@@ -23,8 +23,11 @@ x <- frames |>
   inner_join(select(exif, drive_file_id, video_id, exif_filename, camera_model,
                     recording_datetime, video_resolution_wxh, video_codec),
              by = c("drive_file_id", "video_id"), relationship = "many-to-one")
-stopifnot(nrow(x) == nrow(frames), all(x$frame_video_id == x$base_video_id),
-          all(file.exists(file.path(root, "frames", x$collection, x$frame_filename))))
+stopifnot(nrow(x) == nrow(frames), all(x$frame_video_id == x$base_video_id))
+local_frames <- dir.exists(file.path(root, "frames"))
+if (local_frames) {
+  stopifnot(all(file.exists(file.path(root, "frames", x$collection, x$frame_filename))))
+}
 audit <- x |>
   group_by(video_id, original_video_filename) |>
   summarize(observed = n(), missing_gps = sum(is.na(gps_lat)), .groups = "drop") |>
@@ -44,6 +47,16 @@ if (file.exists(results)) {
   x <- left_join(x, y, by = "frame_filename", relationship = "one-to-one")
 } else {
   x <- mutate(x, status = NA_character_, db = NA_real_)
+}
+# After archival, verify the exact transcription inputs without requiring the JPEGs.
+if (!local_frames) {
+  manifest <- "data/archives/zenodo-720p/images.csv"
+  stopifnot(digest::digest(file = manifest, algo = "sha256") ==
+              "de4f735947cd77ab779c1eeb796680c19a5e672a8a70ee74be74ad246488bf6e")
+  inputs <- subset(read.csv(manifest), city == "hcmc")
+  stopifnot(nrow(inputs) == nrow(x), "sha256" %in% names(x),
+            !anyNA(x$sha256), !anyNA(x$status),
+            identical(x$sha256, inputs$sha256[match(paste0("hcmc/", x$frame_filename), inputs$member)]))
 }
 x <- mutate(x, status = coalesce(status, "pending"))
 arrow::write_parquet(x, file.path(out, "frames.parquet"))

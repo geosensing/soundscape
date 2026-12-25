@@ -1,12 +1,12 @@
 # Street Noise in Delhi and Ho Chi Minh City
 
-[Manuscript](ms/soundscape.pdf) · [LaTeX](ms/soundscape.tex) · [References](ms/references.bib)
+[Manuscript](ms/soundscape.pdf) · [LaTeX](ms/soundscape.tex) · [References](ms/references.bib) · [Image archive](https://doi.org/10.5281/zenodo.25619874)
 
 We count each surveyed location once, using its highest rider-logged
 reading across visits. The main result is the share reaching 85 dB.
-For filmed stops where the meter reached 85 dB, we calculate the fraction
-of readable samples at or above 85 dB over the full visit. We report
-the median of these fractions, giving each stop equal weight.
+At filmed stops where the meter reached 85 dB, we estimate total time
+at or above 85 dB and count returns after an intervening lower reading.
+Each stop counts once.
 We compare cities separately on residential streets and major roads.
 Each overall share uses all surveyed locations in that city, including
 other and unmatched roads. The appendix fits stop-level
@@ -32,7 +32,7 @@ install.packages(c("arrow", "data.table", "digest", "dplyr", "geodist",
 Run the scripts in the order specified by the Makefile. Shared functions live in [R/](R/).
 Run `Rscript --vanilla scripts/04_figures.R --png` for local PNG copies.
 
-The full analysis needs both cities' local annotations, the verified HCMC archive and neighboring project
+The full analysis needs both cities' local annotations, the HCMC extraction metadata and neighboring project
 data listed in [the data and methods guide](scripts/DELHI.md#noise-summaries-and-location-checks).
 A checkout without those local inputs can still compile the saved exhibits.
 
@@ -53,11 +53,23 @@ The original export assumed 50 frames per second for every clip.
 Use the frame rates from the camera metadata and check the location
 flags before geographic analysis.
 
-## Data and image recovery
+## Data and Image Recovery
+
+[Zenodo](https://doi.org/10.5281/zenodo.25619874) holds all 26,931 JPEGs
+used to transcribe the meters. The [archive README](scripts/ZENODO_INPUTS.md)
+explains how to match a frame to a reading and verify both ZIPs. The record
+is public. Access to the images is restricted to protect bystanders' privacy.
+
+The analysis uses the saved readings. After removing the extracted JPEGs,
+keep the verified `images.csv` in `data/archives/zenodo-720p/`, the HCMC
+extraction metadata and the separate rider records, including their photos.
+The pipeline checks the archived inventory against the HCMC annotations
+when the extracted frame directory is absent. A partial frame directory
+still fails the local inventory check.
 
 | Location | Contents |
 |---|---|
-| `data/frames/` | Original JPEGs extracted from the GoPro recordings, stored locally |
+| `data/frames/` | Optional working copies of the original Delhi frames |
 | `data/exif/` and `data/gps/` | Camera metadata and telemetry for 192 videos |
 | `data/samples/` | Sample membership and seed, with references to the source images |
 | `data/annotations/human/` and `data/annotations/batches/` | Original human reviews and batch records grouped by model family |
@@ -124,8 +136,8 @@ MIT
 
 ## Ho Chi Minh City meter frames
 
-Run `Rscript --vanilla scripts/hcmc.R` from this checkout with the verified
-Drive download in `data/archives/hcmc`. The video EXIF summary and extraction
+Run `Rscript --vanilla scripts/hcmc.R` with the verified Drive metadata
+in `data/archives/hcmc`. The video EXIF summary and extraction
 audit live in `data/hcmc`. The original compressed EXIF files stay in the
 download. The script matches videos by Drive ID, checks counts per video
 and writes `data/derived/hcmc/frames.parquet` and `gps_issues.csv`. Missing
@@ -156,11 +168,13 @@ the originals and review cost and errors before expanding. Run
 `PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_hcmc.py`
 to replay a local Delhi batch.
 
-To rebuild the [Zenodo transcription archive](scripts/ZENODO_INPUTS.md),
-run **python3 scripts/zenodo_inputs.py** with Python 3.14 and Pillow. The
-two ZIPs in data/archives/zenodo-720p contain exact annotation inputs.
-Check every JPEG against its SHA-256 in the annotation inventory before
-deposit. Run python3 scripts/check_zenodo.py to verify the remote draft against local sizes and checksums. The deposit stays restricted pending permissions review.
+To verify the publication as a depositor, run `python3 scripts/check_zenodo.py`
+with the Zenodo token configured in `~/.config/zenodo.ini`. It checks the DOI,
+file access and five published checksums. It also checks local copies when
+present. To verify downloaded images against the annotation inputs, put the
+two ZIPs in `data/archives/zenodo-720p/` and run `python3 scripts/zenodo_inputs.py`
+with Python 3.14, Pillow and the local transcription inventories. With no ZIPs,
+that command needs the original Delhi frames and the 720p Ho Chi Minh City frames.
 
 For local [original-resolution packaging](scripts/ZENODO.md), run
 `python3 scripts/zenodo_images.py` with both cities' original images and
@@ -186,7 +200,7 @@ data/rider/hcmc. The shared R/rider.R screen drops whole-word test labels
 in notes or titles before validation and photo matching. Inspect each city's
 rider_exclusions.csv under data/derived. The video_exclusions.csv file
 identifies HCMC clips ending up to five minutes before a test submission.
-All original frames remain in the transcription archive.
+The transcription archive includes the 720p images from all ten test recordings.
 
 Use GDAL with OSM support. Put the [Vietnam extract](https://download.geofabrik.de/asia/vietnam.html)
 in data/rider/maps/vietnam.osm.pbf and use the bikecam India extract
