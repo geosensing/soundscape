@@ -61,13 +61,15 @@ We estimate the proportion of surveyed street locations where the recorded sound
 \end{abstract}
 
 \section{Introduction}
-Studies of urban noise often summarize sound levels over an hour or a day \citep{chauhan2023,kumar2025,toronto}. These averages reveal little about the highest sound levels recorded during a brief visit. We use measurements from motorbike surveys in Delhi and Ho Chi Minh City (HCMC) to estimate the proportion of surveyed locations where the recorded maximum reached 85 dB.
+A series of short horn blasts and a steady stream of traffic can produce the same average sound level over an hour. Their effects on listeners may differ. In two experiments, listeners rated traffic noise as less annoying when quiet intervals occupied more of the observation period. Their performance on an attention task showed no consistent change across conditions \citep{schaeffer2022}.
 
-We selected 85 dB as a descriptive cutoff after examining the pooled readings. A familiar reference for this choice is the occupational exposure limit recommended by the U.S. National Institute for Occupational Safety and Health, an eight-hour average of 85 A-weighted decibels (dBA) \citep{niosh2024}. A maximum recorded during a brief visit cannot establish whether exposure exceeded that limit. We also report estimates at 80 and 90 dB.
+Honking is a prominent source of annoyance in Delhi. In a survey of 1,390 people, 34.9\% reported that honking annoyed them very much \citep{chauhan2024}. On a major road in Ho Chi Minh City (HCMC), \citet{nguyen2025horn} documented several ways motorcyclists use their horns to attract attention or warn other drivers. In laboratory tests, repeated presses could produce higher maxima than a single press. Neither study estimates how often horns coincide with the highest sound levels recorded on a street.
 
-Riders recorded minimum and maximum sound levels along motorbike routes in Delhi in April and May 2026 and in HCMC in November and December 2026. We use the highest logged reading across visits to each location. Where we can link a rider record to a video of the meter, we compare the logged maximum with the highest reading visible in the recording.
+Brief sounds can elicit measurable physiological responses. When listeners heard recordings of passing vehicles lasting three to six seconds, louder recordings produced larger changes in skin conductance within seconds \citep{ellermeier2020}. In a driving simulator, participants rated truck horns as particularly irritating, although the horns also differed in volume and pitch \citep{agrawal2019}. Evidence on mental strain is less clear. In an experiment with 102 participants, varying traffic flow and the share of heavy vehicles had no detectable effect on mental strain or task performance \citep{sandrock2010}.
 
-The distribution of stops depends in part on the survey routes. Riders travel along major roads between sampled neighborhoods, and congestion can prompt additional stops. We compare major roads with residential streets surveyed on the same day in each city. In Delhi we also examine how closely the observed stops correspond to the planned destinations.
+We estimate the share of surveyed locations where the maximum sound level reached 85 dB. This cutoff lies above the median location maximum in both Delhi (\locdelhiSiteMedian{} dB) and HCMC (\lochcmcSiteMedian{} dB). We selected it after inspecting the pooled readings. Because the evidence on annoyance and mental strain identifies no specific threshold at 85 dB, we also report estimates at 80 and 90 dB.
+
+Riders recorded minimum and maximum sound levels in Delhi in April and May 2026 and in HCMC in November and December 2026. We take the highest logged reading at each location and compare major roads with residential streets surveyed on the same day. Where we can link a video of the meter to a rider record, we also compare the two maxima. The meter readings alone cannot identify which peaks came from horns or how listeners responded.
 
 \newpage
 \section{What street surveys measure}
@@ -217,7 +219,7 @@ We paired each air reading with a noise record only when exactly one candidate l
 \section{Conclusion}
 Riders logged at least 85 dB at \locdelhiSitePct\% of the locations they visited in Delhi and \lochcmcSitePct\% in Ho Chi Minh City. These shares describe the places and times when riders stopped. Longer visits give the meter more chances to register a peak.
 
-In both cities, major roads more often registered high maxima than residential streets on the days we observed both. In Delhi the difference survived a comparison within itineraries. The matched videos show a clearer difference in typical readings than in maxima. The two sources disagree about the size of the peak difference. A follow-up survey could distinguish duration from road conditions by recording continuously for a fixed interval at randomly selected destinations and logging additional traffic stops separately.
+In both cities, major roads more often registered high maxima than residential streets on the days we observed both. In Delhi the difference survived a comparison within itineraries. The matched videos show a clearer difference in typical readings than in maxima. The two sources disagree about the size of the peak difference. To test whether honking accounts for the difference between the surveys, we would need to identify horns in the audio, measure their frequency and duration, and compare peaks with and without a horn on similar roads.
 
 \newpage
 \appendix
@@ -249,7 +251,7 @@ All \dnZeros{} zero-coordinate clips came from May 6, when the GPS clocks reset 
 We compared each candidate with the StreetScope track point closest in time to the clip midpoint within three minutes. On May 6 the median separation was \dnDistance{} meters. We kept \dnNear{} matches within 50 meters and flagged \dnFar{} others. Across dates, \dnChecked{} clips passed both checks. Road classes come from the matched rider records. We match eligible records by time and location alone. Across all road classes, \dnPairWindows{} linked clips passed the fixed-window rule. The two measures disagreed at \dnDiscordant{} stops. Only the video reached 85 dB at \dnClipOnly{} and only the rider record did so at \dnRiderOnly{}.
 
 \subsection{Regulatory interpretation}
-Delhi's daytime limits include 55 dBA for residential zones and 65 dBA for commercial zones \citep{dpcc}. They apply to equivalent levels in designated zones. Road labels cannot identify the legal zone, and our short display samples cannot establish compliance, hearing damage or a resident's daily exposure.
+The U.S. National Institute for Occupational Safety and Health recommends an eight-hour average limit of 85 dBA for occupational exposure \citep{niosh2024}. A brief maximum cannot establish whether exposure exceeded that limit. Delhi's daytime limits include 55 dBA for residential zones and 65 dBA for commercial zones \citep{dpcc}. They apply to equivalent levels in designated zones. Road labels cannot identify the legal zone, and our short display samples cannot establish compliance, hearing damage or a resident's daily exposure.
 
 \newpage
 \section{Appendix. Transcription and location in Ho Chi Minh City}
