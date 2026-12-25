@@ -51,7 +51,7 @@ class MeterTest(unittest.TestCase):
                     )
                 )
             client = Mock()
-            client.batches.retrieve.side_effect = [
+            client.with_options.return_value.batches.retrieve.side_effect = [
                 Mock(status=s, request_counts=Mock(completed=0, failed=0))
                 for s in ("in_progress", "completed", "completed")
             ]
@@ -66,7 +66,9 @@ class MeterTest(unittest.TestCase):
                 h.production(client, {}, [["a"], ["b"]], StringIO("header\n"), 100)
                 self.assertEqual([c.args[2] for c in get.call_args_list], ["1", "0"])
                 submit.assert_not_called()
-                client.batches.retrieve.side_effect = [Mock(status="completed")] * 2
+                client.with_options.return_value.batches.retrieve.side_effect = [
+                    Mock(status="completed")
+                ] * 2
                 with self.assertRaisesRegex(RuntimeError, "budget"):
                     h.production(
                         client, {}, [["a"], ["b"], ["c"] * 600], StringIO("header\n"), 1

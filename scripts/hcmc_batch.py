@@ -158,6 +158,8 @@ def record_progress(saved, counts):
 
 
 def production(client, index, groups, rows, limit):
+    # Retry only idempotent status and result reads, never uploads or job creation.
+    reader = client.with_options(max_retries=5, timeout=60.0)
     waiting = deque()
     pending = {}
     completed = 0
@@ -184,7 +186,7 @@ def production(client, index, groups, rows, limit):
         for folder, keys in list(pending.items()):
             ticket = json.loads((folder / "job.json").read_text())["id"]
             if not (folder / "results.jsonl").exists():
-                job = client.batches.retrieve(ticket)
+                job = reader.batches.retrieve(ticket)
                 status = (
                     job.status,
                     job.request_counts.completed if job.request_counts else None,
@@ -196,7 +198,7 @@ def production(client, index, groups, rows, limit):
                     if job.request_counts is not None:
                         counts.append(job.request_counts)
                     continue
-            lines = download(client, folder, ticket)
+            lines = download(reader, folder, ticket)
             export(lines, index, keys, folder, rows)
             del pending[folder]
             completed += 1
