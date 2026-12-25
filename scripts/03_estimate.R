@@ -2,7 +2,7 @@ library(dplyr, warn.conflicts = FALSE)
 source("R/inputs.R")
 source("R/analysis.R")
 out <- "data/derived"
-read_tab <- function(name) read.csv(file.path(out, paste0(name, ".csv")), na.strings = "")
+read_tab <- function(name) read.csv(file.path(out, paste0(name, ".csv")), na.strings = c("", "NA"))
 save_tab <- function(data, name) readr::write_csv(data, file.path(out, paste0(name, ".csv")), na = "")
 u <- read_tab("location_check")
 clips <- filter(read_tab("clips"), count > 0)
@@ -31,67 +31,9 @@ daily <- paired(r)
 counts <- r |> filter(!is.na(group)) |> count(day, date, group) |>
   tidyr::pivot_wider(names_from = group, values_from = n, names_glue = "{group}_n")
 save_tab(left_join(daily, counts, by = "day") |> select(day, local, major, gap, local_n, major_n, date), "days")
-loo <- (sum(daily$gap) - daily$gap) / (nrow(daily) - 1)
-contrast <- function(comparison, by) {
-  bind_cols(tibble(comparison, days = nrow(by), major = mean(by$major), local = mean(by$local)),
-            estimate(by))
-}
-contrasts <- bind_rows(
-  contrast("Maximum at least 85 dB", daily),
-  contrast("Exclude traffic stops and jams", paired(filter(r, !traffic))),
-  contrast("Compare within itineraries", paired(r, block = "route")),
-  contrast("Within two-hour periods", paired(r, block = "period")),
-  contrast("At least two stops per class", paired(r, minimum = 2)),
-  contrast("Maximum at least 80 dB", paired(mutate(r, high = 100 * (max_db >= 80)))),
-  contrast("Maximum at least 90 dB", paired(mutate(r, high = 100 * (max_db >= 90)))),
-  contrast("Mean minimum (dB)", paired(r, "min_db")),
-  contrast("Mean maximum (dB)", paired(r, "max_db"))
-)
-save_tab(contrasts, "contrasts")
-print(contrasts)
-
-linked <- filter(x, location_status == "within_50m")
-join_stops <- function(data) {
-  inner_join(data, select(r, stop_id, max_db, group, day), by = c("noise_id" = "stop_id"),
-             relationship = "one-to-one", unmatched = c("error", "drop"))
-}
-stops <- linked |>
-  group_by(noise_id, video_id) |>
-  summarize(samples = n(), valid = sum(!is.na(decibel)), typical = median(decibel, na.rm = TRUE),
-            average = mean(decibel, na.rm = TRUE), loudest = max(decibel, na.rm = TRUE),
-            energy = energy_level(decibel), .groups = "drop") |>
-  join_stops()
-stopifnot(nrow(stops) == nrow(good), all(stops$valid > 0))
-save_tab(stops, "stops")
-labels <- c(typical = "Video median", average = "Video mean", energy = "Video energy average",
-            loudest = "Video maximum", max_db = "Rider maximum")
-stop_summary <- bind_rows(lapply(names(labels), function(key) {
-  values <- stops[[key]]
-  bind_cols(tibble(summary = labels[[key]], mean = mean(values), median = median(values),
-                   reached = sum(values >= 85)), estimate(paired(stops, key)))
-})) |> mutate(percent = 100 * reached / nrow(stops))
-save_tab(stop_summary, "stop_summary")
-extra <- estimate(paired(mutate(stops, excess = max_db - loudest), "excess"))
-
-# Compare the first 20 seconds at one sample per second for either frame rate.
-windows <- linked |>
-  filter(elapsed_s < 20, elapsed_s %% 1 == 0) |>
-  group_by(video_id, noise_id) |>
-  filter(n() == 20, sum(!is.na(decibel)) >= 16) |>
-  summarize(typical = median(decibel, na.rm = TRUE), video = max(decibel, na.rm = TRUE) >= 85,
-            .groups = "drop") |>
-  join_stops() |>
-  mutate(logged = max_db >= 85)
-window_summary <- windows |>
-  filter(!is.na(group)) |>
-  group_by(group) |>
-  summarize(video = mean(video), n = n(), logged = mean(logged), typical = median(typical))
-save_tab(window_summary, "windows")
-
+source("R/comparisons.R", local = new.env())
 major <- filter(r, group == "major")
 home <- filter(r, group == "local")
-mw <- filter(window_summary, group == "major")
-hw <- filter(window_summary, group == "local")
 values <- c(list(
   Typical = median(d), Lo = quantile(d, .25), Hi = quantile(d, .75),
   Clips = nrow(clips), Total = nrow(u), Frames = nrow(x), Valid = length(d),
@@ -122,24 +64,8 @@ values <- c(list(
   MainMed = median(filter(good, group == "major")$db),
   ResMed = median(filter(good, group == "local")$db),
   MainCount = sum(good$group == "major", na.rm = TRUE), ResCount = sum(good$group == "local", na.rm = TRUE)
-), check_plan(r), list(
-  VideoHigher = sum(stops$loudest > stops$max_db), VideoFive = sum(stops$loudest > stops$max_db + 5),
-  TypicalGap = stop_summary$gap[1], AverageGap = stop_summary$gap[2], EnergyGap = stop_summary$gap[3],
-  LoudestGap = stop_summary$gap[4], MaxdbGap = stop_summary$gap[5],
-  Extra = extra$gap, ExtraLow = extra$low, ExtraHigh = extra$high,
-  StopDays = nrow(paired(stops, "typical")), TypicalStop = median(stops$typical),
-  AverageStop = mean(stops$average), MeanLoudest = mean(stops$loudest),
-  TypicalLoudest = median(stops$loudest), FullStopMax = sum(stops$loudest >= 85),
-  FullStopMed = sum(stops$typical >= 85), FullStopLogged = sum(stops$max_db >= 85),
-  LOMin = min(loo), LOMax = max(loo), Gap = mean(daily$gap),
-  MajorDay = mean(daily$major), LocalDay = mean(daily$local),
-  Mixed = length(intersect(major$route, home$route)), Traffic = sum(r$traffic),
-  Lower = contrasts$low[1], Upper = contrasts$high[1],
-  MajorLogged = 100 * mw$logged, MajorWindow = mw$n, MajorTypical = mw$typical, MajorHigh = 100 * mw$video,
-  HomeLogged = 100 * hw$logged, HomeWindow = hw$n, HomeTypical = hw$typical, HomeHigh = 100 * hw$video,
-  PairWindows = nrow(windows), Discordant = sum(windows$video != windows$logged),
-  ClipOnly = sum(windows$video & !windows$logged), RiderOnly = sum(!windows$video & windows$logged)
-))
+), check_plan(r), list(Traffic = sum(r$traffic),
+  FilterGap = mean(paired(filter(r, !traffic))$gap)))
 format_value <- function(value) {
   stopifnot(length(value) == 1, !is.na(value))
   if (is.character(value)) return(value)

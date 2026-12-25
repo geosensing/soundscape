@@ -14,12 +14,15 @@ x <- bind_rows(
 stopifnot(!anyDuplicated(x[c("city", "video_id", "frame_number")]),
           all(x$fps > 0), all(is.na(x$db) | between(x$db, 30, 130)))
 x <- mutate(x, second = frame_number / fps)
+source("R/analysis.R")
+arrow::write_parquet(x, file.path(root, "field_frames.parquet"))
 summarize_clips <- function(data) {
   data |>
     group_by(city, video_id) |>
     summarize(samples = n(), readable = sum(!is.na(db)), high = sum(db >= 85, na.rm = TRUE),
               max_db = if (any(!is.na(db))) max(db, na.rm = TRUE) else NA_real_,
-              typical = median(db, na.rm = TRUE), .groups = "drop")
+              typical = median(db, na.rm = TRUE), energy = energy_level(db),
+              trimmed = energy_level(db[!is.na(db) & db < 100]), .groups = "drop")
 }
 all_clips <- summarize_clips(x)
 seconds <- summarize_clips(filter(x, second %% 1 == 0))

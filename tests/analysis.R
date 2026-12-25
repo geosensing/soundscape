@@ -111,3 +111,58 @@ observed <- subset(locations, diameter == 25 & !is.na(video))
 compared <- merge(observed, peaks, by = c("city", "site"))
 stopifnot(nrow(compared) == nrow(observed), nrow(compared) == nrow(peaks),
           all(compared$video == compared$max_db.y))
+
+# Rebuild the contrasts from dates and raw form fields without paired().
+comparisons <- read.csv("data/derived/contrasts.csv")
+del <- jsonlite::fromJSON("data/rider/export-2026-05-24/manifest.json")$noise_logs
+for (code in c("delhi", "hcmc")) {
+  records <- if (code == "delhi") del else raw
+  z <- subset(used, city == code & distance_m <= 25 & !is.na(group))
+  a <- records[match(z$stop_id, records$id), ]
+  hour <- as.integer(substr(a$captured_at, 12, 13))
+  minute <- as.integer(substr(a$captured_at, 15, 16))
+  local_minutes <- hour * 60 + minute + if (code == "delhi") 330 else 420
+  blocks <- list(rep(1, nrow(z)), paste(a$itinerary_id, a$part), local_minutes %/% 120)
+  table <- subset(comparisons, city == code)
+  stopifnot(nrow(table) == 8, all(z$max_db == a$max_db), all(z$min_db == a$min_db))
+  for (i in 1:8) {
+    y <- if (i == 7) a$min_db else if (i == 8) a$max_db else
+      100 * (a$max_db >= c(85, 85, 85, 85, 80, 90)[i])
+    idx <- split(seq_len(nrow(z)), z$date)
+    day <- sapply(idx, function(j) {
+      block <- blocks[[if (i %in% 2:3) i else 1]]
+      gaps <- sapply(split(j, block[j]), function(k) {
+        major <- z$road_type[k] %in% c("trunk", "primary", "secondary")
+        if (min(sum(major), sum(!major)) < 1 + (i == 4)) return(NA_real_)
+        mean(y[k[major]]) - mean(y[k[!major]])
+      })
+      mean(gaps, na.rm = TRUE)
+    })
+    day <- day[is.finite(day)]
+    margin <- qt(.975, length(day) - 1) * sd(day) / sqrt(length(day))
+    stopifnot(length(day) == table$days[i], abs(mean(day) - table$gap[i]) < 1e-8,
+              abs(mean(day) - margin - table$low[i]) < 1e-8,
+              abs(mean(day) + margin - table$high[i]) < 1e-8)
+  }
+}
+# Check the direction claimed in Figure 1 over the displayed range only.
+peaks <- subset(locations, diameter == 25)
+for (k in 65:105) {
+  rates <- tapply(peaks$peak >= k, peaks$city, mean)
+  stopifnot(rates["delhi"] > rates["hcmc"])
+}
+field <- arrow::read_parquet("data/derived/field_frames.parquet")
+win <- read.csv("data/derived/windows.csv")
+single <- subset(links, !duplicated(stop_id) & !duplicated(stop_id, fromLast = TRUE))
+timed <- merge(subset(field, second %in% 0:19), single, by = "video_id")
+peaks <- sapply(split(timed$db, timed$stop_id), function(v) {
+  if (length(v) == 20 && sum(!is.na(v)) >= 16) max(v, na.rm = TRUE) else NA_real_
+})
+for (i in seq_len(nrow(win))) {
+  row <- win[i, ]
+  z <- subset(used, city == row$city & group == row$group & distance_m <= 25)
+  video <- peaks[z$stop_id]
+  stopifnot(sum(!is.na(video)) == row$stops,
+            abs(mean(video >= 85, na.rm = TRUE) * 100 - row$video) < 1e-8,
+            abs(mean(z$max_db[!is.na(video)] >= 85) * 100 - row$logged) < 1e-8)
+}

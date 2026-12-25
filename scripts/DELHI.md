@@ -278,17 +278,16 @@ The main outcome is a rider maximum of at least 85 dB. In data/derived/days.csv,
 local and major are percentages on residential and major roads. The latter
 combine trunk, primary and secondary roads. Only days with both groups
 contribute. data/derived/contrasts.csv gives each eligible day equal weight.
-For itinerary and two-hour checks, form pairs within smaller groups,
+For route-part and two-hour checks, form pairs within smaller groups,
 then average paired groups within day. Intervals use the t distribution
 with the number of paired days minus one degrees of freedom. Their
 interpretation depends on independence across days. No weighting of
 stops by waypoint selection probabilities is justified. The analysis
 is exploratory. The threshold and exclusions were chosen after seeing
-the pooled results. data/derived/windows.csv uses fractions, with one row per
-road group, for the linked 20-second comparisons.
+the pooled results. data/derived/windows.csv reports percentages for each city and road group. The 20-second comparison requires exactly one linked clip per stop.
 
 For the equal-stop comparison, data/derived/stops.csv holds one row per
-distinct link within 50 meters. Its video fields are typical (median),
+stop with a video match within 50 meters. Pool readable frames across clips from the same stop. Its video fields are typical (median),
 average (arithmetic mean of dB), energy (mean on the power scale converted
 back to dB), and loudest (maximum display). max_db is the rider maximum.
 data/derived/stop_summary.csv reports summaries across all linked stops, plus

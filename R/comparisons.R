@@ -1,0 +1,105 @@
+# Compare route parts because HCMC uses a single itinerary ID per day.
+delhi <- jsonlite::fromJSON("data/rider/readings.json")$readings
+hcmc <- jsonlite::fromJSON("data/rider/hcmc/noise.json")
+keys <- bind_rows(
+  tibble(stop_id = delhi$id, part = delhi$metadata$itinerary,
+         time = delhi$timestamp),
+  transmute(hcmc, stop_id = id, part = paste(itinerary_id, part, sep = "-"),
+            time = format(as.POSIXct(captured_at, format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC"),
+                          "%Y-%m-%dT%H:%M:%S", tz = "Asia/Ho_Chi_Minh"))
+)
+all_stops <- arrow::read_parquet(file.path(out, "city_riders.parquet")) |>
+  inner_join(keys, by = "stop_id", relationship = "one-to-one", unmatched = c("error", "drop")) |>
+  mutate(period = as.integer(substr(time, 12, 13)) %/% 2,
+         group = if_else(distance_m <= 25, group, NA_character_))
+stopifnot(all(all_stops$date == substr(all_stops$time, 1, 10)))
+links <- read_tab("video_stop_links")
+frames <- arrow::read_parquet(file.path(out, "field_frames.parquet")) |>
+  select(video_id, second, db) |>
+  inner_join(links, by = "video_id", relationship = "many-to-one")
+# Pool all readable samples from a visit before comparing it with another visit.
+linked <- frames |> filter(!is.na(db)) |> group_by(stop_id) |>
+  summarize(typical = median(db), average = mean(db), energy = energy_level(db),
+            loudest = max(db), .groups = "drop") |>
+  inner_join(all_stops, by = "stop_id", relationship = "one-to-one",
+             unmatched = c("error", "drop")) |>
+  mutate(excess = max_db - loudest)
+save_tab(select(linked, city, day, stop_id, group, typical, average, energy, loudest, max_db), "stops")
+# Require one clip per visit to guarantee exactly one 20-second window.
+fixed <- read_tab("city_clips") |> filter(schedule == "first20") |>
+  select(video_id, video = max_db) |>
+  inner_join(filter(links, n() == 1, .by = stop_id), by = "video_id", relationship = "one-to-one") |>
+  inner_join(all_stops, by = "stop_id", relationship = "one-to-one") |>
+  mutate(video_high = 100 * (video >= 85))
+windows <- fixed |> filter(!is.na(group)) |>
+  summarize(stops = n(), video = mean(video_high), logged = mean(high), .by = c(city, group))
+save_tab(windows, "windows")
+roads <- all_stops |> filter(!is.na(group)) |>
+  summarize(stops = n(), hits = sum(high > 0), pct = mean(high), .by = c(city, group))
+save_tab(roads, "city_roads")
+contrast <- function(comparison, by) {
+  bind_cols(tibble(comparison, days = nrow(by), major = mean(by$major), local = mean(by$local)),
+            estimate(by))
+}
+sensitivity <- function(z) {
+  bind_rows(
+    contrast("At least 85 dB", paired(z)),
+    contrast("Within route parts", paired(z, block = "part")),
+    contrast("Within two-hour periods", paired(z, block = "period")),
+    contrast("Two or more stops per class", paired(z, minimum = 2)),
+    contrast("At least 80 dB", paired(mutate(z, high = 100 * (max_db >= 80)))),
+    contrast("At least 90 dB", paired(mutate(z, high = 100 * (max_db >= 90)))),
+    contrast("Mean minimum (dB)", paired(z, "min_db")),
+    contrast("Mean maximum (dB)", paired(z, "max_db"))
+  )
+}
+contrasts <- all_stops |> group_by(city) |> group_modify(~ sensitivity(.x)) |> ungroup()
+save_tab(contrasts, "contrasts")
+labels <- c(typical = "Video median", average = "Video mean", energy = "Video energy average",
+            loudest = "Video maximum", max_db = "Rider maximum")
+stop_summary <- linked |> group_by(city) |> group_modify(function(z, key) {
+  bind_rows(lapply(names(labels), function(k) {
+    values <- z[[k]]
+    bind_cols(tibble(summary = labels[[k]], mean = mean(values), median = median(values),
+                     reached = sum(values >= 85), percent = 100 * mean(values >= 85)),
+              contrast(k, paired(z, k)))
+  }))
+}) |> ungroup()
+save_tab(stop_summary, "stop_summary")
+full <- read_tab("city_clips") |> filter(schedule == "full", readable > 0)
+v <- c()
+for (code in c("delhi", "hcmc")) {
+  z <- filter(all_stops, city == code)
+  m <- filter(linked, city == code)
+  w <- filter(fixed, city == code)
+  f <- filter(full, city == if (code == "delhi") "Delhi" else "Ho Chi Minh City")
+  plan <- jsonlite::fromJSON(source_file(if (code == "delhi") "plan" else "hcmc_plan"))
+  trips <- bind_rows(Map(function(day, trips) mutate(trips, day = day),
+                         plan$days$day, plan$days$trips))
+  stopifnot(all(paste(z$day, z$part) %in% with(trips, paste(day, paste(itineraryId, part, sep = "-")))))
+  points <- unique(do.call(rbind, trips$coords))
+  near <- apply(geodist::geodist(z[c("longitude","latitude")], points[, 2:1],
+                                 measure = "geodesic"), 1, min)
+  extra <- estimate(paired(m, "excess"))
+  peaks <- read_tab("locations") |> filter(city == code, diameter == 25) |> pull(peak)
+  vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
+            Near = sum(near <= 50), Distance = median(near),
+            Linked = nrow(m), Days = nrow(paired(m)), Video = sum(m$loudest >= 85),
+            Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),
+            Gap = extra$gap, Low = extra$low, High = extra$high,
+            Fixed = nrow(w), VideoOnly = sum(w$video_high > w$high),
+            RiderOnly = sum(w$video_high < w$high), Energy = mean(f$energy),
+            Trim = mean(f$trimmed, na.rm = TRUE), Middle = 100 * mean(f$energy >= 70 & f$energy < 80),
+            Upper = 100 * mean(f$energy >= 80))
+  for (g in c("major", "local")) {
+    a <- filter(roads, city == code, group == g)
+    b <- filter(windows, city == code, group == g)
+    numbers <- c(Stops = a$stops, Hits = a$hits, Pct = a$pct,
+                 Count = b$stops, VideoPct = b$video, LogPct = b$logged)
+    vals <- c(vals, setNames(numbers, paste0(g, names(numbers))))
+  }
+  stopifnot(all(is.finite(vals)))
+  ints <- grepl("^(Band|Next|Near|Linked|Days|Video|Rider|Above|Fixed|VideoOnly|RiderOnly)$|Stops$|Hits$|Count$", names(vals))
+  v <- c(v, setNames(ifelse(ints, sprintf("%.0f", vals), sprintf("%.1f", vals)), paste0(code, names(vals))))
+}
+writeLines(sprintf("\\newcommand{\\both%s}{%s}", names(v), v), "ms/comparisons.tex")

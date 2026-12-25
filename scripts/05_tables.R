@@ -1,20 +1,24 @@
 library(knitr)
 library(kableExtra)
 
+# Keep the same outcome on each row so the two cities can be read across.
+paired_table <- function(data, key, fields, labels, file) {
+  a <- subset(data, city == "delhi")
+  b <- subset(data, city == "hcmc")
+  stopifnot(!anyDuplicated(a[[key]]), identical(a[[key]], b[[key]]))
+  tab <- cbind(a[key], a[fields], b[fields])
+  tab |> kable(format = "latex", booktabs = TRUE, align = "lrrrrrr",
+               col.names = c("Measure", labels, labels), digits = 1,
+               format.args = list(nsmall = 1)) |>
+    add_header_above(c(" " = 1, "Delhi" = 3, "Ho Chi Minh City" = 3)) |>
+    writeLines(file)
+}
 contrasts <- read.csv("data/derived/contrasts.csv")
 contrasts$days <- as.character(contrasts$days)
 contrasts$interval <- with(contrasts, sprintf("[%.1f, %.1f]", low, high))
-contrasts[c("comparison", "days", "major", "local", "gap", "interval")] |>
-  kable(format = "latex", booktabs = TRUE, align = "lrrrrr",
-        col.names = c("Comparison", "Days", "Major", "Residential", "Gap", "95% interval"),
-        digits = 1, format.args = list(nsmall = 1)) |>
-  writeLines("tabs/contrasts.tex")
-
+paired_table(contrasts, "comparison", c("days", "gap", "interval"),
+             c("Days", "Gap", "95% interval"), "tabs/contrasts.tex")
 stops <- read.csv("data/derived/stop_summary.csv")
 stops$reached <- as.character(stops$reached)
-stops[c("summary", "mean", "median", "reached", "percent")] |>
-  kable(format = "latex", booktabs = TRUE, align = "lrrrr",
-        col.names = c("Within a stop", "Mean (dB)", "Median (dB)", "Stops", "Percent"),
-        digits = 1, format.args = list(nsmall = 1)) |>
-  add_header_above(c(" " = 3, "At least 85 dB" = 2)) |>
-  writeLines("tabs/stop_summary.tex")
+paired_table(stops, "summary", c("median", "reached", "percent"),
+             c("Median", "Count", "Percent"), "tabs/stop_summary.tex")

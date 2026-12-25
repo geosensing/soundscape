@@ -23,7 +23,7 @@ install.packages(c("arrow", "data.table", "digest", "dplyr", "geodist",
                    "R.utils", "readr", "sf", "stringr", "tidyr"))
 ```
 
-The numbered scripts run in order. Shared functions live in [R/](R/).
+Run the scripts in the order specified by the Makefile. Shared functions live in [R/](R/).
 Run `Rscript --vanilla scripts/04_figures.R --png` for local PNG copies.
 
 The full analysis needs both cities' local annotations, the verified HCMC archive and neighboring project
@@ -36,11 +36,12 @@ A checkout without those local inputs can still compile the saved exhibits.
 | [01 Match roads](scripts/01_roads.R) | Both cities' screened stops, daily comparisons and alternative road distances |
 | [01 Prepare data](scripts/01_prepare_data.R) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.R) | Clip, threshold and road summaries under `data/derived/` |
-| [03 Estimate](scripts/03_estimate.R) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
-| [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [reading distributions](figs/readings.pdf) |
-| [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
+| [Prepare HCMC](scripts/hcmc.R) | Frame annotations, extraction audit and test exclusions |
 | [06 Compare video schedules](scripts/06_cities.R) | Per-clip maxima and schedule comparisons |
 | [07 Group locations](scripts/07_locations.R) | Location maxima, visit counts and linked video results |
+| [03 Estimate](scripts/03_estimate.R) | [Two-city comparisons](R/comparisons.R), stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
+| [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [location threshold curves](figs/readings.pdf) |
+| [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
 
 The original export assumed 50 frames per second for every clip.
 Use the frame rates from the camera metadata and check the location
