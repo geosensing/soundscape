@@ -57,17 +57,17 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-At what share of surveyed street locations did a sound level meter reach 85 dB? We used the highest reading riders logged at each location along motorbike routes in Delhi and Ho Chi Minh City. The meter reached that level at \locdelhiSiteHits{} of \locdelhiSiteN{} locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in Ho Chi Minh City (\lochcmcSitePct\%).
+We estimate the proportion of surveyed street locations where the recorded sound level reached at least 85 dB during a visit. Using the highest reading riders logged at each location, we find that \locdelhiSiteHits{} of \locdelhiSiteN{} locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in Ho Chi Minh City (\lochcmcSitePct\%) reached this threshold.
 \end{abstract}
 
 \section{Introduction}
-How loud is 85 decibels? For a sense of scale, at 85 A-weighted decibels (dBA) you often have to raise your voice to talk to someone a meter away \citep{niosh2024}. A passing truck can interrupt a conversation even if the street is quiet again a moment later.
+Studies of urban noise often summarize sound levels over an hour or a day \citep{chauhan2023,kumar2025,toronto}. These averages reveal little about the highest sound levels recorded during a brief visit. We use measurements from motorbike surveys in Delhi and Ho Chi Minh City (HCMC) to estimate the proportion of surveyed locations where the recorded maximum reached 85 dB.
 
-We use 85 dB as a benchmark for a loud moment. We chose the cutoff after examining the pooled readings. We count a location once if its highest logged reading reached that level, whether the sound lasted a second or the whole visit. The U.S. National Institute for Occupational Safety and Health recommends a limit of 85 dBA averaged over an eight-hour workday \citep{niosh2024}. A brief maximum cannot tell us whether anyone exceeded that daily limit.
+We selected 85 dB as a descriptive cutoff after examining the pooled readings. A familiar reference for this choice is the occupational exposure limit recommended by the U.S. National Institute for Occupational Safety and Health, an eight-hour average of 85 A-weighted decibels (dBA) \citep{niosh2024}. A maximum recorded during a brief visit cannot establish whether exposure exceeded that limit. We also report estimates at 80 and 90 dB.
 
-Riders logged minimum and maximum readings in Delhi in April and May 2026 and in Ho Chi Minh City (HCMC) in November and December 2026. Videos of the meters give us a second measure. We read each video from start to finish and compare its highest visible reading with the rider's record where we can link the two.
+Riders recorded minimum and maximum sound levels along motorbike routes in Delhi in April and May 2026 and in HCMC in November and December 2026. We use the highest logged reading across visits to each location. Where we can link a rider record to a video of the meter, we compare the logged maximum with the highest reading visible in the recording.
 
-The road comparison matters for interpreting a mobile survey. The rider passes through major roads to get from one sampled neighborhood to another. Traffic can prompt an extra stop on the way. A survey can therefore include many quiet residential destinations yet record many loud events in transit. We compare major and residential roads on the same field days in each city. In Delhi we can also trace the link between planned waypoints and stops.
+The distribution of stops depends in part on the survey routes. Riders travel along major roads between sampled neighborhoods, and congestion can prompt additional stops. We compare major roads with residential streets surveyed on the same day in each city. In Delhi we also examine how closely the observed stops correspond to the planned destinations.
 
 \newpage
 \section{What street surveys measure}
@@ -92,7 +92,7 @@ We group stops within each city so that no two stops in a location are more than
 
 The maximum reached 85 dB at \locdelhiSiteHits{} of \locdelhiSiteN{} locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in HCMC (\lochcmcSitePct\%). Counting every stop separately gives \locdelhiStopPct\% and \lochcmcStopPct\%. A repeat visit gives a location another chance to cross the threshold.
 
-How much does the cutoff matter? At 80 dB, \locdelhiEighty\% of Delhi locations and \lochcmcEighty\% of HCMC locations qualified. At 90 dB the shares fell to \locdelhiNinety\% and \lochcmcNinety\%. The Delhi share was higher at all three cutoffs, but the gap was smallest at 80 dB.
+The share of locations with a maximum of at least 80 dB was \locdelhiEighty\% in Delhi and \lochcmcEighty\% in HCMC. At 90 dB the shares fell to \locdelhiNinety\% and \lochcmcNinety\%. The Delhi share was higher at all three cutoffs, but the gap was smallest at 80 dB.
 
 \subsection{What do the videos show?}
 At the \locdelhiSiteLinked{} Delhi locations with a video match, the video maximum reached 85 dB at \locdelhiSiteVideo{} and the rider's maximum at \locdelhiSiteRider{}. In HCMC the corresponding counts were \lochcmcSiteVideo{} and \lochcmcSiteRider{} of \lochcmcSiteLinked{}. The two records can cover different moments. To study how often video sampling misses peaks we use all readable field clips, including those without a location match.
