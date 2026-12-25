@@ -284,7 +284,7 @@ date by route part, or date by local two-hour period. Inference uses
 clubSandwich CR2 clustered by date with Satterthwaite degrees of freedom.
 The two-city curves in road_curves.csv use one maximum per location.
 road_locations.csv includes all other and unmatched sites in a third
-group for the shared composition calculation. No weighting of
+group so all locations count toward the overall city estimates. No weighting of
 stops by waypoint selection probabilities is justified. The analysis
 is exploratory. The threshold and exclusions were chosen after seeing
 the pooled results. data/derived/windows.csv reports percentages for each city and road group. The 20-second comparison requires exactly one linked clip per stop.

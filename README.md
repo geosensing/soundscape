@@ -6,8 +6,8 @@ We count each surveyed location once, using its highest rider-logged
 reading across visits. The main result is the share reaching 85 dB.
 Full-length video maxima give a separate measure for linked locations.
 We compare cities separately on residential streets and major roads.
-For the common mix, each city receives the pooled sample proportions of
-residential, major and remaining locations. The appendix fits stop-level
+Each overall share uses all surveyed locations in that city, including
+other and unmatched roads. The appendix fits stop-level
 regressions with date fixed effects and CR2 intervals clustered by date.
 
 ## Build the paper
@@ -199,3 +199,17 @@ between any two stops at a site to 25 meters. Both analyses also run with
 separate visits. Inspect locations.csv for one maximum per site and
 site_members.parquet for the contributing stops. These files and raw
 rider coordinates stay local.
+
+### Study-area road lengths
+
+Run `Rscript --vanilla scripts/road_length.R ../mw_bikecam_india/sampling/delhi/boundaries/delhi_boundary.geojson`
+after building the two local map layers. The script checks the Delhi boundary
+hash and uses the HCMC urban-core rectangle from StreetSight's sampling
+configuration. It clips mapped roads to each footprint and writes kilometers
+by OpenStreetMap class to `data/derived/road_length.csv`. Major roads include
+trunk, primary and secondary ways. Divided roads can have separate mapped
+lines for each direction. The script reports results with and without
+service roads.
+
+The footprints have different geographic definitions. These road lengths
+describe the sampling areas only. They do not enter the noise estimates.

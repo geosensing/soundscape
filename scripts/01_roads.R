@@ -32,10 +32,7 @@ match_roads <- function(r, city, crs) {
   stopifnot(n_distinct(r$day) == n_distinct(r$date),
             nrow(distinct(r, date, day)) == n_distinct(r$day))
   roads <- read_sf(file.path("data/rider/maps", paste0(city, ".gpkg"))) |>
-    filter(highway %in% c("motorway", "trunk", "primary", "secondary", "tertiary",
-                          "residential", "living_street", "service", "unclassified",
-                          "road", "motorway_link", "trunk_link", "primary_link",
-                          "secondary_link", "tertiary_link")) |>
+    filter(highway %in% motor_classes) |>
     st_transform(crs)
   pts <- st_transform(st_as_sf(r, coords = c("longitude", "latitude"), crs = 4326), crs)
   near <- st_nearest_feature(pts, roads)

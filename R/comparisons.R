@@ -60,8 +60,6 @@ sites <- arrow::read_parquet(file.path(out, "site_members.parquet")) |>
             peak = max(max_db), .by = c(city, site))
 site_counts <- sites |> summarize(n = n(), hits = sum(peak >= 85),
                                  pct = 100 * mean(peak >= 85), .by = c(city, road))
-# Use a single pooled composition, including other and unmatched sites.
-site_counts <- site_counts |> mutate(pooled_n = sum(n), .by = road)
 stopifnot(nrow(site_counts) == 6, all(site_counts$n > 0))
 save_tab(site_counts, "road_locations")
 curves <- bind_rows(lapply(65:105, function(k) {
@@ -96,9 +94,7 @@ for (code in c("delhi", "hcmc")) {
                                  measure = "geodesic"), 1, min)
   extra <- road_fe(m, "excess")
   peaks <- read_tab("locations") |> filter(city == code, diameter == 25) |> pull(peak)
-  shares <- filter(site_counts, city == code)
-  vals <- c(Standard = weighted.mean(shares$pct, shares$pooled_n),
-            Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
+  vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
             Near = sum(near <= 50), Distance = median(near),
             Linked = nrow(m), Days = road_fe(m)$days, Video = sum(m$loudest >= 85),
             Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),

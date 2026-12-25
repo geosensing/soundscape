@@ -206,15 +206,13 @@ for (code in c("delhi", "hcmc")) {
   }
 }
 
-# Independently assign each pooled site the rate of its class in each city.
+# Every surveyed location contributes once, including other and unmatched roads.
 for (code in c("delhi", "hcmc")) {
   z <- subset(counts, city == code)
-  codes <- rep(counts$road, counts$n)
-  stopifnot(length(codes) == sum(locations$diameter == 25),
-            all(z$pooled_n == as.numeric(table(codes)[z$road])))
-  pct <- mean((100 * z$hits / z$n)[match(codes, z$road)])
-  command <- sprintf("\\newcommand{\\both%sStandard}{%.1f}", code, pct)
-  stopifnot(command %in% readLines("ms/comparisons.tex"))
+  raw_sites <- subset(locations, city == code & diameter == 25)
+  stopifnot(sum(z$n) == nrow(raw_sites), sum(z$hits) == sum(raw_sites$peak >= 85))
+  command <- sprintf("\\newcommand{\\loc%sSitePct}{%.1f}", code, 100 * sum(z$hits) / sum(z$n))
+  stopifnot(command %in% readLines("ms/locations.tex"))
 }
 
 # Match the appendix counter to the section containing each labeled exhibit.

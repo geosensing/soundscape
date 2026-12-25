@@ -39,3 +39,8 @@ road_group <- function(x) case_when(
   x %in% c("primary", "secondary", "trunk") ~ "major",
   x == "residential" ~ "local"
 )
+
+motor_classes <- c("motorway", "trunk", "primary", "secondary", "tertiary",
+                          "residential", "living_street", "service", "unclassified",
+                          "road", "motorway_link", "trunk_link", "primary_link",
+                          "secondary_link", "tertiary_link")
