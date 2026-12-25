@@ -300,3 +300,10 @@ data/derived/stop_summary.csv reports summaries across all linked stops, plus
 major minus residential coefficients with date fixed effects.
 Compute the difference between the two maximum gaps within days before
 estimating its uncertainty. windows.csv separately restricts duration.
+
+For both cities, data/derived/duration.csv gives seconds at or above 85 dB,
+unreadable time, returns after an observed dip and total recorded time.
+Each sample covers the time nearest its timestamp within its recording.
+Returns never span recording boundaries. The _1s columns repeat the calculation
+using whole seconds on the same visits. The manuscript conditions on a peak
+in the full set of readings for both schedules.

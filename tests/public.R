@@ -15,3 +15,9 @@ stopifnot(identical(by_day$gap, c(100, -100)), estimate(by_day)$gap == 0,
 stopifnot(vote(c(70, 70, NA))["majority"] == 70,
           is.na(vote(c(70, 72, NA))["consensus"]),
           vote(c(70, 71, 72))["consensus"] == 71)
+
+# The unknown interval cannot by itself separate two loud episodes.
+a <- time_above(c(0, .5, 1, 1.5, 2), c(85, NA, 87, 80, 90), 2.4)
+stopifnot(abs(a$seconds85 - 1.4) < 1e-9, a$unknown == .5, a$returns == 1)
+b <- time_above(c(0, .52, 1), c(NA, NA, NA), 1.25)
+stopifnot(b$seconds85 == 0, b$unknown == 1.25, b$returns == 0)

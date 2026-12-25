@@ -231,3 +231,33 @@ for (i in which(grepl("\\\\label\\{(fig|tab):", appendix))) {
   prefix <- sprintf("\\newlabel{%s}{{%s", label, LETTERS[section_id[i]])
   stopifnot(sum(startsWith(aux, prefix)) == 1)
 }
+
+# Integrate from each adjacent pair independently of the midpoint implementation.
+elapsed <- read.csv("data/derived/duration.csv")
+lengths_s <- c(setNames(read.csv("data/derived/location_check.csv")$Duration,
+                        read.csv("data/derived/location_check.csv")$video_id))
+hc <- unique(as.data.frame(arrow::read_parquet("data/derived/hcmc/frames.parquet"))[
+  c("video_id", "video_duration_sec")])
+lengths_s <- c(lengths_s, setNames(hc$video_duration_sec, hc$video_id))
+for (suffix in c("", "_1s")) {
+  x <- merge(field, links, by = "video_id")
+  if (nzchar(suffix)) x <- subset(x, second %% 1 == 0)
+  verify <- lapply(split(x, x$video_id), function(v) {
+    v <- v[order(v$second), ]
+    end <- lengths_s[[v$video_id[1]]]
+    integrate_flag <- function(y) {
+      sum(diff(v$second) * (head(y, -1) + tail(y, -1)) / 2) +
+        (end - max(v$second)) * tail(y, 1)
+    }
+    flags <- na.omit(v$db) >= 85
+    data.frame(stop_id = v$stop_id[1], length_s = end,
+               seconds85 = integrate_flag(!is.na(v$db) & v$db >= 85),
+               unknown = integrate_flag(is.na(v$db)),
+               returns = max(0, sum(diff(c(FALSE, flags)) == 1) - 1))
+  })
+  sums <- aggregate(. ~ stop_id, do.call(rbind, verify), sum)
+  sums <- sums[match(elapsed$stop_id, sums$stop_id), ]
+  for (k in names(sums)[-1]) {
+    stopifnot(all(abs(sums[[k]] - elapsed[[paste0(k, suffix)]]) < 1e-7))
+  }
+}

@@ -26,6 +26,25 @@ linked <- frames |> filter(!is.na(db)) |> group_by(stop_id) |>
   mutate(excess = max_db - loudest)
 save_tab(select(linked, city, day, stop_id, group, typical, average, energy, loudest, max_db,
                 readable, at85), "stops")
+duration <- bind_rows(
+  transmute(read_tab("location_check"), video_id, end = Duration),
+  arrow::read_parquet(file.path(out, "hcmc/frames.parquet")) |>
+    distinct(video_id, end = video_duration_sec)
+)
+recordings <- frames |>
+  left_join(duration, by = "video_id", relationship = "many-to-one") |>
+  arrange(video_id, second)
+elapsed <- function(data) {
+  data |> group_by(stop_id, video_id) |>
+    reframe(time_above(second, db, first(end))) |>
+    summarize(across(c(seconds85, unknown, returns, length_s), sum), .by = stop_id)
+}
+exposure <- elapsed(recordings) |>
+  inner_join(elapsed(filter(recordings, second %% 1 == 0)), by = "stop_id",
+             suffix = c("", "_1s"), relationship = "one-to-one", unmatched = "error") |>
+  inner_join(select(linked, stop_id, city, at85), by = "stop_id", relationship = "one-to-one")
+stopifnot(nrow(exposure) == nrow(linked), all((exposure$seconds85 > 0) == (exposure$at85 > 0)))
+save_tab(exposure, "duration")
 # Require one clip per visit to guarantee exactly one 20-second window.
 fixed <- read_tab("city_clips") |> filter(schedule == "first20") |>
   select(video_id, video = max_db) |>
@@ -84,6 +103,7 @@ v <- c()
 for (code in c("delhi", "hcmc")) {
   z <- filter(all_stops, city == code)
   m <- filter(linked, city == code)
+  t <- filter(exposure, city == code, at85 > 0)
   loud <- filter(m, at85 > 0)
   w <- filter(fixed, city == code)
   f <- filter(full, city == if (code == "delhi") "Delhi" else "Ho Chi Minh City")
@@ -100,6 +120,10 @@ for (code in c("delhi", "hcmc")) {
             Near = sum(near <= 50), Distance = median(near),
             Linked = nrow(m), Days = road_fe(m)$days, Video = sum(m$loudest >= 85),
             OnceCount = sum(loud$at85 == 1), PeakShare = median(100 * loud$at85 / loud$readable),
+            Seconds = median(t$seconds85), Unknown = median(t$unknown), Span = median(t$length_s),
+            ReturnCount = sum(t$returns > 0), UpperTime = median(t$seconds85 + t$unknown),
+            SlowCount = sum(t$seconds85_1s > 0), SlowSeconds = median(t$seconds85_1s),
+            SlowReturnCount = sum(t$returns_1s > 0),
             PeakTypical = median(loud$typical), HighCount = sum(loud$typical >= 85),
             Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),
             Gap = extra$gap, Low = extra$low, High = extra$high,

@@ -62,3 +62,13 @@ road_fe <- function(data, outcome = "high", block = NULL, minimum = 1) {
   tibble(stops = nrow(z), days = n_distinct(z$date), strata = n_distinct(z$stratum),
          gap = ci$beta, se = ci$SE, df = ci$df, low = ci$CI_L, high = ci$CI_U)
 }
+
+# A return requires an observed lower reading in the same recording.
+time_above <- function(t, db, end) {
+  stopifnot(length(t) == length(db), t[1] == 0, all(diff(t) > 0), end >= max(t))
+  width <- diff(c(0, (head(t, -1) + tail(t, -1)) / 2, end))
+  high <- db >= 85
+  observed <- high[!is.na(high)]
+  tibble(seconds85 = sum(width[which(high)]), unknown = sum(width[is.na(high)]),
+         returns = max(0, sum(rle(observed)$values) - 1), length_s = end)
+}

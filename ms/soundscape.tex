@@ -58,7 +58,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Sound levels reached 85 decibels at \locdelhiSitePct\% of the locations motorcyclists surveyed in Delhi and \lochcmcSitePct\% of those they surveyed in Ho Chi Minh City. In each survey, the meter reached that level at about one in five locations on residential streets and two in three on major roads. Major roads accounted for a quarter of the locations in Delhi and a seventh in Ho Chi Minh City.
+Sound levels reached 85 decibels at \locdelhiSitePct\% of the locations motorcyclists surveyed in Delhi and \lochcmcSitePct\% of those they surveyed in Ho Chi Minh City. In each survey, the meter reached that level at about one in five locations on residential streets and two in three on major roads. Major roads accounted for a quarter of the locations in Delhi and a seventh in Ho Chi Minh City. In the subset of filmed stops where the meter reached 85 decibels, the median estimated time at or above that level was one second in each survey.
 \end{abstract}
 
 \section{Introduction}
@@ -68,7 +68,7 @@ In Delhi, 34.9\% of 1,390 people surveyed said that honking annoyed them very mu
 
 How often does a brief visit to a street coincide with a loud sound? At 100 sites in Delhi, nine in ten hourly averages fell between 70 and 80 A-weighted decibels (dBA) \citep{chauhan2023}. An hour in that range could include many brief sounds above 85 decibels (dB) or none at all.
 
-Motorcyclists carried sound level meters along survey routes in Delhi and Ho Chi Minh City. At each stop they noted the lowest and highest readings. We use the highest reading at each location to estimate the share of places where the sound reached a given level during the visit. Where riders filmed their meters, we can also see whether readings that high were common during the stop.
+Motorcyclists carried sound level meters along survey routes in Delhi and Ho Chi Minh City. At each stop they noted the lowest and highest readings. We use the highest reading at each location to estimate the share of places where the sound reached a given level during the visit. Where riders filmed their meters, we also estimate how long the sound remained at or above 85 dB and how often it returned to that level.
 
 A larger share of locations in Delhi reached 85 dB. The same holds for every whole decibel from 65 to 105. The difference grew from four percentage points at 80 dB to ten at 90 dB. On residential streets the two distributions were much closer.
 
@@ -115,14 +115,16 @@ Figure~\ref{fig:roadcurves} omits \bothdelhiotherSiteCount{} locations in Delhi 
 Major roads accounted for roughly a quarter of the Delhi locations and a seventh of those in Ho Chi Minh City. Delhi may have a larger share of major roads. Riders may also have chosen different routes or stopped more frequently along those roads. In Delhi, for example, the field instructions called for measurements at traffic stops (Appendix~\ref{app:sites}). The surveys alone cannot tell us how much each explanation accounts for.
 
 \clearpage
-\section{Peak and Typical Sound Levels}
+\section{Duration and Recurrence of Loud Sounds}
 A rider could log the same maximum whether the meter reached 85 dB once or stayed there throughout the stop. The videos of the meters allow us to distinguish these cases. We could match recordings to \bothdelhiLinked{} stops in Delhi and \bothhcmcLinked{} in Ho Chi Minh City. The meter reached 85 dB on camera at \bothdelhiVideo{} of the Delhi stops and \bothhcmcVideo{} of the Ho Chi Minh City stops.
 
-At each of these stops we calculated the fraction of readable samples at or above 85 dB. We used the entire recording and gave each stop equal weight (Table~\ref{tab:typical}). The median fraction was \bothdelhiPeakShare\% in Delhi and \bothhcmcPeakShare\% in Ho Chi Minh City. At \bothdelhiOnceCount{} of the \bothdelhiVideo{} stops in Delhi and \bothhcmcOnceCount{} of the \bothhcmcVideo{} in Ho Chi Minh City, we saw just one reading that high.
+At those stops, we estimate that the meter registered at least 85 dB for a median of \bothdelhiSeconds{} second in Delhi and \bothhcmcSeconds{} second in Ho Chi Minh City (Table~\ref{tab:typical}). We usually have a reading every half second. We assume that the level changes halfway between readings and add up the time at or above 85 dB. For example, two isolated high readings half a second apart from their neighbors contribute one second in all.
+
+At \bothdelhiReturnCount{} of the \bothdelhiVideo{} Delhi stops and \bothhcmcReturnCount{} of the \bothhcmcVideo{} Ho Chi Minh City stops, the meter fell below 85 dB and rose to that level again. A single passing vehicle could account for several such crossings.
 
 \begin{table}[H]
 \centering
-\caption{Sound Levels During Visits with a Peak of at Least 85 dB}
+\caption{Duration and Recurrence at Stops Reaching 85 dB on Camera}
 \label{tab:typical}
 \small
 \begin{tabular}{@{}lrr@{}}
@@ -131,20 +133,22 @@ At each of these stops we calculated the fraction of readable samples at or abov
 \midrule
 Stops reaching 85 dB on camera & \bothdelhiVideo & \bothhcmcVideo\\
 Stops with a single reading at or above 85 dB & \bothdelhiOnceCount & \bothhcmcOnceCount\\
-Stops with a median of at least 85 dB & \bothdelhiHighCount & \bothhcmcHighCount\\
-Median of the stop medians (dB) & \bothdelhiPeakTypical & \bothhcmcPeakTypical\\
+Stops reaching 85 dB again after a lower reading & \bothdelhiReturnCount & \bothhcmcReturnCount\\
+Median recording length (seconds) & \bothdelhiSpan & \bothhcmcSpan\\
+Median time at or above 85 dB (seconds) & \bothdelhiSeconds & \bothhcmcSeconds\\
+Median time with no readable value (seconds) & \bothdelhiUnknown & \bothhcmcUnknown\\
 \bottomrule
 \end{tabular}
 \par\medskip
 \begin{minipage}{.94\linewidth}\footnotesize
-We take the median of all readable values at each stop, pooling recordings if a rider filmed the meter more than once during the visit. The last row gives the median of those values across stops in each city.
+Each stop counts once. We sum time across recordings from the same stop. A return requires a reading below 85 dB between two readings at or above 85 dB in the same recording.
 \end{minipage}
 \end{table}
 
-A single high reading could capture part of a longer sound. We generally sampled the meter twice a second, and some readings were illegible. The videos and rider logs also differ in how often they record a maximum of at least 85 dB, particularly in Delhi. We cannot infer how many seconds a particular sound lasted or how often it recurred (Appendices~\ref{app:linked}, \ref{app:camera} and~\ref{app:duration}).
+We left intervals with illegible readings unclassified. Counting all of that time as loud would raise the medians to \bothdelhiUpperTime{} seconds in Delhi and \bothhcmcUpperTime{} seconds in Ho Chi Minh City. Brief changes were easy to miss. With one sample per second we detected returns at only \bothdelhiSlowReturnCount{} and \bothhcmcSlowReturnCount{} of the same stops, respectively (Appendix~\ref{app:returns}).
 
 \section{Conclusion}
-Riders logged at least 85 dB at a larger share of locations in Delhi than in Ho Chi Minh City. On residential streets about a fifth of locations reached that level in each survey, and on major roads about two thirds did. Major roads made up a larger share of the Delhi sample. Yet at most filmed stops where the meter reached 85 dB, fewer than one in twenty readings was that high.
+Riders logged at least 85 dB at a larger share of locations in Delhi than in Ho Chi Minh City. On residential streets about a fifth of locations reached that level in each survey, and on major roads about two thirds did. Major roads made up a larger share of the Delhi sample. At about half the filmed stops that reached 85 dB, the meter fell below that level and reached it again.
 
 Estimating residents' daily exposure would require knowing where they spend their time and how sound levels vary there. To learn how much honking contributes to the peaks, we would need to identify horn blasts in the audio and match them to the meter readings.
 
@@ -299,6 +303,18 @@ The numerator counts recordings that reached 85 dB. The denominator counts recor
 \end{table}
 
 Delhi recordings lasted a median of \dnClipLength{} seconds, compared with \cityHcLength{} in Ho Chi Minh City. To separate the effects of sampling frequency and duration, we read the same recordings three ways (Table~\ref{tab:cities}). Using all sampled frames, we saw a reading of at least 85 dB in \cityDelhiSelectedHits{} Delhi recordings and \cityHcmcSelectedHits{} Ho Chi Minh City recordings. Reading the meter once a second reduced the counts to \cityDelhiMatchedHits{} and \cityHcmcMatchedHits{}. Stopping after 20 seconds reduced them further, to \cityDelhiFixedHits{} and \cityHcmcFixedHits{}.
+
+\clearpage
+\section{Duration and Repeated Crossings}\label{app:returns}
+\subsection{Time Above the Threshold}
+Each sample represents the interval from the midpoint between it and the previous sample to the midpoint between it and the next. The first and last intervals extend to the start and end of the video. We use actual timestamps so the calculation also covers cameras that recorded 25 frames per second and sampled alternately after 12 and 13 frames. We sum the durations of intervals with readings of at least 85 dB, leaving intervals with unreadable values out of the total. This assumes that the closest sample represents the sound level throughout its interval. A sound that begins and ends between samples can escape detection entirely.
+
+As a check, we counted readings without weighting them by elapsed time. Among stops that reached 85 dB on video, the median share of readable values at or above that level was \bothdelhiPeakShare\% in Delhi and \bothhcmcPeakShare\% in Ho Chi Minh City. Taking the median reading at each such stop and then the median across stops gave \bothdelhiPeakTypical{} dB and \bothhcmcPeakTypical{} dB, respectively.
+
+\subsection{Repeated Crossings}
+A sequence of 86, 82 and 87 dB contains one return to 85 dB. If the middle reading is missing, we have no evidence of a return. We also start afresh with each recording because we do not know what happened between recordings.
+
+Keeping only readings at whole seconds, we still saw a peak of at least 85 dB at \bothdelhiSlowCount{} of \bothdelhiVideo{} stops in Delhi and \bothhcmcSlowCount{} of \bothhcmcVideo{} in Ho Chi Minh City. Counting zero observed seconds when no high reading remained, the median totals across the original sets of stops were \bothdelhiSlowSeconds{} second and \bothhcmcSlowSeconds{} second, respectively. Detecting a return requires observing both the intervening dip and the subsequent rise. A slower sampling rate can miss either.
 
 \clearpage
 \section{Equal Observation Periods and Missing Readings}
