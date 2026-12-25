@@ -6,11 +6,16 @@ manuscript:
 
 paper:
 	Rscript --vanilla scripts/00_prepare_rider.R
+	Rscript --vanilla scripts/01_roads.R
 	Rscript --vanilla scripts/01_prepare_data.R
 	Rscript --vanilla scripts/02_summarize.R
 	Rscript --vanilla scripts/03_estimate.R
 	Rscript --vanilla scripts/04_figures.R
 	Rscript --vanilla scripts/05_tables.R
+	Rscript --vanilla scripts/check_hcmc.R --complete
+	Rscript --vanilla scripts/hcmc.R
+	Rscript --vanilla scripts/06_cities.R
+	Rscript --vanilla scripts/07_locations.R
 	$(MAKE) manuscript
 
 check: paper

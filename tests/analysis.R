@@ -13,3 +13,101 @@ stopifnot(identical(by_day$gap, c(100, -100)), estimate(by_day)$gap == 0,
 stopifnot(vote(c(70, 70, NA))["majority"] == 70,
           is.na(vote(c(70, 72, NA))["consensus"]),
           vote(c(70, 71, 72))["consensus"] == 71)
+
+# Independently reconstruct the two main denominators and the 20-second
+# comparison from annotation records, without the generated clip table.
+city_results <- read.csv("data/derived/city_results.csv")
+for (city in c("Delhi", "Ho Chi Minh City")) {
+  if (city == "Delhi") {
+    u <- arrow::read_parquet("data/annotations/readings.parquet")
+    fps <- vapply(unique(u$video_id), function(id) {
+      jsonlite::read_json(file.path("data/exif", paste0(id, "_exif.json")))$VideoFrameRate
+    }, numeric(1))
+    seconds <- u$frame_number / fps[u$video_id]
+    key <- u$video_id
+    db <- u$raw_db
+  } else {
+    u <- read.csv("data/annotations/hcmc/readings.csv")
+    m <- read.csv("data/archives/hcmc/frame_metadata.csv")
+    stopifnot(setequal(u$frame_filename, m$frame_filename))
+    m <- m[match(u$frame_filename, m$frame_filename), ]
+    excluded <- paste0("GX", c("012716", "012718", "012720", "012722", "012724",
+                               "012727", "012730", "012732", "012736", "012738"))
+    keep <- !m$video_name %in% excluded
+    stopifnot(setequal(m$video_name[!keep], excluded))
+    u <- u[keep, ]
+    m <- m[keep, ]
+    seconds <- m$timestamp_sec
+    key <- m$drive_file_id
+    db <- u$raw_db
+  }
+  db[!is.na(db) & (db < 30 | db > 130)] <- NA
+  clips <- split(seq_along(db), key)
+  eligible <- lapply(clips, function(idx) idx[match(0:19, seconds[idx])])
+  for (schedule in c("full", "first20", "complete")) {
+    idx <- if (schedule == "full") clips else Filter(function(j) {
+      !anyNA(j) && sum(!is.na(db[j])) >= if (schedule == "complete") 20 else 16
+    }, eligible)
+    values <- lapply(idx, function(j) db[j][!is.na(db[j])])
+    obs <- unlist(values)
+    check <- city_results[city_results$city == city & city_results$schedule == schedule, ]
+    stopifnot(nrow(check) == 1, check$clips == sum(lengths(values) > 0),
+              check$hits == sum(vapply(values, function(v) any(v >= 85), logical(1))),
+              check$loud == sum(obs >= 85), check$displays == length(obs))
+  }
+}
+
+source("R/rider.R")
+stopifnot(all(is_test(c("Test 1.4", "1.4 test", "TEST!", "trial"), c("", "", "", "Test"))),
+          !any(is_test(c("latest", "contest", "", NA), "")))
+# Test rows cannot take priority over a field record with the same photograph.
+two <- list(list(id = "t", note = "test", captured_at = "1"),
+            list(id = "r", note = "", captured_at = "2", min_db = 60, max_db = 90))
+stopifnot(identical(screen_riders(two, function(x) "same")$keep, c(FALSE, TRUE)))
+raw <- jsonlite::fromJSON("data/rider/hcmc/noise.json")
+used <- arrow::read_parquet("data/derived/city_riders.parquet")
+ex <- read.csv("data/derived/hcmc/rider_exclusions.csv")
+test_ids <- raw$id[is_test(raw$note, raw$title)]
+stopifnot(length(test_ids) == 15, setequal(test_ids, ex$id[ex$reason == "test"]),
+          !any(ex$id %in% used$stop_id), !anyDuplicated(used$stop_id),
+          setequal(raw$id, c(ex$id, used$stop_id[used$city == "hcmc"])))
+reported <- read.csv("data/derived/city_road_results.csv")
+for (i in seq_len(nrow(reported))) {
+  z <- reported[i, ]
+  a <- subset(used, city == z$city & distance_m <= z$cutoff_m)
+  gaps <- sapply(split(a, a$date), function(k) {
+    major <- k$road_type %in% c("trunk", "primary", "secondary")
+    residential <- k$road_type == "residential"
+    100 * (mean(k$max_db[major] >= 85) - mean(k$max_db[residential] >= 85))
+  })
+  stopifnot(sum(is.finite(gaps)) == z$days, abs(mean(gaps, na.rm = TRUE) - z$gap) < 1e-8)
+}
+
+members <- arrow::read_parquet("data/derived/site_members.parquet")
+locations <- read.csv("data/derived/locations.csv")
+for (k in c(0, 10, 25, 50)) {
+  m <- subset(members, diameter == k)
+  stopifnot(!anyDuplicated(m$stop_id), setequal(m$stop_id, used$stop_id),
+            !anyNA(m$site), !anyNA(m$latitude), !anyNA(m$longitude))
+  for (s in split(m, interaction(m$city, m$site, drop = TRUE))) {
+    row <- subset(locations, diameter == k & city == s$city[1] & site == s$site[1])
+    stopifnot(nrow(row) == 1, row$peak == max(s$max_db), row$visits == nrow(s))
+    if (nrow(s) > 1) {
+      stopifnot(k > 0, max(geodist::geodist(s[c("longitude", "latitude")],
+                                           measure = "geodesic")) <= k)
+    }
+  }
+}
+stopifnot(sum(locations$diameter == 0) == nrow(used),
+          !any(read.csv("data/derived/delhi/rider_exclusions.csv")$reason == "test"))
+links <- read.csv("data/derived/video_stop_links.csv")
+clips <- subset(read.csv("data/derived/city_clips.csv"), schedule == "full")
+stopifnot(!anyDuplicated(links$video_id), all(links$stop_id %in% used$stop_id),
+          all(links$video_id %in% clips$video_id))
+matched <- merge(links, subset(members, diameter == 25), by = "stop_id")
+linked <- merge(matched, clips[c("video_id", "max_db")], by = "video_id")
+peaks <- aggregate(max_db.y ~ city + site, linked, max)
+observed <- subset(locations, diameter == 25 & !is.na(video))
+compared <- merge(observed, peaks, by = c("city", "site"))
+stopifnot(nrow(compared) == nrow(observed), nrow(compared) == nrow(peaks),
+          all(compared$video == compared$max_db.y))

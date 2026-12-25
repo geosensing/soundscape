@@ -1,12 +1,12 @@
-# Street Noise in Delhi
+# Street Noise in Delhi and Ho Chi Minh City
 
 [Manuscript](ms/soundscape.pdf) · [LaTeX](ms/soundscape.tex) · [References](ms/references.bib)
 
-How often does a meter reach a high level during a visit, and how often
-does it display that level at an individual moment? The paper compares
-major and residential roads on the same field days in Delhi. Rider logs
-supply visit maxima. GoPro recordings let us compare visits over the
-same sampling window. Some records describe the same stop.
+We count each surveyed location once, using its highest rider-logged
+reading across visits. The main result is the share reaching 85 dB.
+Full-length video maxima give a separate measure for linked locations.
+The road comparison gives equal weight to dates when riders stopped on
+both major and residential roads in each city.
 
 ## Build the paper
 
@@ -20,24 +20,27 @@ The analysis runs in R (4.4 or newer). Install its dependencies once.
 ```r
 install.packages(c("arrow", "data.table", "digest", "dplyr", "geodist",
                    "ggplot2", "jsonlite", "kableExtra", "knitr", "patchwork",
-                   "R.utils", "readr", "stringr", "tidyr"))
+                   "R.utils", "readr", "sf", "stringr", "tidyr"))
 ```
 
 The numbered scripts run in order. Shared functions live in [R/](R/).
 Run `Rscript --vanilla scripts/04_figures.R --png` for local PNG copies.
 
-The full analysis needs the local annotations and neighboring project
+The full analysis needs both cities' local annotations, the verified HCMC archive and neighboring project
 data listed in [the data and methods guide](scripts/DELHI.md#noise-summaries-and-location-checks).
 A checkout without those local inputs can still compile the saved exhibits.
 
 | Step | Output |
 |---|---|
 | [00 Prepare rider records](scripts/00_prepare_rider.R) | Deduplicated noise readings, an exclusion log and [air matches](scripts/DELHI.md#include-the-rider-air-measurements) |
+| [01 Match roads](scripts/01_roads.R) | Both cities' screened stops, daily comparisons and alternative road distances |
 | [01 Prepare data](scripts/01_prepare_data.R) | Checked rider readings, corrected sample times and candidate locations under `data/derived/` |
 | [02 Summarize](scripts/02_summarize.R) | Clip, threshold and road summaries under `data/derived/` |
 | [03 Estimate](scripts/03_estimate.R) | Day pairs, contrasts, stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
 | [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [reading distributions](figs/readings.pdf) |
 | [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
+| [06 Compare video schedules](scripts/06_cities.R) | Per-clip maxima and schedule comparisons |
+| [07 Group locations](scripts/07_locations.R) | Location maxima, visit counts and linked video results |
 
 The original export assumed 50 frames per second for every clip.
 Use the frame rates from the camera metadata and check the location
@@ -119,7 +122,7 @@ Drive download in `data/archives/hcmc`. The video EXIF summary and extraction
 audit live in `data/hcmc`. The original compressed EXIF files stay in the
 download. The script matches videos by Drive ID, checks counts per video
 and writes `data/derived/hcmc/frames.parquet` and `gps_issues.csv`. Missing
-coordinates do not disqualify a frame. Delhi analysis stays separate.
+coordinates do not disqualify a frame. Use --annotations-only for the raw audit without rider logs.
 
 With Python 3.13+, Pillow 12 and OpenAI SDK 2, use the Delhi protocol from
 `c309b66`. Run `python3 scripts/downsample.py` for 1280 × 720 JPEGs at quality
@@ -146,8 +149,50 @@ the originals and review cost and errors before expanding. Run
 `PYTHONPATH=scripts python3 -m unittest discover -s tests -p test_hcmc.py`
 to replay a local Delhi batch.
 
-For local [Zenodo packaging](scripts/ZENODO.md), run
+To rebuild the [Zenodo transcription archive](scripts/ZENODO_INPUTS.md),
+run **python3 scripts/zenodo_inputs.py** with Python 3.14 and Pillow. The
+two ZIPs in data/archives/zenodo-720p contain exact annotation inputs.
+Check every JPEG against its SHA-256 in the annotation inventory before
+deposit. Run python3 scripts/check_zenodo.py to verify the remote draft against local sizes and checksums. The deposit stays restricted pending permissions review.
+
+For local [original-resolution packaging](scripts/ZENODO.md), run
 `python3 scripts/zenodo_images.py` with both cities' original images and
 the Delhi inventory available. It checks archive members against originals
 and writes the ZIPs and checksums in `data/archives/zenodo`. Review image
 privacy, permissions, access settings and license before upload.
+
+The HCMC preparation command also writes the manuscript counts in
+`ms/hcmc-values.tex` and the coverage table in `tabs/hcmc.tex`.
+Run `make manuscript` to rebuild the PDF from the saved exhibits.
+
+The video analysis in scripts/06_cities.R writes city_clips.csv and
+city_results.csv under data/derived and generates the manuscript table and
+values. A clip contributes to the peak denominator when it has at least
+one usable observation under that schedule. The paired sensitivity rows
+keep the same clips while varying the sampling schedule.
+
+## Stops and locations
+
+Run python3 scripts/hcmc_rider.py with requests, Pillow and the configured
+mw_rider_routes checkout next door. The saved snapshot and photos stay in
+data/rider/hcmc. The shared R/rider.R screen drops whole-word test labels
+in notes or titles before validation and photo matching. Inspect each city's
+rider_exclusions.csv under data/derived. The video_exclusions.csv file
+identifies HCMC clips ending up to five minutes before a test submission.
+All original frames remain in the transcription archive.
+
+Use GDAL with OSM support. Put the [Vietnam extract](https://download.geofabrik.de/asia/vietnam.html)
+in data/rider/maps/vietnam.osm.pbf and use the bikecam India extract
+at the path in scripts/rider_maps.sh. Run sh scripts/rider_maps.sh delhi
+and sh scripts/rider_maps.sh hcmc once. Check the source files against
+scripts/rider_maps.sha256 with shasum -a 256 -c scripts/rider_maps.sha256.
+Rolling extracts change over time. Retain the original local copies.
+Maps © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+Each stop receives the nearest motor road within 25 meters. For the
+separate location analysis, complete-linkage clustering limits the distance
+between any two stops at a site to 25 meters. Both analyses also run with
+10 and 50 meters. A diameter of zero in location_results.csv denotes
+separate visits. Inspect locations.csv for one maximum per site and
+site_members.parquet for the contributing stops. These files and raw
+rider coordinates stay local.

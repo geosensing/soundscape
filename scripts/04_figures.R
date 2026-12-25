@@ -27,25 +27,30 @@ stops <- share_panel("Stops reaching 85 dB (%)",
                      roads$pct)
 save_figure(frames + stops, "figs/readings", width = 7.1, height = 2.4)
 
-days <- read_tab("days")
-days <- days[order(days$date), ]
-main <- read_tab("contrasts")[1, ]
-stopifnot(all.equal(mean(days$gap), main$gap), nrow(days) == main$days)
-labels <- sprintf("%s  (%d / %d)", format(as.Date(days$date), "%b %d"),
-                  days$major_n, days$local_n)
-days$row <- factor(labels, levels = rev(c(labels, "Mean across days")))
-summary_row <- data.frame(row = "Mean across days", gap = main$gap,
-                          lower = main$low, upper = main$high)
-# Only the mean has a repeated-day sampling interpretation.
-daily <- ggplot(days, aes(gap, row)) +
-  geom_zero() +
-  geom_point(shape = 16, size = 1.8, color = paper_palette["ink"]) +
-  geom_estimate(data = summary_row, color = paper_palette["accent"]) +
-  scale_y_discrete(limits = levels(days$row)) +
-  scale_x_continuous(breaks = seq(0, 80, 20), limits = c(-2, 80)) +
-  labs(x = "Share reaching 85 dB, major minus residential (percentage points)", y = NULL) +
-  theme_paper()
-save_figure(daily, "figs/days", width = 7, height = 4.1)
+observed <- read_tab("city_road_plot")
+results <- read_tab("city_road_results")
+day_panel <- function(code, title) {
+  days <- subset(observed, city == code)
+  days <- days[order(days$date), ]
+  main <- subset(results, city == code & cutoff_m == 25)
+  stopifnot(all.equal(mean(days$gap), main$gap), nrow(days) == main$days)
+  labels <- sprintf("%s  (%d / %d)", format(as.Date(days$date), "%b %d"),
+                    days$n_major, days$n_local)
+  days$row <- factor(labels, levels = rev(c(labels, "Mean across days")))
+  summary_row <- data.frame(row = "Mean across days", gap = main$gap,
+                            lower = main$low, upper = main$high)
+  # Only the mean has a repeated-day sampling interpretation.
+  ggplot(days, aes(gap, row)) +
+    geom_zero() +
+    geom_point(shape = 16, size = 1.8, color = paper_palette["ink"]) +
+    geom_estimate(data = summary_row, color = paper_palette["accent"]) +
+    scale_y_discrete(limits = levels(days$row)) +
+    scale_x_continuous(breaks = seq(0, 100, 25), limits = c(-10, 100)) +
+    labs(title = title, x = "Gap (percentage points)", y = NULL) +
+    theme_paper(10)
+}
+daily <- day_panel("delhi", "Delhi") + day_panel("hcmc", "Ho Chi Minh City")
+save_figure(daily, "figs/days", width = 7.1, height = 3.9)
 
 stops <- read_tab("stop_summary")
 stops$row <- factor(stops$summary, levels = rev(stops$summary))

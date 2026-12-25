@@ -40,39 +40,19 @@ reading <- function(x) {
   )
 }
 
-records <- lapply(logs, reading)
-hash <- function(path) digest::digest(file = path, algo = "sha256")
-# Missing photographs cannot establish duplication. Reject invalid readings first.
-seen <- list()
-excluded <- list()
-for (i in order(vapply(logs, function(x) x$captured_at, ""), ids)) {
-  x <- records[[i]]
-  db <- x$reading
-  reject <- list(id = x$id)
-  if (is.null(db$min_db) || is.null(db$max_db)) {
-    reject$reason <- "missing"
-  } else if (db$min_db > db$max_db) {
-    reject$reason <- "inverted"
-  } else {
-    if (is.null(x$frame_path)) next
-    key <- hash(x$frame_path)
-    first <- seen[[key]]
-    if (is.null(first)) {
-      seen[[key]] <- x
-      next
-    }
-    fields <- c("day", "itinerary", "note_raw", "road_type")
-    if (!identical(first$reading, db) || !identical(first$metadata[fields], x$metadata[fields])) {
-      stop("Conflicting records for photo ", key)
-    }
-    reject <- c(reject, list(reason = "duplicate", retained_id = first$id, sha256 = key))
-  }
-  excluded[[x$id]] <- reject
-}
-keep <- !ids %in% names(excluded)
+source("R/rider.R")
+screen <- screen_riders(logs, function(x) {
+  path <- x$image$local_path
+  if (!is.null(path)) digest::digest(file = file.path(field, path), algo = "sha256")
+})
+keep <- screen$keep
+excluded <- screen$excluded
+dir.create("data/derived/delhi", recursive = TRUE, showWarnings = FALSE)
+write.csv(bind_rows(excluded), "data/derived/delhi/rider_exclusions.csv", row.names = FALSE)
+records <- lapply(logs[keep], reading)
 stopifnot(sum(keep) == 459)
 export <- list(source = "rider_form", export_date = manifest$export_date,
-               reading_count = sum(keep), readings = records[keep], exclusions = unname(excluded))
+               reading_count = sum(keep), readings = records, exclusions = unname(excluded))
 
 noise <- read.csv(file.path(field, "noise_logs.csv"), colClasses = c(note = "character"))
 stopifnot(!anyDuplicated(noise$id), setequal(noise$id, ids))

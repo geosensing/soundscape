@@ -1,4 +1,4 @@
-# HCMC stays separate from the Delhi manuscript sample.
+# Preserve all annotations, including test clips, in the extraction audit.
 library(dplyr, warn.conflicts = FALSE)
 source("R/annotations.R")
 root <- "data/archives/hcmc"
@@ -50,3 +50,51 @@ arrow::write_parquet(x, file.path(out, "frames.parquet"))
 print(count(x, status, located = !is.na(gps_lat)))
 print(filter(audit, original_video_filename == "GX012738.MP4") |>
         select(original_video_filename, frames, missing_gps, invalid_fixes))
+
+if ("--annotations-only" %in% commandArgs(TRUE)) quit(status = 0)
+
+source("R/rider.R")
+logs <- jsonlite::fromJSON("data/rider/hcmc/noise.json")
+starts <- filter(x, frame_number == 0)
+end <- as.numeric(as.POSIXct(starts$frame_datetime, format = "%Y-%m-%d %H:%M:%OS", tz = "UTC")) + starts$video_duration_sec
+logged <- as.numeric(as.POSIXct(logs$captured_at, format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC"))
+# Screen tests more broadly than the two-minute rule used for positive links.
+lag <- outer(logged, end, "-")
+test <- is_test(logs$note, logs$title)
+pairs <- which(test & lag >= 0 & lag <= 300, arr.ind = TRUE)
+stopifnot(!anyDuplicated(pairs[, 1]), !anyDuplicated(pairs[, 2]),
+          all(colSums(abs(lag[, pairs[, 2], drop = FALSE]) <= 300) == 1))
+omit <- tibble(video_id = starts$video_id[pairs[, 2]], stop_id = logs$id[pairs[, 1]],
+               seconds = lag[pairs], reason = "test")
+write.csv(omit, file.path(out, "video_exclusions.csv"), row.names = FALSE)
+x <- anti_join(x, omit, by = "video_id")
+# Match the timing requirement in 03_estimate.R before checking readability.
+stopifnot(all(x$elapsed_s == x$frame_number / x$video_fps),
+          !anyDuplicated(x[c("video_id", "frame_number")]))
+coverage <- x |>
+  group_by(video_id) |>
+  summarize(images = n(), located = sum(!is.na(gps_lat)),
+            complete = all(0:19 %in% elapsed_s), .groups = "drop") |>
+  mutate(group = case_when(located == images ~ "Every frame",
+                           located == 0 ~ "No frames", TRUE ~ "Some frames"))
+tab <- coverage |>
+  group_by(group) |>
+  summarize(clips = n(), timed = sum(complete), frames = sum(images),
+            placed = sum(located), missing = sum(images - located)) |>
+  arrange(match(group, c("Every frame", "Some frames", "No frames")))
+tab <- bind_rows(tab, summarize(tab, group = "All clips", across(where(is.numeric), sum)))
+stopifnot(sum(coverage$images) == nrow(x), sum(coverage$located) == sum(!is.na(x$gps_lat)))
+print(tab)
+num <- function(n) format(n, big.mark = ",", scientific = FALSE, trim = TRUE)
+values <- c(Test = nrow(omit), Clips = nrow(coverage), Frames = nrow(x), Days = n_distinct(substr(x$recording_datetime, 1, 10)),
+            Timed = sum(coverage$complete), Both = sum(coverage$complete & coverage$located > 0),
+            Lost = sum(coverage$complete & coverage$located == 0),
+            Partial = sum(tab$missing[tab$group == "Some frames"]),
+            Missing = sum(is.na(x$gps_lat)))
+writeLines(sprintf("\\newcommand{\\hc%s}{%s}", names(values), num(values)), "ms/hcmc-values.tex")
+rows <- with(tab, paste(group, num(clips), num(timed), num(frames), num(placed), num(missing), sep = " & "))
+writeLines(c("\\begin{tabular}{lrrrrr}", "\\toprule",
+             "GPS coverage & Clips & Full window & Frames & Located & Missing \\\\",
+             "\\midrule", paste0(head(rows, -1), " \\\\"), "\\midrule",
+             paste0(tail(rows, 1), " \\\\"), "\\bottomrule", "\\end{tabular}"),
+           "tabs/hcmc.tex")

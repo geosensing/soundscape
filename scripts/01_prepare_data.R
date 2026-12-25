@@ -2,10 +2,7 @@ library(dplyr, warn.conflicts = FALSE)
 source("R/inputs.R")
 out <- "data/derived"
 dir.create(out, showWarnings = FALSE)
-road_group <- function(x) case_when(
-  x %in% c("primary", "secondary", "trunk") ~ "major",
-  x == "residential" ~ "local"
-)
+source("R/rider.R")
 source_data <- jsonlite::fromJSON("data/rider/readings.json")
 stopifnot(source_data$source == "rider_form")
 r <- source_data$readings
@@ -17,6 +14,12 @@ riders <- tibble(
   road_type = r$metadata$road_type, peak = max_db >= 85, group = road_group(road_type),
   traffic = is_traffic_stop | is_traffic_jam
 )
+matched <- arrow::read_parquet(file.path(out, "city_riders.parquet")) |>
+  filter(city == "delhi")
+stopifnot(!anyDuplicated(matched$stop_id), setequal(matched$stop_id, riders$stop_id))
+matched <- matched[match(riders$stop_id, matched$stop_id), ]
+riders$road_type <- ifelse(matched$distance_m <= 25, matched$road_type, NA_character_)
+riders$group <- road_group(riders$road_type)
 noise <- arrow::read_parquet("data/rider/rider_stops.parquet") |> filter(!is.na(noise_id))
 stopifnot(!anyDuplicated(noise$noise_id), setequal(riders$stop_id, noise$noise_id),
           all(riders$min_db <= riders$max_db))

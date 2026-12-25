@@ -75,30 +75,29 @@ coordinates and meter readings. Only the geocoded export provides road labels.
 
 Run `Rscript --vanilla scripts/00_prepare_rider.R` to rebuild
 `data/rider/readings.json` directly from the field manifest and location cache.
-The R script applies the Delhi rules before matching. The
+The R script applies the shared rider screen before matching. The
 manifest, logs and photographs remain unchanged.
 
-1. Exclude missing minima or maxima (two submissions) and minima above
+1. Drop test labels first (none in Delhi). Exclude missing minima or maxima (two submissions) and minima above
    maxima (two more). These categories take precedence over photo duplicates.
 2. Compare the SHA-256 hashes of the remaining photos. For the same image,
-   require agreement on the meter values, day, itinerary, note and road type.
+   require agreement on the meter values, day, itinerary, part and note.
    Stop for review if they conflict. Keep the earliest timestamp, breaking
    ties by ID. Keep records without photos when their readings are valid.
 3. Pass the 459 retained IDs to air and video matching. The JSON's
    `exclusions` array records each rejected ID and reason. For repeats it
    also includes the retained ID and photo hash.
 
-The two repeated photos came from stops 15.8 and 42.4 on May 14. Counting
+The two repeated photos came from stops 15.8 and 42.4 on May 14. With the original map labels, counting
 the repeated entries separately would give a 44.44 percentage point gap
 across days. Counting each once gives 44.15. Filtering before matching also
 resolves one previously ambiguous video match and two air matches.
 
-The exporter uses the OpenStreetMap Nominatim reverse lookup at zoom 18.
+The manuscript uses local centerlines for both cities. The original
+exporter uses the OpenStreetMap Nominatim reverse lookup at zoom 18.
 It takes the returned type only for features in the highway category.
 The 464 cached coordinate pairs cover 465 submissions because two stops shared
-coordinates. Of the 459 usable stops, 29 lack a road type. They contribute
-to overall summaries and drop out of road comparisons. Reusing the cache
-keeps the road classifications fixed as the map changes.
+coordinates. Of the 459 usable stops, 29 lack a road type. That missingness applies only to the original-label sensitivity check. The shared analysis assigns roads independently from local maps.
 
 ## Include the rider air measurements
 
@@ -269,7 +268,7 @@ consecutive samples at or above 85 dB. Missing readings break a run.
 thresholds.csv includes worst-case missing-data bounds by frame and
 pct_time weighted by the sampling interval among readable frames.
 roads.csv uses only rider stops with both readings and minimum <= maximum.
-Road class comes from the existing map labels, separate from legal zoning.
+Road class comes from the closest mapped motor road within 25 meters, separate from legal zoning.
 
 Run `make paper` with the inputs above, the local route plan, StreetScope
 sampled points, R, XeLaTeX and latexmk. Run `make manuscript`
