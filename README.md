@@ -5,8 +5,10 @@
 We count each surveyed location once, using its highest rider-logged
 reading across visits. The main result is the share reaching 85 dB.
 Full-length video maxima give a separate measure for linked locations.
-The road comparison gives equal weight to dates when riders stopped on
-both major and residential roads in each city.
+We compare cities separately on residential streets and major roads.
+For the common mix, each city receives the pooled sample proportions of
+residential, major and remaining locations. The appendix fits stop-level
+regressions with date fixed effects and CR2 intervals clustered by date.
 
 ## Build the paper
 
@@ -19,7 +21,7 @@ The analysis runs in R (4.4 or newer). Install its dependencies once.
 
 ```r
 install.packages(c("arrow", "data.table", "digest", "dplyr", "geodist",
-                   "ggplot2", "jsonlite", "kableExtra", "knitr", "patchwork",
+                   "ggplot2", "jsonlite", "kableExtra", "knitr", "clubSandwich",
                    "R.utils", "readr", "sf", "stringr", "tidyr"))
 ```
 
@@ -40,7 +42,7 @@ A checkout without those local inputs can still compile the saved exhibits.
 | [06 Compare video schedules](scripts/06_cities.R) | Per-clip maxima and schedule comparisons |
 | [07 Group locations](scripts/07_locations.R) | Location maxima, visit counts and linked video results |
 | [03 Estimate](scripts/03_estimate.R) | [Two-city comparisons](R/comparisons.R), stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
-| [04 Figures](scripts/04_figures.R) | [Paired differences](figs/days.pdf), [stop estimates](figs/stop_gaps.pdf) and [location threshold curves](figs/readings.pdf) |
+| [04 Figures](scripts/04_figures.R) | [Road distributions](figs/road_curves.pdf), [stop estimates](figs/stop_gaps.pdf) and [location threshold curves](figs/readings.pdf) |
 | [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
 
 The original export assumed 50 frames per second for every clip.

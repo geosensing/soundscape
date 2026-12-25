@@ -6,6 +6,8 @@ for (path in list.files(c("R", "scripts"), "[.]R$", full.names = TRUE)) parse(pa
 # Unequal stop counts and a day without residential stops expose accidental pooling.
 data <- tibble(day = c(1, 1, 1, 2, 2, 3), group = c("major", "major", "local", "major", "local", "major"),
                high = c(100, 100, 0, 0, 100, 100))
+toy <- road_fe(mutate(data, date = day))
+stopifnot(toy$stops == 5, toy$days == 2, abs(toy$gap - 100/7) < 1e-8)
 by_day <- paired(data)
 stopifnot(identical(by_day$gap, c(100, -100)), estimate(by_day)$gap == 0,
           abs(estimate(by_day)$high - 100 * qt(.975, 1)) < 1e-8,
@@ -80,7 +82,13 @@ for (i in seq_len(nrow(reported))) {
     residential <- k$road_type == "residential"
     100 * (mean(k$max_db[major] >= 85) - mean(k$max_db[residential] >= 85))
   })
-  stopifnot(sum(is.finite(gaps)) == z$days, abs(mean(gaps, na.rm = TRUE) - z$gap) < 1e-8)
+  weights <- sapply(split(a, a$date), function(k) {
+    m <- sum(k$road_type %in% c("trunk", "primary", "secondary"))
+    h <- sum(k$road_type == "residential")
+    m * h / (m + h)
+  })
+  stopifnot(sum(is.finite(gaps)) == z$days,
+            abs(weighted.mean(gaps, weights, na.rm = TRUE) - z$gap) < 1e-8)
 }
 
 members <- arrow::read_parquet("data/derived/site_members.parquet")
@@ -128,21 +136,27 @@ for (code in c("delhi", "hcmc")) {
   for (i in 1:8) {
     y <- if (i == 7) a$min_db else if (i == 8) a$max_db else
       100 * (a$max_db >= c(85, 85, 85, 85, 80, 90)[i])
-    idx <- split(seq_len(nrow(z)), z$date)
-    day <- sapply(idx, function(j) {
-      block <- blocks[[if (i %in% 2:3) i else 1]]
-      gaps <- sapply(split(j, block[j]), function(k) {
-        major <- z$road_type[k] %in% c("trunk", "primary", "secondary")
-        if (min(sum(major), sum(!major)) < 1 + (i == 4)) return(NA_real_)
-        mean(y[k[major]]) - mean(y[k[!major]])
-      })
-      mean(gaps, na.rm = TRUE)
-    })
-    day <- day[is.finite(day)]
-    margin <- qt(.975, length(day) - 1) * sd(day) / sqrt(length(day))
-    stopifnot(length(day) == table$days[i], abs(mean(day) - table$gap[i]) < 1e-8,
-              abs(mean(day) - margin - table$low[i]) < 1e-8,
-              abs(mean(day) + margin - table$high[i]) < 1e-8)
+    # Remove stratum means directly. With strata nested in dates, the CR2
+    # adjustment for each date uses its share of the residual road variation.
+    block <- blocks[[if (i %in% 2:3) i else 1]]
+    g <- interaction(z$date, block, drop = TRUE)
+    major <- as.numeric(z$road_type %in% c("trunk", "primary", "secondary"))
+    k <- pmin(ave(major, g, FUN = sum), ave(1 - major, g, FUN = sum)) >= 1 + (i == 4)
+    x <- (major - ave(major, g))[k]
+    residual <- (y - ave(y, g))[k]
+    beta <- sum(x * residual) / sum(x^2)
+    weight <- tapply(x^2, z$date[k], sum) / sum(x^2)
+    score <- tapply(x * (residual - x * beta), z$date[k], sum) / sum(x^2)
+    se <- sqrt(sum(score^2 / (1 - weight)))
+    projection <- (diag(as.vector(weight)) - outer(weight, weight)) /
+      sqrt(outer(1 - weight, 1 - weight))
+    df <- 1 / sum(projection^2)
+    margin <- qt(.975, df) * se
+    stopifnot(length(weight) == table$days[i], sum(k) == table$stops[i],
+              abs(beta - table$gap[i]) < 1e-8, abs(se - table$se[i]) < 1e-8,
+              abs(df - table$df[i]) < 1e-8,
+              abs(beta - margin - table$low[i]) < 1e-8,
+              abs(beta + margin - table$high[i]) < 1e-8)
   }
 }
 # Check the direction claimed in Figure 1 over the displayed range only.
@@ -165,4 +179,51 @@ for (i in seq_len(nrow(win))) {
   stopifnot(sum(!is.na(video)) == row$stops,
             abs(mean(video >= 85, na.rm = TRUE) * 100 - row$video) < 1e-8,
             abs(mean(z$max_db[!is.na(video)] >= 85) * 100 - row$logged) < 1e-8)
+}
+
+# Reconstruct both panels from the original mapped visits and site identifiers.
+curves <- read.csv("data/derived/road_curves.csv")
+counts <- read.csv("data/derived/road_locations.csv")
+stopifnot(nrow(curves) == 164, nrow(counts) == 6)
+for (code in c("delhi", "hcmc")) {
+  a <- subset(members, city == code & diameter == 25)
+  by_site <- split(a, a$site)
+  classes <- vapply(by_site, function(s) {
+    if (any(s$distance_m > 25)) return("other")
+    if (all(s$road_type == "residential")) return("local")
+    if (all(s$road_type %in% c("trunk", "primary", "secondary"))) return("major")
+    "other"
+  }, "")
+  maxima <- vapply(by_site, function(s) max(s$max_db), 0)
+  for (g in c("local", "major", "other")) {
+    v <- maxima[classes == g]
+    row <- subset(counts, city == code & road == g)
+    stopifnot(nrow(row) == 1, length(v) == row$n, sum(v >= 85) == row$hits)
+    if (g == "other") next
+    pts <- subset(curves, city == code & road == g)
+    stopifnot(identical(pts$level, 65:105),
+              max(abs(pts$share - sapply(65:105, function(k) 100 * mean(v >= k)))) < 1e-8)
+  }
+}
+
+# Independently assign each pooled site the rate of its class in each city.
+for (code in c("delhi", "hcmc")) {
+  z <- subset(counts, city == code)
+  codes <- rep(counts$road, counts$n)
+  stopifnot(length(codes) == sum(locations$diameter == 25),
+            all(z$pooled_n == as.numeric(table(codes)[z$road])))
+  pct <- mean((100 * z$hits / z$n)[match(codes, z$road)])
+  command <- sprintf("\\newcommand{\\both%sStandard}{%.1f}", code, pct)
+  stopifnot(command %in% readLines("ms/comparisons.tex"))
+}
+
+# Match the appendix counter to the section containing each labeled exhibit.
+tex <- readLines("ms/soundscape.tex")
+aux <- readLines("ms/soundscape.aux")
+appendix <- tex[seq.int(match("\\appendix", tex), length(tex))]
+section_id <- cumsum(startsWith(appendix, "\\section{"))
+for (i in which(grepl("\\\\label\\{(fig|tab):", appendix))) {
+  label <- sub(".*\\\\label\\{([^}]+)\\}.*", "\\1", appendix[i])
+  prefix <- sprintf("\\newlabel{%s}{{%s", label, LETTERS[section_id[i]])
+  stopifnot(sum(startsWith(aux, prefix)) == 1)
 }

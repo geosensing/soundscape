@@ -65,7 +65,7 @@ values <- c(list(
   ResMed = median(filter(good, group == "local")$db),
   MainCount = sum(good$group == "major", na.rm = TRUE), ResCount = sum(good$group == "local", na.rm = TRUE)
 ), check_plan(r), list(Traffic = sum(r$traffic),
-  FilterGap = mean(paired(filter(r, !traffic))$gap)))
+  FilterGap = road_fe(filter(r, !traffic))$gap))
 format_value <- function(value) {
   stopifnot(length(value) == 1, !is.na(value))
   if (is.character(value)) return(value)

@@ -53,28 +53,22 @@ daily <- function(data, cutoff) {
     group_modify(function(.x, .y) paired(.x)) |> ungroup() |> mutate(cutoff_m = cutoff)
 }
 days <- bind_rows(lapply(c(10, 25, 50), function(k) daily(r, k)))
-sizes <- r |> filter(distance_m <= 25, !is.na(group)) |>
-  count(city, day, date, group) |> tidyr::pivot_wider(names_from = group, values_from = n,
-                                                      names_prefix = "n_")
-plot_days <- days |> filter(cutoff_m == 25) |>
-  inner_join(sizes, by = c("city", "day"), relationship = "one-to-one", unmatched = c("error", "drop"))
-write.csv(plot_days, file.path(out, "city_road_plot.csv"), row.names = FALSE)
 write.csv(days, file.path(out, "city_road_days.csv"), row.names = FALSE)
-stats <- days |> group_by(city, cutoff_m) |>
-  group_modify(function(.x, .y) bind_cols(
-    tibble(days = nrow(.x), major = mean(.x$major), local = mean(.x$local),
-           positive = sum(.x$gap > 0)), estimate(.x))) |> ungroup()
+stats <- bind_rows(lapply(c(10, 25, 50), function(k) {
+  r |> filter(distance_m <= k) |> group_by(city) |>
+    group_modify(~ road_fe(.x)) |> ungroup() |> mutate(cutoff_m = k)
+}))
 print(stats)
 write.csv(stats, file.path(out, "city_road_results.csv"), row.names = FALSE)
 v <- c(Input = length(logs), Test = sum(exclusions$reason == "test"),
        Outside = sum(exclusions$reason == "out_of_range"), Kept = nrow(h),
        NoPhoto = sum(is.na(h$photo_sha256)), Dates = n_distinct(h$date),
-       Legacy = mean(paired(mutate(filter(r, city == "delhi"), group = road_group(original_type)))$gap))
+       Legacy = road_fe(mutate(filter(r, city == "delhi"), group = road_group(original_type)))$gap)
 for (code in c("delhi", "hcmc")) {
   s <- filter(stats, city == code)
   p <- filter(s, cutoff_m == 25)
   stops <- filter(r, city == code, distance_m <= 25)
-  values <- c(Days = p$days, Major = p$major, Local = p$local, Positive = p$positive,
+  values <- c(Days = p$days, N = p$stops,
               Gap = p$gap, Low = p$low, High = p$high,
               Near = s$gap[s$cutoff_m == 10], Far = s$gap[s$cutoff_m == 50],
               MajorN = sum(stops$group == "major", na.rm = TRUE),

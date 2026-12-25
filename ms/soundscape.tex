@@ -58,7 +58,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Riders recorded sound levels of at least 85 dB at \locdelhiSiteHits{} of \locdelhiSiteN{} surveyed locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in Ho Chi Minh City (\lochcmcSitePct\%). The two surveys covered different mixes of roads. In both cities, stops on major roads were more likely to reach 85 dB than stops on residential streets surveyed the same day. The average daily difference was \rrdelhiGap{} percentage points in Delhi and \rrhcmcGap{} points in Ho Chi Minh City.
+Riders recorded sound levels of at least 85 dB at \locdelhiSiteHits{} of \locdelhiSiteN{} surveyed locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in Ho Chi Minh City (\lochcmcSitePct\%). The Delhi survey included a larger share of major roads. On residential streets the proportions reaching 85 dB were \bothdelhilocalSitePct\% in Delhi and \bothhcmclocalSitePct\% in Ho Chi Minh City. On major roads they were \bothdelhimajorSitePct\% and \bothhcmcmajorSitePct\%, respectively.
 
 \end{abstract}
 
@@ -71,7 +71,7 @@ Brief sounds can elicit measurable physiological responses. When listeners heard
 
 We estimate the share of surveyed locations where the maximum sound level reached 85 dB. This cutoff lies above the median location maximum in both Delhi (\locdelhiSiteMedian{} dB) and HCMC (\lochcmcSiteMedian{} dB). We selected it after inspecting the pooled readings. Because the evidence on annoyance and mental strain identifies no specific threshold at 85 dB, we also report estimates at 80 and 90 dB.
 
-Riders recorded minimum and maximum sound levels in Delhi in April and May 2026 and in HCMC in November and December 2026. We take the highest logged reading at each location and compare major roads with residential streets surveyed on the same day. Where we can link a video of the meter to a rider record, we also compare the two maxima. The meter readings alone cannot identify which peaks came from horns or how listeners responded.
+Riders recorded minimum and maximum sound levels in Delhi in April and May 2026 and in HCMC in November and December 2026. We take the highest logged reading at each location and compare the two cities separately for residential streets and major roads. Where we can link a video of the meter to a rider record, we also compare the two maxima. The meter readings alone cannot identify which peaks came from horns or how listeners responded.
 
 \newpage
 \section{What street surveys measure}
@@ -133,82 +133,43 @@ Delhi had a higher share of locations reaching every whole-decibel threshold fro
 \subsection{Where riders stopped}
 We assign each stop to the nearest mapped motor road within 25 meters. Major roads include trunk, primary and secondary roads. At an intersection the nearest road can differ from the source of the sound.
 
-Major roads accounted for \bothdelhimajorStops{} of \dnStops{} Delhi stops and \bothhcmcmajorStops{} of \rrKept{} HCMC stops. Within the two road classes, the proportions reaching 85 dB were similar across surveys. On major roads they were \bothdelhimajorPct\% in Delhi and \bothhcmcmajorPct\% in HCMC. On residential streets they were \bothdelhilocalPct\% and \bothhcmclocalPct\%, respectively.
+Of the \locdelhiSiteN{} locations in Delhi, \bothdelhimajorSiteCount{} were on major roads and \bothdelhilocalSiteCount{} on residential streets. Of the \lochcmcSiteN{} locations in HCMC, \bothhcmcmajorSiteCount{} were on major roads and \bothhcmclocalSiteCount{} on residential streets. Major roads therefore accounted for a larger share of the Delhi sample.
 
-These proportions pool stops across dates. If a rider visited major roads mainly on unusually loud days, pooling could exaggerate the difference between road classes. We therefore compare roads on the same dates.
+The remaining \bothdelhiotherSiteCount{} locations in Delhi and \bothhcmcotherSiteCount{} in HCMC include other road classes and locations without a match within 25 meters. Of these, \bothdelhiotherSitePct\% in Delhi and \bothhcmcotherSitePct\% in HCMC reached 85 dB. We retain them in the overall estimates.
 
 \newpage
-\section{How much did roads differ on the same day?}
-We return to individual stops to compare visits on the same date. For each field day $d$, let $p_{Md}$ and $p_{Rd}$ denote the percentages of major-road and residential stops with a maximum of at least 85 dB. We calculate the gap on each day and give each of the $D$ days with both classes equal weight,
-\[
-\widehat{\Delta}=\frac{1}{D}\sum_{d=1}^{D}(p_{Md}-p_{Rd}).
-\]
-This comparison removes differences common to a day, such as an unusually quiet holiday. It leaves differences in neighborhoods, time of day, traffic and the length of each stop. We interpret the gap as an association.
+\section{Delhi and Ho Chi Minh City by road class}
+At 85 dB, the two surveys differed less within each road class than they did overall. On residential streets the ordering even reversed slightly at 85 dB.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.92\linewidth]{days.pdf}
-\caption{Major minus residential share of stops reaching 85 dB. Parentheses give stop counts in that order. Blue marks the mean daily gap and its 95\% $t$ interval.}
+\includegraphics[width=\linewidth]{road_curves.pdf}
+\caption{Share of locations where the highest logged reading reached each threshold. Each panel compares the two cities within one road class. Dots mark 85 dB.}
+\label{fig:roadcurves}
 \end{figure}
 
-In Delhi the major-road share exceeded the residential share on \rrdelhiPositive{} of \rrdelhiDays{} days. The average shares were \rrdelhiMajor\% and \rrdelhiLocal\%, a gap of \rrdelhiGap{} percentage points (95\% interval \rrdelhiLow{} to \rrdelhiHigh{}). In HCMC the major-road share was higher on \rrhcmcPositive{} of \rrhcmcDays{} days. The shares averaged \rrhcmcMajor\% and \rrhcmcLocal\%, a gap of \rrhcmcGap{} points (\rrhcmcLow{} to \rrhcmcHigh{}).
+\subsection{Residential streets}
+In Delhi, \bothdelhilocalSiteHits{} of \bothdelhilocalSiteCount{} residential locations reached 85 dB (\bothdelhilocalSitePct\%). In HCMC, \bothhcmclocalSiteHits{} of \bothhcmclocalSiteCount{} did so (\bothhcmclocalSitePct\%).
 
-Some days had just one major-road stop. We use the variation across daily gaps to calculate approximate intervals, treating days as independent. Repeated neighborhoods or shared conditions could make those intervals too narrow.
+\subsection{Major roads}
+In Delhi, \bothdelhimajorSiteHits{} of \bothdelhimajorSiteCount{} major-road locations reached 85 dB (\bothdelhimajorSitePct\%). In HCMC, \bothhcmcmajorSiteHits{} of \bothhcmcmajorSiteCount{} did so (\bothhcmcmajorSitePct\%). The smaller HCMC sample makes its estimate particularly sensitive to individual readings.
 
-\newpage
-\section{Road differences under alternative comparisons}
-The share of stops reaching 85 dB remained higher on major roads in both cities when we restricted comparisons to the same part of a route or the same two-hour period. Requiring at least two stops in each road class also preserved the difference.
+\subsection{A common mix of locations}
+We weighted each city's three shares by the proportions of residential, major and remaining locations in the two samples combined. With these common weights, \bothdelhiStandard\% of Delhi locations and \bothhcmcStandard\% of HCMC locations reached 85 dB. The remaining category combines several road types and locations without a match.
 
-\begin{table}[H]
-\centering
-\caption{Average daily difference between major and residential roads}
-\small
-\setlength{\tabcolsep}{3pt}
-\input{../tabs/contrasts.tex}
-\par\medskip
-\begin{minipage}{\linewidth}\footnotesize
-Each gap subtracts the residential value from the major-road value. The first six rows report percentage points. Rows two through four use 85 dB. The final two report decibels. Intervals use the variation across eligible days and a Student $t$ distribution.
-\end{minipage}
-\end{table}
-
-A route part is a segment listed separately in the navigation plan. For each part with both road classes we calculate the difference between their shares. We average those differences within each day and then across days. We apply the same procedure to two-hour periods beginning at even hours in local time. We chose these checks after inspecting the data.
-
-The difference persisted at 80 and 90 dB. The size of the gap depended more on the threshold in HCMC. Even the mean minimum reading was higher on major roads in both surveys, suggesting that brief bursts account for only part of the road difference.
-
-\subsection{Equal recording windows}
-We used the first 20 seconds of a single linked clip per stop, requiring at least 16 readable values at seconds 0 through 19. In Delhi, \bothdelhimajorVideoPct\% of \bothdelhimajorCount{} major-road clips and \bothdelhilocalVideoPct\% of \bothdelhilocalCount{} residential clips reached 85 dB. In HCMC, the shares were \bothhcmcmajorVideoPct\% of \bothhcmcmajorCount{} and \bothhcmclocalVideoPct\% of \bothhcmclocalCount{}, respectively.
-
-At these same stops the logged percentages were \bothdelhimajorLogPct\% and \bothdelhilocalLogPct\% in Delhi and \bothhcmcmajorLogPct\% and \bothhcmclocalLogPct\% in HCMC. These comparisons pool stops across days. The video and rider records can cover different moments.
+Survey routes, time of day and visit length can differ even within a road class. These comparisons describe the locations surveyed in each city. Appendix~\ref{app:roads} examines whether differences between road classes within each survey persist after adjustment for the survey date.
 
 \newpage
-\section{Road differences in linked videos and rider logs}
+
+\section{Linked videos and rider logs}
 We linked videos to \bothdelhiLinked{} Delhi stops and \bothhcmcLinked{} HCMC stops. We pool all readable frames from the same stop before computing each summary. Each stop then counts once, regardless of the number or length of its recordings.
 
-\begin{table}[H]
-\centering
-\caption{Sound levels at stops with both a video and a rider log}
-\small
-\setlength{\tabcolsep}{4pt}
-\input{../tabs/stop_summary.tex}
-\par\smallskip
-\begin{minipage}{.96\linewidth}\footnotesize
-The median is across stops in dB. The last two columns for each city give the number and share of stops where the row's measure reached 85 dB. All road classes enter this table.
-\end{minipage}
-\end{table}
+Among these stops, the video maximum reached 85 dB at \bothdelhiVideo{} stops in Delhi and \bothhcmcVideo{} in HCMC. The corresponding counts in the rider logs were \bothdelhiRider{} and \bothhcmcRider{} (Appendix Table~\ref{tab:linked}).
 
 The video maximum exceeded the rider maximum by more than 5 dB at \bothdelhiAbove{} Delhi stops and \bothhcmcAbove{} HCMC stops. The meter may have registered a sound outside the rider's logging interval. Handling noise and transcription errors can also affect maxima.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{stop_gaps.pdf}
-\caption{Major minus residential mean, averaged across the \bothdelhiDays{} Delhi days and \bothhcmcDays{} HCMC days with linked stops on both road classes. Lines show 95\% $t$ intervals. Blue marks the within-stop median.}
-\end{figure}
+\subsection{Interpreting short measurements}
 
-In both cities the median video reading was higher on major roads. For maxima, the daily road gap was larger in the rider logs than in the videos by \bothdelhiGap{} dB in Delhi (95\% interval \bothdelhiLow{} to \bothdelhiHigh{}) and \bothhcmcGap{} dB in HCMC (\bothhcmcLow{} to \bothhcmcHigh{}). We calculated these differences on the same stops within each day.
-
-\newpage
-\section{Interpreting short measurements}
-\subsection{A comparison with longer studies}
 If $L_i$ denotes the displayed value for readable sample $i$, we approximate the energy level of a clip with $n$ readings by
 \[
   10\log_{10}\left(\frac{1}{n}\sum_{i=1}^n 10^{L_i/10}\right).
@@ -217,13 +178,10 @@ We give each readable clip equal weight. The mean of the clip estimates was \bot
 
 The share of clip estimates between 70 and 80 dB, excluding 80, was \bothdelhiMiddle\% in Delhi and \bothhcmcMiddle\% in HCMC. A further \bothdelhiUpper\% and \bothhcmcUpper\% reached 80 dB. A passing vehicle can contribute much more to a half-minute estimate than to the hourly levels reported by \citet{chauhan2023}. The short recordings cannot establish daily exposure.
 
-\subsection{What the surveys can tell us about honking}
-A maximum preserves the loudest measured moment but discards the number and duration of events. A single horn blast and repeated honking can produce the same maximum. To distinguish these explanations we would need to identify horns in the recordings, count events per minute and compare readings during and between events on similar roads. Estimating annoyance would also require evidence from listeners.
-
 \section{Conclusion}
 Riders logged at least 85 dB at \locdelhiSitePct\% of surveyed locations in Delhi and \lochcmcSitePct\% in HCMC. The Delhi survey included proportionally more stops on major roads, where high maxima were more common in both cities. The observed difference between the surveys cannot establish which city's residents experience more noise.
 
-The road comparison held within days, route parts and two-hour periods in both cities. The size of the difference depended on how we measured sound. Rider logs yielded larger road gaps in maxima than the linked videos, particularly in Delhi.
+After weighting both samples to the same mix of locations, the estimated share fell to \bothdelhiStandard\% in Delhi and rose to \bothhcmcStandard\% in HCMC. Future research could use the audio tracks to measure how often horn blasts coincide with peaks in each city.
 
 \clearpage
 \bibliographystyle{working-paper-apsr}
@@ -231,14 +189,70 @@ The road comparison held within days, route parts and two-hour periods in both c
 
 \clearpage
 \appendix
-\setcounter{table}{0}
-\renewcommand{\thetable}{A\arabic{table}}
-\renewcommand{\theHtable}{appendix.\arabic{table}}
-\setcounter{figure}{0}
-\renewcommand{\thefigure}{A\arabic{figure}}
-\renewcommand{\theHfigure}{appendix.\arabic{figure}}
-\section{Appendix. From rider records to locations}
-Delhi riders submitted \dnRiderN{} records. We removed \dnMissing{} missing readings, \dnInverted{} inverted ranges and \dnDuplicates{} duplicate submissions, retaining the earlier record for each repeated photograph. Removing the \dnTraffic{} stops labeled as traffic stops or jams left a daily gap of \dnFilterGap{} points. HCMC notes did not identify traffic stops consistently enough for this check.
+\setcounter{secnumdepth}{1}
+\makeatletter
+\renewcommand{\@seccntformat}[1]{Appendix \csname the#1\endcsname.\quad}
+\makeatother
+\counterwithin*{table}{section}
+\counterwithin*{figure}{section}
+\renewcommand{\thetable}{\thesection\arabic{table}}
+\renewcommand{\thefigure}{\thesection\arabic{figure}}
+\renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
+\renewcommand{\theHfigure}{appendix.\thesection.\arabic{figure}}
+\section{Road comparisons within each city}\label{app:roads}
+We examine whether differences between road classes persist after accounting for the dates of the visits. At stops visited on the same date, the estimated probability of reaching 85 dB was \rrdelhiGap{} percentage points higher on major roads than on residential streets in Delhi and \rrhcmcGap{} points higher in HCMC.
+
+We fit separate linear probability models by city. The outcome equals one if the rider logged a maximum at or above the threshold. The baseline specification includes a fixed effect for each survey date. The comparison covers \rrdelhiN{} stops on \rrdelhiDays{} dates in Delhi and \rrhcmcN{} stops on \rrhcmcDays{} dates in HCMC.
+
+For stop $i$ on date $d$ in a given city, we estimate
+\[
+Y_{id} = \alpha_d + \beta\,\mathrm{Major}_{id} + \varepsilon_{id}.
+\]
+For the threshold models we report $100\hat\beta$ in percentage points. A date with $m$ major-road and $r$ residential stops receives weight proportional to $mr/(m+r)$. Dates with only one road class contribute no information about the coefficient.
+
+\begin{table}[H]
+\centering
+\caption{Fixed-effects estimates of the difference between major and residential roads}\label{tab:fe}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{../tabs/contrasts.tex}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+Each gap subtracts the residential value from the major-road value. The first six rows report percentage points. Rows two through four use 85 dB. The final two report decibels. Each regression includes a separate intercept for each date, date by route part, or date by two-hour period. We retain groups with both road classes and cluster standard errors by date. Intervals use the CR2 small-sample correction and Satterthwaite degrees of freedom.
+\end{minipage}
+\end{table}
+
+A route part is a segment listed separately in the navigation plan. We also group stops into two-hour periods beginning at even hours in local time. In both checks, only groups containing both road classes contribute to the estimate. We chose these checks after inspecting the data.
+
+\clearpage
+\section{Road estimates for linked stops}
+\begin{table}[H]
+\centering
+\caption{Sound levels at stops with both a video and a rider log}\label{tab:linked}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{../tabs/stop_summary.tex}
+\par\smallskip
+\begin{minipage}{.96\linewidth}\footnotesize
+The median is across stops in dB. The last two columns for each city give the number and share of stops where the row's measure reached 85 dB. All road classes enter this table.
+\end{minipage}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{stop_gaps.pdf}
+\caption{Estimated difference between major and residential roads with date fixed effects on the \bothdelhiDays{} Delhi days and \bothhcmcDays{} HCMC days with linked stops on both road classes. Lines show 95\% intervals clustered by date. Blue marks the within-stop median.}\label{fig:linked}
+\end{figure}
+
+In both cities the median video reading was higher on major roads (Figure~\ref{fig:linked}). For maxima, the estimated road gap in the rider logs exceeded the video estimate by \bothdelhiGap{} dB in Delhi (95\% interval \bothdelhiLow{} to \bothdelhiHigh{}) and \bothhcmcGap{} dB in HCMC (\bothhcmcLow{} to \bothhcmcHigh{}). The interval for HCMC includes zero.
+
+\subsection{Equal recording windows}
+We used the first 20 seconds of a single linked clip per stop, requiring at least 16 readable values at seconds 0 through 19. In Delhi, \bothdelhimajorVideoPct\% of \bothdelhimajorCount{} major-road clips and \bothdelhilocalVideoPct\% of \bothdelhilocalCount{} residential clips reached 85 dB. In HCMC, the shares were \bothhcmcmajorVideoPct\% of \bothhcmcmajorCount{} and \bothhcmclocalVideoPct\% of \bothhcmclocalCount{}, respectively.
+
+At these same stops the logged percentages were \bothdelhimajorLogPct\% and \bothdelhilocalLogPct\% in Delhi and \bothhcmcmajorLogPct\% and \bothhcmclocalLogPct\% in HCMC. These comparisons pool stops across days. The video and rider records can cover different moments.
+
+\clearpage
+\section{From rider records to locations}
+Delhi riders submitted \dnRiderN{} records. We removed \dnMissing{} missing readings, \dnInverted{} inverted ranges and \dnDuplicates{} duplicate submissions, retaining the earlier record for each repeated photograph. Removing the \dnTraffic{} stops labeled as traffic stops or jams left an adjusted gap of \dnFilterGap{} points. HCMC notes did not identify traffic stops consistently enough for this check.
 
 We exclude submissions with the word “test” in the note or title, ignoring case, before checking readings or repeated photographs. No Delhi submission carried that label. In HCMC we removed \rrTest{} of \rrInput{} submissions as tests and \rrOutside{} outside the 30 to 130 dB range. The latter photograph showed an air quality monitor. We retained \rrKept{} stops on \rrDates{} dates, including one without a photograph.
 
@@ -250,10 +264,10 @@ We start with individual stops. At each step we merge the two groups with the sm
 \subsection{Assigning roads}
 We use OpenStreetMap road centerlines from Geofabrik (\href{https://www.openstreetmap.org/copyright}{OpenStreetMap contributors, ODbL}). We find the nearest road before selecting road classes, so a service road can be the closest match. Within 25 meters we found \rrdelhiMajorN{} major and \rrdelhiLocalN{} residential stops in Delhi and \rrhcmcMajorN{} major and \rrhcmcLocalN{} residential stops in HCMC. Only \rrhcmcDays{} of the \rrDates{} HCMC dates had both classes.
 
-With a 10-meter road cutoff the daily gaps were \rrdelhiNear{} points in Delhi and \rrhcmcNear{} in HCMC. At 50 meters they were \rrdelhiFar{} and \rrhcmcFar{} points. Delhi's original rider map labels gave a gap of \rrLegacy{} points.
+With a 10-meter road cutoff the adjusted gaps were \rrdelhiNear{} points in Delhi and \rrhcmcNear{} in HCMC. At 50 meters they were \rrdelhiFar{} and \rrhcmcFar{} points. Delhi's original rider map labels gave a gap of \rrLegacy{} points.
 
 \newpage
-\section{Appendix. Checking the Delhi measurements}
+\section{Checking the Delhi measurements}
 \subsection{Timing and transcription}
 The original export assumed 50 frames per second. Camera metadata showed that \dnFast{} clips ran at 100 frames per second and \dnSlow{} at 50. We used the video track duration and verified that each final sample lay within one sampling interval of the end. The project retains the original export and computes elapsed time from frame number and frame rate.
 
@@ -270,7 +284,7 @@ We compared each candidate with the StreetScope track point closest in time to t
 The U.S. National Institute for Occupational Safety and Health recommends an eight-hour average limit of 85 dBA for occupational exposure \citep{niosh2024}. A brief maximum cannot establish whether exposure exceeded that limit. Delhi's daytime limits include 55 dBA for residential zones and 65 dBA for commercial zones \citep{dpcc}. They apply to equivalent levels in designated zones. Road labels cannot identify the legal zone, and our short display samples cannot establish compliance, hearing damage or a resident's daily exposure.
 
 \newpage
-\section{Appendix. Transcription and location in Ho Chi Minh City}
+\section{Transcription and location in Ho Chi Minh City}
 After excluding tests we examined \hcFrames{} frames from \hcClips{} HCMC videos. The survey covered \hcDays{} recording dates. Clips lasted \cityHcMin{} to \cityHcMax{} seconds. We sampled the frame nearest each half second and calculated elapsed time from the frame number and camera frame rate. In Delhi we sampled every 50 frames. The common schedule uses whole seconds in both cities. Of \cityDelhiTimed{} Delhi and \hcTimed{} HCMC recordings covering all 20 sampling times, \cityDelhiFixedN{} and \cityHcmcFixedN{}, respectively, had at least 16 usable readings.
 
 We used the same GPT-6.3 Astra prompt and 1280 by 720 pixel images in both surveys. We kept \cityHcValid{} HCMC readings between 30 and 130 dB. The model returned no value for \cityHcBlank{} frames. The instructions allowed this when the meter was absent or the display was ambiguous. We excluded the remaining reading because it exceeded the upper limit. We have no independent human estimate of transcription accuracy for HCMC. The Delhi review cannot establish how often the model misread these displays.

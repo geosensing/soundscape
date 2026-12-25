@@ -37,24 +37,38 @@ save_tab(windows, "windows")
 roads <- all_stops |> filter(!is.na(group)) |>
   summarize(stops = n(), hits = sum(high > 0), pct = mean(high), .by = c(city, group))
 save_tab(roads, "city_roads")
-contrast <- function(comparison, by) {
-  bind_cols(tibble(comparison, days = nrow(by), major = mean(by$major), local = mean(by$local)),
-            estimate(by))
-}
+contrast <- function(comparison, fit) bind_cols(tibble(comparison), fit)
 sensitivity <- function(z) {
   bind_rows(
-    contrast("At least 85 dB", paired(z)),
-    contrast("Within route parts", paired(z, block = "part")),
-    contrast("Within two-hour periods", paired(z, block = "period")),
-    contrast("Two or more stops per class", paired(z, minimum = 2)),
-    contrast("At least 80 dB", paired(mutate(z, high = 100 * (max_db >= 80)))),
-    contrast("At least 90 dB", paired(mutate(z, high = 100 * (max_db >= 90)))),
-    contrast("Mean minimum (dB)", paired(z, "min_db")),
-    contrast("Mean maximum (dB)", paired(z, "max_db"))
+    contrast("At least 85 dB", road_fe(z)),
+    contrast("Within route parts", road_fe(z, block = "part")),
+    contrast("Within two-hour periods", road_fe(z, block = "period")),
+    contrast("Two or more stops per class", road_fe(z, minimum = 2)),
+    contrast("At least 80 dB", road_fe(mutate(z, high = 100 * (max_db >= 80)))),
+    contrast("At least 90 dB", road_fe(mutate(z, high = 100 * (max_db >= 90)))),
+    contrast("Mean minimum (dB)", road_fe(z, "min_db")),
+    contrast("Mean maximum (dB)", road_fe(z, "max_db"))
   )
 }
 contrasts <- all_stops |> group_by(city) |> group_modify(~ sensitivity(.x)) |> ungroup()
 save_tab(contrasts, "contrasts")
+# A repeated location gets one vote. Never let the loudest visit choose its road class.
+sites <- arrow::read_parquet(file.path(out, "site_members.parquet")) |>
+  filter(diameter == 25) |>
+  mutate(road = case_when(distance_m <= 25 & !is.na(group) ~ group, TRUE ~ "other")) |>
+  summarize(road = if (n_distinct(road) == 1) first(road) else "other",
+            peak = max(max_db), .by = c(city, site))
+site_counts <- sites |> summarize(n = n(), hits = sum(peak >= 85),
+                                 pct = 100 * mean(peak >= 85), .by = c(city, road))
+# Use a single pooled composition, including other and unmatched sites.
+site_counts <- site_counts |> mutate(pooled_n = sum(n), .by = road)
+stopifnot(nrow(site_counts) == 6, all(site_counts$n > 0))
+save_tab(site_counts, "road_locations")
+curves <- bind_rows(lapply(65:105, function(k) {
+  sites |> filter(road != "other") |>
+    summarize(share = 100 * mean(peak >= k), .by = c(city, road)) |> mutate(level = k)
+}))
+save_tab(curves, "road_curves")
 labels <- c(typical = "Video median", average = "Video mean", energy = "Video energy average",
             loudest = "Video maximum", max_db = "Rider maximum")
 stop_summary <- linked |> group_by(city) |> group_modify(function(z, key) {
@@ -62,7 +76,7 @@ stop_summary <- linked |> group_by(city) |> group_modify(function(z, key) {
     values <- z[[k]]
     bind_cols(tibble(summary = labels[[k]], mean = mean(values), median = median(values),
                      reached = sum(values >= 85), percent = 100 * mean(values >= 85)),
-              contrast(k, paired(z, k)))
+              contrast(k, road_fe(z, k)))
   }))
 }) |> ungroup()
 save_tab(stop_summary, "stop_summary")
@@ -80,11 +94,13 @@ for (code in c("delhi", "hcmc")) {
   points <- unique(do.call(rbind, trips$coords))
   near <- apply(geodist::geodist(z[c("longitude","latitude")], points[, 2:1],
                                  measure = "geodesic"), 1, min)
-  extra <- estimate(paired(m, "excess"))
+  extra <- road_fe(m, "excess")
   peaks <- read_tab("locations") |> filter(city == code, diameter == 25) |> pull(peak)
-  vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
+  shares <- filter(site_counts, city == code)
+  vals <- c(Standard = weighted.mean(shares$pct, shares$pooled_n),
+            Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
             Near = sum(near <= 50), Distance = median(near),
-            Linked = nrow(m), Days = nrow(paired(m)), Video = sum(m$loudest >= 85),
+            Linked = nrow(m), Days = road_fe(m)$days, Video = sum(m$loudest >= 85),
             Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),
             Gap = extra$gap, Low = extra$low, High = extra$high,
             Fixed = nrow(w), VideoOnly = sum(w$video_high > w$high),
@@ -99,6 +115,11 @@ for (code in c("delhi", "hcmc")) {
     vals <- c(vals, setNames(numbers, paste0(g, names(numbers))))
   }
   stopifnot(all(is.finite(vals)))
+  for (g in c("major", "local", "other")) {
+    row <- filter(site_counts, city == code, road == g)
+    vals <- c(vals, setNames(c(row$n, row$hits, row$pct),
+                             paste0(g, c("SiteCount", "SiteHits", "SitePct"))))
+  }
   ints <- grepl("^(Band|Next|Near|Linked|Days|Video|Rider|Above|Fixed|VideoOnly|RiderOnly)$|Stops$|Hits$|Count$", names(vals))
   v <- c(v, setNames(ifelse(ints, sprintf("%.0f", vals), sprintf("%.1f", vals)), paste0(code, names(vals))))
 }

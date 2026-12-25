@@ -277,11 +277,14 @@ to compile the same manuscript from the saved figures and tables.
 The main outcome is a rider maximum of at least 85 dB. In data/derived/days.csv,
 local and major are percentages on residential and major roads. The latter
 combine trunk, primary and secondary roads. Only days with both groups
-contribute. data/derived/contrasts.csv gives each eligible day equal weight.
-For route-part and two-hour checks, form pairs within smaller groups,
-then average paired groups within day. Intervals use the t distribution
-with the number of paired days minus one degrees of freedom. Their
-interpretation depends on independence across days. No weighting of
+contribute. data/derived/contrasts.csv reports fixed-effects regressions
+by city at the stop level. Each stratum with m major and r residential
+stops receives weight proportional to m*r/(m+r). Strata are dates,
+date by route part, or date by local two-hour period. Inference uses
+clubSandwich CR2 clustered by date with Satterthwaite degrees of freedom.
+The two-city curves in road_curves.csv use one maximum per location.
+road_locations.csv includes all other and unmatched sites in a third
+group for the shared composition calculation. No weighting of
 stops by waypoint selection probabilities is justified. The analysis
 is exploratory. The threshold and exclusions were chosen after seeing
 the pooled results. data/derived/windows.csv reports percentages for each city and road group. The 20-second comparison requires exactly one linked clip per stop.
@@ -291,6 +294,6 @@ stop with a video match within 50 meters. Pool readable frames across clips from
 average (arithmetic mean of dB), energy (mean on the power scale converted
 back to dB), and loudest (maximum display). max_db is the rider maximum.
 data/derived/stop_summary.csv reports summaries across all linked stops, plus
-major minus residential differences averaged over days with both classes.
+major minus residential coefficients with date fixed effects.
 Compute the difference between the two maximum gaps within days before
 estimating its uncertainty. windows.csv separately restricts duration.
