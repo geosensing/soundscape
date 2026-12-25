@@ -1,20 +1,4 @@
-library(dplyr, warn.conflicts = FALSE)
-source("R/analysis.R")
-source("R/annotations.R")
-for (path in list.files(c("R", "scripts"), "[.]R$", full.names = TRUE)) parse(path)
-
-# Unequal stop counts and a day without residential stops expose accidental pooling.
-data <- tibble(day = c(1, 1, 1, 2, 2, 3), group = c("major", "major", "local", "major", "local", "major"),
-               high = c(100, 100, 0, 0, 100, 100))
-toy <- road_fe(mutate(data, date = day))
-stopifnot(toy$stops == 5, toy$days == 2, abs(toy$gap - 100/7) < 1e-8)
-by_day <- paired(data)
-stopifnot(identical(by_day$gap, c(100, -100)), estimate(by_day)$gap == 0,
-          abs(estimate(by_day)$high - 100 * qt(.975, 1)) < 1e-8,
-          is.na(energy_level(NA_real_)), abs(energy_level(c(60, 70)) - 67.40363) < 1e-5)
-stopifnot(vote(c(70, 70, NA))["majority"] == 70,
-          is.na(vote(c(70, 72, NA))["consensus"]),
-          vote(c(70, 71, 72))["consensus"] == 71)
+source("tests/public.R")
 
 # Independently reconstruct the two main denominators and the 20-second
 # comparison from annotation records, without the generated clip table.
@@ -166,6 +150,28 @@ for (k in 65:105) {
   stopifnot(rates["delhi"] > rates["hcmc"])
 }
 field <- arrow::read_parquet("data/derived/field_frames.parquet")
+# Cross-check pooled stop counts against the full-clip summaries, including repeat clips.
+counts <- aggregate(cbind(readable, high) ~ stop_id, merge(links, clips, by = "video_id"), sum)
+stops <- read.csv("data/derived/stops.csv")
+stopifnot(!anyDuplicated(stops$stop_id), setequal(stops$stop_id, counts$stop_id[counts$readable > 0]))
+counts <- counts[match(stops$stop_id, counts$stop_id), ]
+stopifnot(all(stops$readable == counts$readable), all(stops$at85 == counts$high),
+          all((stops$at85 > 0) == (stops$loudest >= 85)))
+values <- readLines("ms/comparisons.tex")
+samples <- merge(links, subset(field, !is.na(db)), by = "video_id")
+for (code in c("delhi", "hcmc")) {
+  z <- subset(stops, city == code & loudest >= 85)
+  raw <- subset(samples, stop_id %in% z$stop_id)
+  db <- split(raw$db, raw$stop_id)
+  centers <- vapply(db, median, numeric(1))
+  rates <- vapply(db, function(x) mean(x >= 85), numeric(1))
+  check <- c(PeakTypical = sprintf("%.1f", median(centers)),
+             PeakShare = sprintf("%.1f", 100 * median(rates)),
+             OnceCount = sum(counts$high[stops$city == code] == 1),
+             HighCount = sum(centers >= 85))
+  stopifnot(length(db) == nrow(z),
+            all(sprintf("\\newcommand{\\both%s%s}{%s}", code, names(check), check) %in% values))
+}
 win <- read.csv("data/derived/windows.csv")
 single <- subset(links, !duplicated(stop_id) & !duplicated(stop_id, fromLast = TRUE))
 timed <- merge(subset(field, second %in% 0:19), single, by = "video_id")

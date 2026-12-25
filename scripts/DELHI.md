@@ -293,6 +293,9 @@ For the equal-stop comparison, data/derived/stops.csv holds one row per
 stop with a video match within 50 meters. Pool readable frames across clips from the same stop. Its video fields are typical (median),
 average (arithmetic mean of dB), energy (mean on the power scale converted
 back to dB), and loudest (maximum display). max_db is the rider maximum.
+The columns readable and at85 count readable samples and the subset
+reaching 85 dB. For stops with at85 greater than zero, divide at85 by
+readable before taking the median across stops in each city.
 data/derived/stop_summary.csv reports summaries across all linked stops, plus
 major minus residential coefficients with date fixed effects.
 Compute the difference between the two maximum gaps within days before

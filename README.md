@@ -4,7 +4,9 @@
 
 We count each surveyed location once, using its highest rider-logged
 reading across visits. The main result is the share reaching 85 dB.
-Full-length video maxima give a separate measure for linked locations.
+For filmed stops where the meter reached 85 dB, we calculate the fraction
+of readable samples at or above 85 dB over the full visit. We report
+the median of these fractions, giving each stop equal weight.
 We compare cities separately on residential streets and major roads.
 Each overall share uses all surveyed locations in that city, including
 other and unmatched roads. The appendix fits stop-level
@@ -16,6 +18,8 @@ From the repository root with XeLaTeX, BibTeX and latexmk installed,
 run `make` to compile the paper using saved exhibits or
 `make paper` to regenerate the analysis first. Neither command submits
 inference jobs. `make check` builds the paper and runs the analysis checks.
+GitHub runs the public subset with `Rscript --vanilla tests/public.R`.
+The full checks require the local annotations and field records.
 
 The analysis runs in R (4.4 or newer). Install its dependencies once.
 

@@ -20,11 +20,12 @@ frames <- arrow::read_parquet(file.path(out, "field_frames.parquet")) |>
 # Pool all readable samples from a visit before comparing it with another visit.
 linked <- frames |> filter(!is.na(db)) |> group_by(stop_id) |>
   summarize(typical = median(db), average = mean(db), energy = energy_level(db),
-            loudest = max(db), .groups = "drop") |>
+            loudest = max(db), readable = n(), at85 = sum(db >= 85), .groups = "drop") |>
   inner_join(all_stops, by = "stop_id", relationship = "one-to-one",
              unmatched = c("error", "drop")) |>
   mutate(excess = max_db - loudest)
-save_tab(select(linked, city, day, stop_id, group, typical, average, energy, loudest, max_db), "stops")
+save_tab(select(linked, city, day, stop_id, group, typical, average, energy, loudest, max_db,
+                readable, at85), "stops")
 # Require one clip per visit to guarantee exactly one 20-second window.
 fixed <- read_tab("city_clips") |> filter(schedule == "first20") |>
   select(video_id, video = max_db) |>
@@ -83,6 +84,7 @@ v <- c()
 for (code in c("delhi", "hcmc")) {
   z <- filter(all_stops, city == code)
   m <- filter(linked, city == code)
+  loud <- filter(m, at85 > 0)
   w <- filter(fixed, city == code)
   f <- filter(full, city == if (code == "delhi") "Delhi" else "Ho Chi Minh City")
   plan <- jsonlite::fromJSON(source_file(if (code == "delhi") "plan" else "hcmc_plan"))
@@ -97,6 +99,8 @@ for (code in c("delhi", "hcmc")) {
   vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
             Near = sum(near <= 50), Distance = median(near),
             Linked = nrow(m), Days = road_fe(m)$days, Video = sum(m$loudest >= 85),
+            OnceCount = sum(loud$at85 == 1), PeakShare = median(100 * loud$at85 / loud$readable),
+            PeakTypical = median(loud$typical), HighCount = sum(loud$typical >= 85),
             Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),
             Gap = extra$gap, Low = extra$low, High = extra$high,
             Fixed = nrow(w), VideoOnly = sum(w$video_high > w$high),

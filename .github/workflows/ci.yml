@@ -19,5 +19,5 @@ jobs:
       - name: Install R and analysis dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr
-      - run: Rscript --vanilla tests/analysis.R
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-clubsandwich
+      - run: Rscript --vanilla tests/public.R
