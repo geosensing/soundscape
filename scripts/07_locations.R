@@ -57,8 +57,12 @@ a <- locations |> group_by(city, diameter) |>
             video_pct = 100 * video_hits / linked, .groups = "drop")
 print(as.data.frame(a))
 write.csv(a, file.path(root, "location_results.csv"), row.names = FALSE)
+sites25 <- filter(locations, diameter == 25)
 v <- c()
 for (code in unique(a$city)) {
+  peaks <- filter(sites25, city == code)$peak
+  alt <- vapply(c(80, 90), function(level) sprintf("%.1f", 100 * mean(peaks >= level)), "")
+  v <- c(v, setNames(alt, paste0(code, c("Eighty", "Ninety"))))
   b <- filter(a, city == code)
   for (i in seq_len(nrow(b))) {
     item <- b[i, ]

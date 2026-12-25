@@ -61,7 +61,9 @@ At what share of surveyed street locations did a sound level meter reach 85 dB? 
 \end{abstract}
 
 \section{Introduction}
-A horn at a junction can interrupt an otherwise quiet half minute. How often did riders encounter a sound that loud at the places where they stopped? We take the highest meter reading logged at each location and ask whether it reached 85 dB. A single burst and a sustained spell above the threshold both count once.
+How loud is 85 decibels? For a sense of scale, at 85 A-weighted decibels (dBA) you often have to raise your voice to talk to someone a meter away \citep{niosh2024}. A passing truck can interrupt a conversation even if the street is quiet again a moment later.
+
+We use 85 dB as a benchmark for a loud moment. We chose the cutoff after examining the pooled readings. We count a location once if its highest logged reading reached that level, whether the sound lasted a second or the whole visit. The U.S. National Institute for Occupational Safety and Health recommends a limit of 85 dBA averaged over an eight-hour workday \citep{niosh2024}. A brief maximum cannot tell us whether anyone exceeded that daily limit.
 
 Riders logged minimum and maximum readings in Delhi in April and May 2026 and in Ho Chi Minh City (HCMC) in November and December 2026. Videos of the meters give us a second measure. We read each video from start to finish and compare its highest visible reading with the rider's record where we can link the two.
 
@@ -89,6 +91,8 @@ We analyze observed stops. The waypoint probabilities cannot tell us how often t
 We group stops within each city so that no two stops in a location are more than 25 meters apart. We take the highest logged maximum in each group. In Delhi, \locdelhiSiteRepeat{} locations had repeat visits. In HCMC every stop was more than 50 meters from the others. The median location maximum was \locdelhiSiteMedian{} dB in Delhi and \lochcmcSiteMedian{} dB in HCMC.
 
 The maximum reached 85 dB at \locdelhiSiteHits{} of \locdelhiSiteN{} locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in HCMC (\lochcmcSitePct\%). Counting every stop separately gives \locdelhiStopPct\% and \lochcmcStopPct\%. A repeat visit gives a location another chance to cross the threshold.
+
+How much does the cutoff matter? At 80 dB, \locdelhiEighty\% of Delhi locations and \lochcmcEighty\% of HCMC locations qualified. At 90 dB the shares fell to \locdelhiNinety\% and \lochcmcNinety\%. The Delhi share was higher at all three cutoffs, but the gap was smallest at 80 dB.
 
 \subsection{What do the videos show?}
 At the \locdelhiSiteLinked{} Delhi locations with a video match, the video maximum reached 85 dB at \locdelhiSiteVideo{} and the rider's maximum at \locdelhiSiteRider{}. In HCMC the corresponding counts were \lochcmcSiteVideo{} and \lochcmcSiteRider{} of \lochcmcSiteLinked{}. The two records can cover different moments. To study how often video sampling misses peaks we use all readable field clips, including those without a location match.
