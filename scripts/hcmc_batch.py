@@ -5,6 +5,8 @@ import csv
 import fcntl
 import hashlib
 import json
+import time
+from collections import deque
 from io import StringIO
 from pathlib import Path
 
@@ -12,10 +14,11 @@ from meter_batch import (
     ASTRA,
     MAX_INPUT,
     OUT,
+    TERMINAL,
     collect,
     committed_cost,
-    download,
     decode,
+    download,
     price,
     request,
     save,
@@ -136,30 +139,82 @@ def export(lines, index, keys, folder, rows):
         raise ValueError(f"Inspect cost or unreadable rate in {folder}")
 
 
+def capacity(completed):
+    # Validate one group first. Keep the original three slots through the
+    # first four groups, then add one per validated group up to twice that.
+    return 1 if not completed else min(6, max(3, completed - 1))
+
+
 def production(client, index, groups, rows, limit):
-    pending = []
-
-    def finish():
-        folder, ticket, keys = pending.pop(0)
-        lines = download(client, folder, ticket)
-        export(lines, index, keys, folder, rows)
-
+    waiting = deque()
+    pending = {}
+    completed = 0
     for i, keys in enumerate(groups):
         folder = OUT / f"astra-full-{i:03d}"
-        # All pilot inputs used 1186 tokens. Reserve the expensive cache
-        # tier and all 128 output tokens while each job is outstanding.
-        reserve = len(keys) * price(ASTRA, 1280 * 2.5, 128)
-        while pending and committed_cost() + reserve > limit:
-            finish()
-        ticket = collect(
-            client, folder, prepare(index, keys), reserve, submit_only=True, limit=limit
-        )
-        pending.append((folder, ticket, keys))
-        print(folder.name, ticket, len(keys), flush=True)
-        if i == 0 or len(pending) >= 3:
-            finish()
-    while pending:
-        finish()
+        if (folder / "job.json").exists():
+            pending[folder] = keys
+        else:
+            waiting.append((folder, keys))
+
+    # Reconcile every saved ticket before creating another billable job.
+    for folder, keys in pending.items():
+        state = json.loads((folder / "job.json").read_text())
+        if (
+            not state.get("id")
+            or state["sha256"] != hashlib.sha256(prepare(index, keys)).hexdigest()
+        ):
+            raise RuntimeError(f"Check ticket before continuing: {folder}")
+
+    previous = {}
+    while pending or waiting:
+        for folder, keys in list(pending.items()):
+            ticket = json.loads((folder / "job.json").read_text())["id"]
+            if not (folder / "results.jsonl").exists():
+                job = client.batches.retrieve(ticket)
+                status = (
+                    job.status,
+                    job.request_counts.completed if job.request_counts else None,
+                )
+                if previous.get(ticket) != status:
+                    print(folder.name, ticket, *status, flush=True)
+                    previous[ticket] = status
+                if job.status not in TERMINAL:
+                    continue
+            lines = download(client, folder, ticket)
+            export(lines, index, keys, folder, rows)
+            del pending[folder]
+            completed += 1
+
+        slots = capacity(completed)
+        if waiting and len(pending) < slots:
+            folder, keys = waiting[0]
+            reserve = len(keys) * price(ASTRA, 1280 * 2.5, 128)
+            if committed_cost() + reserve <= limit:
+                ticket = collect(
+                    client,
+                    folder,
+                    prepare(index, keys),
+                    reserve,
+                    submit_only=True,
+                    limit=limit,
+                )
+                pending[folder] = keys
+                waiting.popleft()
+                print(
+                    folder.name,
+                    ticket,
+                    len(keys),
+                    "active",
+                    len(pending),
+                    "limit",
+                    slots,
+                    flush=True,
+                )
+                continue
+            if not pending:
+                raise RuntimeError("Insufficient remaining budget for next group")
+        if pending:
+            time.sleep(60)
 
 
 def run(submit, limit=None):

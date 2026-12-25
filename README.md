@@ -126,12 +126,18 @@ With Python 3.13+, Pillow 12 and OpenAI SDK 2, use the Delhi protocol from
 85 under `data/frames_720p/hcmc`. Then `python3 scripts/hcmc_batch.py` writes an
 offline plan with image IDs, payload sizes and hashes. It keeps only one
 request group in memory. The ten pilot frames span the ordered inventory.
-The remaining groups contain at most 600 images each.
+The remaining groups contain at most 600 images each and at most 190 MB after encoding.
 
-Only the explicit `--submit-pilot` option can incur charges. Verify authorization
+The options `--submit-pilot` and `--submit-full-usd LIMIT` incur charges.
+The latter requires completed pilot results and includes pilot cost in the
+limit. It checks one group first, allows three active jobs through four completed
+groups, then adds one slot per validated group up to six. It collects ready
+jobs in any order. All outstanding jobs still count against the budget. Verify authorization
 and rates first. The budget uses historical Delhi rates. Inspect any partial
-job before retrying. The job ticket, provider responses and usage stay under
-`data/annotations/hcmc/batches/pilot`. Rerun the R command after collection.
+job before retrying. Job tickets, responses and usage stay in the pilot and production folders
+under `data/annotations/hcmc/batches/`. Run `Rscript --vanilla scripts/check_hcmc.R`
+to reconcile saved results. Add `--complete` to require every planned frame.
+Run `Rscript --vanilla scripts/hcmc.R --annotations-only` to refresh frame data.
 A completed null means absent, hidden, ambiguous or unreadable. Missing results
 stay pending. Out-of-range values stay in raw_db only. Check all ten against
 the originals and review cost and errors before expanding. Run

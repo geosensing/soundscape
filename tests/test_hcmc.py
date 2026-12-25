@@ -1,10 +1,13 @@
 """Replay Delhi and check that unavailable readings stay distinct from errors."""
 
+import hashlib
 import json
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
+import hcmc_batch as h
 from hcmc_batch import groups_by_size
 from meter_batch import ASTRA, decode, request, usage_cost
 
@@ -20,6 +23,40 @@ class MeterTest(unittest.TestCase):
         groups = list(groups_by_size(index, index))
         self.assertEqual([len(g) for g in groups], [600, 1])
         self.assertEqual(groups[0] + groups[1], list(index))
+
+    def test_capacity(self):
+        self.assertEqual([h.capacity(i) for i in range(9)], [1, 3, 3, 3, 3, 4, 5, 6, 6])
+
+    def test_out_of_order_resume(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i in range(2):
+                folder = root / f"astra-full-{i:03d}"
+                folder.mkdir()
+                (folder / "job.json").write_text(
+                    json.dumps(
+                        dict(id=str(i), sha256=hashlib.sha256(b"same").hexdigest())
+                    )
+                )
+            client = Mock()
+            client.batches.retrieve.side_effect = [
+                Mock(status=s) for s in ("in_progress", "completed", "completed")
+            ]
+            with (
+                patch.object(h, "OUT", root),
+                patch.object(h, "prepare", return_value=b"same"),
+                patch.object(h, "collect") as submit,
+                patch.object(h, "download") as get,
+                patch.object(h, "export"),
+                patch.object(h.time, "sleep"),
+            ):
+                h.production(client, {}, [["a"], ["b"]], None, 100)
+                self.assertEqual([c.args[2] for c in get.call_args_list], ["1", "0"])
+                submit.assert_not_called()
+                client.batches.retrieve.side_effect = [Mock(status="completed")] * 2
+                with self.assertRaisesRegex(RuntimeError, "budget"):
+                    h.production(client, {}, [["a"], ["b"], ["c"] * 600], None, 1)
+                submit.assert_not_called()
 
     def test_contract(self):
         obj = request(ASTRA, "frame", b"jpeg")
