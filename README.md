@@ -131,7 +131,9 @@ The remaining groups contain at most 600 images each and at most 190 MB after en
 The options `--submit-pilot` and `--submit-full-usd LIMIT` incur charges.
 The latter requires completed pilot results and includes pilot cost in the
 limit. It checks one group first, allows three active jobs through four completed
-groups, then adds one slot per validated group up to six. It collects ready
+groups, then targets eight after the fifth passes. The budget can limit this further.
+The file `data/annotations/hcmc/throughput.jsonl` tracks cumulative completed
+requests and active jobs at each poll. It collects ready
 jobs in any order. All outstanding jobs still count against the budget. Verify authorization
 and rates first. The budget uses historical Delhi rates. Inspect any partial
 job before retrying. Job tickets, responses and usage stay in the pilot and production folders

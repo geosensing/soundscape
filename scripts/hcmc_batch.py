@@ -140,9 +140,21 @@ def export(lines, index, keys, folder, rows):
 
 
 def capacity(completed):
-    # Validate one group first. Keep the original three slots through the
-    # first four groups, then add one per validated group up to twice that.
-    return 1 if not completed else min(6, max(3, completed - 1))
+    if completed == 0:
+        return 1
+    return 3 if completed < 5 else 8
+
+
+def record_progress(saved, counts):
+    # Count each job once, even as results move from the queue to disk.
+    sample = dict(
+        time=time.time(),
+        completed=saved + sum(c.completed for c in counts),
+        failed=sum(c.failed for c in counts),
+        active=len(counts),
+    )
+    with (OUT.parent / "throughput.jsonl").open("a") as stream:
+        print(json.dumps(sample), file=stream)
 
 
 def production(client, index, groups, rows, limit):
@@ -165,8 +177,10 @@ def production(client, index, groups, rows, limit):
         ):
             raise RuntimeError(f"Check ticket before continuing: {folder}")
 
+    saved = len(rows.getvalue().splitlines()) - 1
     previous = {}
     while pending or waiting:
+        counts = []
         for folder, keys in list(pending.items()):
             ticket = json.loads((folder / "job.json").read_text())["id"]
             if not (folder / "results.jsonl").exists():
@@ -179,12 +193,17 @@ def production(client, index, groups, rows, limit):
                     print(folder.name, ticket, *status, flush=True)
                     previous[ticket] = status
                 if job.status not in TERMINAL:
+                    if job.request_counts is not None:
+                        counts.append(job.request_counts)
                     continue
             lines = download(client, folder, ticket)
             export(lines, index, keys, folder, rows)
             del pending[folder]
             completed += 1
+            saved += len(keys)
 
+        if len(counts) == len(pending):
+            record_progress(saved, counts)
         slots = capacity(completed)
         if waiting and len(pending) < slots:
             folder, keys = waiting[0]

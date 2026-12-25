@@ -3,6 +3,7 @@
 import hashlib
 import json
 import unittest
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -24,8 +25,19 @@ class MeterTest(unittest.TestCase):
         self.assertEqual([len(g) for g in groups], [600, 1])
         self.assertEqual(groups[0] + groups[1], list(index))
 
+    def test_progress(self):
+        with TemporaryDirectory() as tmp:
+            with patch.object(h, "OUT", Path(tmp) / "batches"):
+                h.record_progress(10, [Mock(completed=7, failed=1)])
+                h.record_progress(17, [])
+            a, b = map(
+                json.loads, (Path(tmp) / "throughput.jsonl").read_text().splitlines()
+            )
+            self.assertEqual((a["completed"], a["failed"], a["active"]), (17, 1, 1))
+            self.assertEqual((b["completed"], b["active"]), (17, 0))
+
     def test_capacity(self):
-        self.assertEqual([h.capacity(i) for i in range(9)], [1, 3, 3, 3, 3, 4, 5, 6, 6])
+        self.assertEqual([h.capacity(i) for i in range(9)], [1, 3, 3, 3, 3, 8, 8, 8, 8])
 
     def test_out_of_order_resume(self):
         with TemporaryDirectory() as tmp:
@@ -40,7 +52,8 @@ class MeterTest(unittest.TestCase):
                 )
             client = Mock()
             client.batches.retrieve.side_effect = [
-                Mock(status=s) for s in ("in_progress", "completed", "completed")
+                Mock(status=s, request_counts=Mock(completed=0, failed=0))
+                for s in ("in_progress", "completed", "completed")
             ]
             with (
                 patch.object(h, "OUT", root),
@@ -50,12 +63,14 @@ class MeterTest(unittest.TestCase):
                 patch.object(h, "export"),
                 patch.object(h.time, "sleep"),
             ):
-                h.production(client, {}, [["a"], ["b"]], None, 100)
+                h.production(client, {}, [["a"], ["b"]], StringIO("header\n"), 100)
                 self.assertEqual([c.args[2] for c in get.call_args_list], ["1", "0"])
                 submit.assert_not_called()
                 client.batches.retrieve.side_effect = [Mock(status="completed")] * 2
                 with self.assertRaisesRegex(RuntimeError, "budget"):
-                    h.production(client, {}, [["a"], ["b"], ["c"] * 600], None, 1)
+                    h.production(
+                        client, {}, [["a"], ["b"], ["c"] * 600], StringIO("header\n"), 1
+                    )
                 submit.assert_not_called()
 
     def test_contract(self):
