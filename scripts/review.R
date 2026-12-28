@@ -1,5 +1,5 @@
 library(dplyr, warn.conflicts = FALSE)
-source("R/annotations.R")
+source("R/meter_readings.R")
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) <= 1)
 panel <- arrow::read_parquet(file.path(archive, "validation.parquet")) |> arrange(position)

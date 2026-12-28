@@ -40,12 +40,6 @@ road_group <- function(x) case_when(
   x == "residential" ~ "local"
 )
 
-road_class <- function(x) case_when(
-  !is.na(road_group(x)) ~ road_group(x),
-  x %in% c("tertiary", "service") ~ x,
-  TRUE ~ "other"
-)
-
 motor_classes <- c("motorway", "trunk", "primary", "secondary", "tertiary",
                           "residential", "living_street", "service", "unclassified",
                           "road", "motorway_link", "trunk_link", "primary_link",
