@@ -259,6 +259,11 @@ check <- c(Sites = length(peaks), Hits = sum(peaks >= 85),
 stopifnot(all(sprintf("\\newcommand{\\bothdelhiPlanned%s}{%s}", names(check), check) %in%
                 readLines("ms/comparisons.tex")))
 
+# The text says Ho Chi Minh City leads at most levels from 70 to 84 dB without them.
+other <- subset(locations, city == "hcmc" & diameter == 25)$peak
+gap <- sapply(65:105, function(k) mean(peaks >= k) - mean(other >= k))
+stopifnot(mean(gap[65:105 %in% 70:84] < 0) > .5, gap[65:105 == 90] > 0)
+
 # Match the appendix counter to the section containing each labeled exhibit.
 tex <- readLines("ms/soundscape.tex")
 aux <- readLines("ms/soundscape.aux")
