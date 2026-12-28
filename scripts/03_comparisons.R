@@ -125,7 +125,7 @@ class_sites <- function(visits) {
   visits |> mutate(class = if_else(distance_m <= 25, road_class(road_type), "unmatched")) |>
     summarize(class = if (n_distinct(class) == 1) first(class) else "unmatched",
               dates = n_distinct(date), date = first(date),
-              high = 100 * (max(max_db) >= 85), .by = c(city, site))
+              peak = max(max_db), high = 100 * (peak >= 85), .by = c(city, site))
 }
 visits <- arrow::read_parquet(file.path(out, "site_members.parquet")) |> filter(diameter == 25)
 all_sites <- class_sites(visits)
@@ -218,4 +218,10 @@ for (code in c("delhi", "hcmc")) {
   ints <- grepl("^(Band|Next|Near|Linked|Days|Video|Rider|Above|Fixed|VideoOnly|RiderOnly)$|Stops$|Hits$|Count$", names(vals))
   v <- c(v, setNames(ifelse(ints, sprintf("%.0f", vals), sprintf("%.1f", vals)), paste0(code, names(vals))))
 }
+planned_values <- function(z) c(Sites = nrow(z), Hits = sum(z$peak >= 85),
+                                Pct = sprintf("%.1f", mean(z$high)),
+                                Ninety = sprintf("%.1f", 100 * mean(z$peak >= 90)))
+v <- c(v, setNames(planned_values(planned_sites), paste0("delhiPlanned", c("Sites", "Hits", "Pct", "Ninety"))),
+       setNames(planned_values(filter(planned_sites, class == "major"))[1:3],
+                paste0("delhiPlannedMajor", c("Sites", "Hits", "Pct"))))
 writeLines(sprintf("\\newcommand{\\both%s}{%s}", names(v), v), "ms/comparisons.tex")
