@@ -58,7 +58,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Noise disturbs sleep, slows work and is linked to slower learning in children, and sudden loud sounds may matter as much as the average level. Averages over an hour hide those sounds. Motorcyclists with sound level meters stopped at \locdelhiSiteN{} locations in Delhi and \lochcmcSiteN{} in Ho Chi Minh City and logged the highest reading at each. In both cities the meter reached 85 decibels at about one in five locations on residential streets and three in five on major roads. The type of street mattered more than the city: the overall shares were \locdelhiSitePct\% in Delhi and \lochcmcSitePct\% in Ho Chi Minh City. The loud sounds were short and often came back. At filmed stops that reached 85 decibels, the median time at or above that level was about one second, and at roughly half of them the meter dropped below it and climbed back.
+Noise disturbs sleep, slows work and is linked to slower learning in children, and sudden loud sounds may matter as much as the average level. Averages over an hour hide those sounds. Motorcyclists carried sound level meters through Delhi and Ho Chi Minh City and filmed the display at \bothhcmcLinked{} stops in Ho Chi Minh City and \bothdelhiLinked{} in Delhi. In Ho Chi Minh City the meter reached 85 decibels at about three in four filmed locations on major roads and one in four on residential streets. The riders' written logs show a similar gap. In Delhi the logs also put major roads far ahead, but on video the two kinds of street differ little, and the range of uncertainty is wide. The loud sounds were short and often came back. At filmed stops that reached 85 decibels, the median time at or above that level was \bothhcmcSeconds{} second in Ho Chi Minh City and \bothdelhiSeconds{} seconds in Delhi, and at roughly half of them the meter dropped below it and climbed back.
 \end{abstract}
 
 \section{Introduction}
@@ -70,57 +70,70 @@ In a city like Delhi, many people cannot shut a window on the street because the
 
 How often do people on these streets meet a loud sound? The usual measurements cannot say. At 100 sites in Delhi, nine in ten hourly averages fell between 70 and 80 dBA \citep{chauhan2023}. An hour in that range could contain many blasts of a horn or none. Horns bother residents: 35\% of 1,390 people surveyed in Delhi said that honking annoyed them very much \citep{chauhan2024}. On a major road in Ho Chi Minh City, motorcyclists sounded their horns in different patterns to get attention and warn other drivers, and in laboratory tests repeated presses could be louder than a single one \citep{nguyen2025horn}.
 
-We measure the peaks directly. Motorcyclists carried sound level meters along planned routes through both cities, stopped along the way and logged the highest reading at each stop. Many also filmed the meter, which lets us see how long a loud sound lasted and whether it came back.
+We measure the peaks directly. Motorcyclists carried sound level meters along planned routes through both cities, stopped along the way and logged the highest reading at each stop. At many stops they also filmed the meter. We take the peak from the video, because each reading can be checked against the picture, and show the riders' logs beside it.
 
-The type of street mattered far more than the city. On residential streets the meter reached 85 dB at \bothdelhilocalSitePct\% of locations in Delhi and \bothhcmclocalSitePct\% in Ho Chi Minh City. On major roads it did so at \bothdelhimajorSitePct\% and \bothhcmcmajorSitePct\%. Across all roads the two cities were nearly equal, at \locdelhiSitePct\% and \lochcmcSitePct\%.
+In Ho Chi Minh City, the type of street made a large difference. The meter reached 85 dB on camera at \bothhcmcmajorFilmPct\% of locations on major roads and \bothhcmclocalFilmPct\% on residential streets. The logs, which cover more places, give \bothhcmcmajorSitePct\% and \bothhcmclocalSitePct\%.
 
-At 85 dBA, people often have to raise their voices to be heard three feet away \citep{niosh2024}. The sounds we caught were brief, about a second in all at the median filmed stop that reached 85 dB, but at roughly half of those stops the meter fell below that level and reached it again.
+In Delhi the two records disagree. The logs put the shares at \bothdelhimajorSitePct\% on major roads and \bothdelhilocalSitePct\% on residential streets. The videos put them at \bothdelhimajorFilmPct\% and \bothdelhilocalFilmPct\%, and with only \bothdelhimajorFilmCount{} filmed locations on major roads they cannot settle how large the gap is.
+
+At 85 dBA, people often have to raise their voices to be heard three feet away \citep{niosh2024}. The sounds we caught were brief, lasting a second or two in all at the median filmed stop that reached 85 dB. But at roughly half of those stops the meter fell below that level and reached it again.
 
 \section{Measuring Peaks on the Street}
-Riders surveyed Delhi in April and May 2026 and Ho Chi Minh City in November and December 2026. They followed planned routes, and at each stop they logged the lowest and highest readings on the meter. We use the highest. We write dB for our own readings because we could not verify that the meters applied the A-weighting behind the dBA figures in other studies. The plan fixed the route but left the rider some choice about where to stop, so our results describe the places where riders stopped rather than a random sample of each city's streets (Appendix~\ref{app:sites}).
+Riders surveyed Delhi in April and May 2026 and Ho Chi Minh City in November and December 2026. They followed planned routes, and at each stop they logged the lowest and highest readings on the meter. The plan fixed the route but left the rider some choice about where to stop, so our results describe the places where riders stopped rather than a random sample of each city's streets (Appendix~\ref{app:sites}).
 
-We leave out readings taken in traffic so that both cities describe the same kind of stop. The Delhi protocol called for readings at traffic stops, and the rider marked \dnTraffic{} of \dnStops{} stops as traffic stops or jams. Riders in Ho Chi Minh City took one reading at each planned point they visited and added none for traffic. Appendix~\ref{app:sites} shows the evidence for that and gives the Delhi results with the traffic stops included.
+Our main measure is the highest reading on video. We could match recordings to \bothdelhiLinked{} stops in Delhi and \bothhcmcLinked{} in Ho Chi Minh City. A language model read the meter in frames taken about every half second. A second model then viewed every frame read as 85 dB or more, and we discarded \cityFalsePeaks{} of \cityLoudRead{} as wrong, most of them filmed while the display was changing from one number to the next (Appendix~\ref{app:camera}). The logs cover more places, \locdelhiStopN{} stops in Delhi and \rrKept{} in Ho Chi Minh City, but we cannot check most of the numbers in them.
 
-The more time a meter spends in a place, the more chances it has to catch a loud sound. We know how long the videos ran but not exactly when riders began and ended each reading, so the estimates describe visits as they happened. Appendix~\ref{app:equal} compares stops over equal stretches of video. A second visit adds chances too. We therefore group stops within 25 meters of each other into one location and keep its highest reading. The \locdelhiStopN{} remaining stops in Delhi make \locdelhiSiteN{} locations, \locdelhiSiteRepeat{} of them visited twice. The \rrKept{} stops in Ho Chi Minh City were all more than 50 meters apart, and each is its own location.
+The screens show that the meters applied the A-weighting behind the dBA figures in other studies. We write dB for our own readings because we have no record that the meters were calibrated.
 
-We focus on 85 dB, a level we chose after seeing the data because it lies above the median peak, which was \locdelhiSiteMedian{} dB in both cities. Studies of annoyance and mental strain do not single out 85 dB as the point where harm begins (Appendix~\ref{app:energy}). The figures therefore show every level from 65 to 105 dB.
+We compare streets within each city, and do not compare the cities, because the meters were set differently. On the FAST setting a meter averages the sound over about an eighth of a second, and on SLOW over about a second \citep{iec61672}. A horn blast lasting a quarter of a second reads about 6 dB lower on SLOW. In the riders' photographs, nearly every legible screen in Delhi shows FAST and nearly every one in Ho Chi Minh City shows SLOW. We found SLOW at only \bothdelhiOddSettingCount{} stops in Delhi and FAST at only \bothhcmcOddSettingCount{} in Ho Chi Minh City.
+
+The Delhi protocol called for readings in traffic. We leave out the \dnTraffic{} of \dnStops{} stops the rider marked as traffic stops or jams. The Ho Chi Minh City logs have no field for traffic stops, so we keep all screened readings there. Appendix~\ref{app:sites} compares the logs with the route plans and gives the Delhi results with the marked stops included.
+
+The more time a meter spends in a place, the more chances it has to catch a loud sound. We know how long the videos ran but not exactly when riders began and ended each reading, so the estimates describe visits as they happened. Appendix~\ref{app:equal} compares stops over equal stretches of video. A second visit adds chances too. We therefore group stops within 25 meters of each other into one location and keep its highest reading. The \locdelhiStopN{} logged stops in Delhi make \locdelhiSiteN{} locations, \locdelhiSiteLinked{} of them filmed. The stops in Ho Chi Minh City were all more than 50 meters apart, and each is its own location.
+
+We focus on 85 dB, a level we chose after seeing the data because it lies above the median peak in both cities, on video and in the logs. Studies of annoyance and mental strain do not single out 85 dB as the point where harm begins (Appendix~\ref{app:energy}). The figure therefore shows every level from 65 to 105 dB.
 
 \section{Major Roads and Residential Streets}
-On a residential street, about one visit in five caught a sound of 85 dB or more. The meter reached that level at \bothdelhilocalSiteHits{} of \bothdelhilocalSiteCount{} residential locations in Delhi (\bothdelhilocalSitePct\%) and \bothhcmclocalSiteHits{} of \bothhcmclocalSiteCount{} in Ho Chi Minh City (\bothhcmclocalSitePct\%). The two cities look alike at most other levels as well (Figure~\ref{fig:roadcurves}).
+\subsection{Ho Chi Minh City}
+A loud sound was the usual result on a major road and the exception on a residential street. On video, the meter reached 85 dB at \bothhcmcmajorFilmHits{} of \bothhcmcmajorFilmCount{} major-road locations (\bothhcmcmajorFilmPct\%) and \bothhcmclocalFilmHits{} of \bothhcmclocalFilmCount{} residential ones (\bothhcmclocalFilmPct\%). The logs show the same pattern, at \bothhcmcmajorSitePct\% and \bothhcmclocalSitePct\% (Table~\ref{tab:main}). Major roads were ahead at every level from 65 to 105 dB (Figure~\ref{fig:roadcurves}).
 
-On a major road, a loud sound was the usual result. The meter reached 85 dB at \bothdelhimajorSiteHits{} of \bothdelhimajorSiteCount{} major-road locations in Delhi (\bothdelhimajorSitePct\%) and \bothhcmcmajorSiteHits{} of \bothhcmcmajorSiteCount{} in Ho Chi Minh City (\bothhcmcmajorSitePct\%). At most levels between 75 and 90 dB, Ho Chi Minh City had the larger share, and the gap was widest just above 80 dB. We have only \bothdelhimajorSiteCount{} major-road locations in Delhi and \bothhcmcmajorSiteCount{} in Ho Chi Minh City, so a few readings can move these shares by several points.
+Riders might have visited major roads on noisier days, but the gap holds within days. Among filmed stops made on the same date, the chance of reaching 85 dB was \bothhcmcFilmGap{} percentage points higher on major roads (95\% interval \bothhcmcFilmLow{} to \bothhcmcFilmHigh{}). In the logs it was \rrhcmcGap{} points higher (\rrhcmcLow{} to \rrhcmcHigh{}).
 
-\begin{figure}[H]
+\begin{table}[t]
+\centering
+\caption{Locations Reaching 85 dB by Road Class}
+\label{tab:main}
+\small
+\input{../tabs/locations.tex}
+\par\medskip
+\begin{minipage}{.94\linewidth}\footnotesize
+The video columns cover filmed locations. The log columns cover every location, filmed or not. We classify a stop by the nearest mapped motor road within 25 meters. Major roads include trunk, primary and secondary roads. The last row in each group covers other kinds of roads and the few places with no road within 25 meters. The meters were set to FAST in Delhi and SLOW in Ho Chi Minh City, so the shares should not be compared between cities.
+\end{minipage}
+\end{table}
+
+\subsection{Delhi}
+Delhi's videos cannot tell us how much the type of street matters. The meter reached 85 dB on camera at \bothdelhimajorFilmHits{} of \bothdelhimajorFilmCount{} major-road locations (\bothdelhimajorFilmPct\%) and \bothdelhilocalFilmHits{} of \bothdelhilocalFilmCount{} residential ones (\bothdelhilocalFilmPct\%). Among filmed stops on the same date, the chance was \bothdelhiFilmGap{} percentage points higher on major roads, but the 95\% interval runs from $\bothdelhiFilmLow$ to \bothdelhiFilmHigh{}. That range allows for no gap and for a large one. At louder levels the two curves in Figure~\ref{fig:roadcurves} stay within about ten points of each other.
+
+The logs show a large gap. Riders logged 85 dB or more at \bothdelhimajorSitePct\% of major-road locations and \bothdelhilocalSitePct\% of residential ones, a same-day difference of \rrdelhiGap{} points (\rrdelhiLow{} to \rrdelhiHigh{}). Filming fewer places explains only part of the disagreement. At the filmed stops alone, the logs still put the gap at \bothdelhiFilmLogGap{} points.
+
+The two records often differ at the same stop. Of the \bothdelhiLinked{} filmed stops in Delhi, \bothdelhiFilmOnlyCount{} reached 85 dB only on video and \bothdelhiLogOnlyCount{} only in the log. In Ho Chi Minh City the counts were \bothhcmcFilmOnlyCount{} and \bothhcmcLogOnlyCount{} of \bothhcmcLinked{}. The rider and the camera may have caught different moments, and we do not know in what order they worked.
+
+Major roads in Delhi were louder in one respect on video. The median reading at a stop was \bothdelhiTypicalGap{} dB higher there than on residential streets on the same date (\bothdelhiTypicalLow{} to \bothdelhiTypicalHigh{}; Appendix~\ref{app:linked}).
+
+\begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{road_curves.pdf}
 \caption{Share of Locations Reaching Each Sound Level by Road Class}
 \label{fig:roadcurves}
 \begin{minipage}{.96\linewidth}\footnotesize
-Each curve gives the percentage of locations in the indicated city and road class where the highest logged reading reached the threshold. Dots mark 85 dB. We classify a stop by the nearest mapped motor road within 25 meters. Major roads include trunk, primary and secondary roads. The figure omits \bothdelhiotherSiteCount{} locations in Delhi and \bothhcmcotherSiteCount{} in Ho Chi Minh City. Most were on other kinds of roads, and a few had no road within 25 meters. Of these, \bothdelhiotherSitePct\% in Delhi and \bothhcmcotherSitePct\% in Ho Chi Minh City reached 85 dB.
+Each curve gives the percentage of locations in the indicated road class where the highest reading reached the threshold. The top row uses the filmed locations and the highest reading on video. The bottom row uses every location and the highest reading the rider logged. Dots mark 85 dB. The logs in Delhi contain \ifnum\bothdelhiBand=0 no maximum\else\bothdelhiBand{} maxima\fi{} from 90 to just under 95 dB, and \bothdelhiNext{} from 95 to just under 100 dB. We do not know why.
 \end{minipage}
 \end{figure}
-
-Riders might have visited major roads on noisier days, but the gap holds within days. Among stops made on the same date, the chance of reaching 85 dB was \rrdelhiGap{} percentage points higher on major roads than on residential streets in Delhi and \rrhcmcGap{} points higher in Ho Chi Minh City (Appendix~\ref{app:roads}).
-
-\section{The Two Cities Overall}
-Across all roads the two cities were about equally loud. The meter reached 85 dB at \locdelhiSiteHits{} of \locdelhiSiteN{} locations in Delhi (\locdelhiSitePct\%) and \lochcmcSiteHits{} of \lochcmcSiteN{} in Ho Chi Minh City (\lochcmcSitePct\%). The shares stayed within six percentage points of each other at every level from 65 to 105 dB (Figure~\ref{fig:levels}). Ho Chi Minh City was slightly ahead at most levels below 85 dB and Delhi at the levels above it.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{readings.pdf}
-\caption{Share of Surveyed Locations Reaching Each Sound Level}
-\label{fig:levels}
-\begin{minipage}{.96\linewidth}\footnotesize
-At each threshold, the curve gives the percentage of the \locdelhiSiteN{} locations in Delhi or \lochcmcSiteN{} in Ho Chi Minh City where the highest logged reading equaled or exceeded that threshold. Dots mark 85 dB. The Delhi curve is flat between 90 and 95 dB because \ifnum\bothdelhiBand=0 no location\else\bothdelhiBand{} locations\fi{} had a maximum in that range, compared with \bothdelhiNext{} between 95 and just under 100 dB. The counts in Ho Chi Minh City were \bothhcmcBand{} and \bothhcmcNext{}. We cannot tell whether the gap in the Delhi readings reflects street noise or how riders recorded it.
-\end{minipage}
-\end{figure}
-
-These shares count every location equally, so they depend on how often riders stopped on each class of road. Weighting each class by its mapped length instead leaves the cities within about five points of each other (Appendix~\ref{app:mix}).
 
 \section{How Long the Loud Sounds Last}
-A rider logs the same peak whether the meter touches 85 dB once or stays there for the whole stop. The videos tell the two apart. We could match recordings to \bothdelhiLinked{} stops in Delhi and \bothhcmcLinked{} in Ho Chi Minh City, and the meter reached 85 dB on camera at \bothdelhiVideo{} and \bothhcmcVideo{} of them.
+A stop has the same peak whether the meter touches 85 dB once or stays there throughout. The videos tell the two apart. The meter reached 85 dB on camera at \bothdelhiVideo{} of the \bothdelhiLinked{} filmed stops in Delhi and \bothhcmcVideo{} of the \bothhcmcLinked{} in Ho Chi Minh City.
 
-The loud sounds were brief. At the median stop that reached 85 dB, the meter spent \bothdelhiSeconds{} second at or above that level in Delhi and \bothhcmcSeconds{} second in Ho Chi Minh City, out of recordings that ran about half a minute (Table~\ref{tab:typical}). We usually have a reading every half second and assume that the level changes halfway between readings. Two isolated high readings therefore add up to one second.
+The loud sounds were brief. At the median stop that reached 85 dB, the meter spent \bothdelhiSeconds{} seconds at or above that level in Delhi and \bothhcmcSeconds{} second in Ho Chi Minh City, out of recordings that ran about half a minute (Table~\ref{tab:typical}). We usually have a reading every half second and assume that the level changes halfway between readings. Two isolated high readings therefore add up to one second.
 
 Often the sound came back. At \bothdelhiReturnCount{} of the \bothdelhiVideo{} stops in Delhi and \bothhcmcReturnCount{} of the \bothhcmcVideo{} in Ho Chi Minh City, the meter fell below 85 dB and reached it again. One passing vehicle can cause several such returns, so they do not count separate events.
 
@@ -129,18 +142,7 @@ Often the sound came back. At \bothdelhiReturnCount{} of the \bothdelhiVideo{} s
 \caption{Duration and Recurrence at Stops Reaching 85 dB on Camera}
 \label{tab:typical}
 \small
-\begin{tabular}{@{}lrr@{}}
-\toprule
- & Delhi & Ho Chi Minh City\\
-\midrule
-Stops reaching 85 dB on camera & \bothdelhiVideo & \bothhcmcVideo\\
-Stops with a single reading at or above 85 dB & \bothdelhiOnceCount & \bothhcmcOnceCount\\
-Stops reaching 85 dB again after a lower reading & \bothdelhiReturnCount & \bothhcmcReturnCount\\
-Median recording length (seconds) & \bothdelhiSpan & \bothhcmcSpan\\
-Median time at or above 85 dB (seconds) & \bothdelhiSeconds & \bothhcmcSeconds\\
-Median time with no readable value (seconds) & \bothdelhiUnknown & \bothhcmcUnknown\\
-\bottomrule
-\end{tabular}
+\input{../tabs/duration.tex}
 \par\medskip
 \begin{minipage}{.94\linewidth}\footnotesize
 Each stop counts once. We sum time across recordings from the same stop. A return requires a reading below 85 dB between two readings at or above 85 dB in the same recording.
@@ -150,7 +152,7 @@ Each stop counts once. We sum time across recordings from the same stop. A retur
 Both the time and the returns could be too low. Some readings were illegible. If the meter was loud during all of them, the medians would rise to \bothdelhiUpperTime{} seconds in Delhi and \bothhcmcUpperTime{} seconds in Ho Chi Minh City. Short dips and peaks can also fall between samples. When we kept only one reading a second, we found returns at just \bothdelhiSlowReturnCount{} and \bothhcmcSlowReturnCount{} of the same stops (Appendix~\ref{app:returns}).
 
 \section{Conclusion}
-A rider who stops briefly on a major road in Delhi or Ho Chi Minh City is more likely than not to hear a sound of 85 dB. On a residential street the chance is about one in five. A vendor on the same major road stays for hours, and is likely to hear such sounds many times a day.
+A rider who stops briefly on a major road in Ho Chi Minh City will more likely than not hear a sound of 85 dB. On a residential street the chance is about one in four. A vendor on the same major road stays for hours, and is likely to hear such sounds many times a day. In Delhi the meter reached 85 dB at two in five filmed stops, but the videos do not settle how much of that depends on the type of street. Filming more stops on its major roads, with every meter on the same setting, would answer that and allow a comparison between the cities.
 
 Rules built on averages can miss these sounds. Delhi's daytime limits, 55 dBA in residential zones and 65 dBA in commercial ones, apply to the average energy of the sound \citep{dpcc}. A one-second burst can add little to an hour's average, yet the louder the peak, the likelier it is to disturb sleep.
 
@@ -173,34 +175,47 @@ Our measurements describe places and say little about people. Learning what the 
 \renewcommand{\theHtable}{appendix.\thesection.\arabic{table}}
 \renewcommand{\theHfigure}{appendix.\thesection.\arabic{figure}}
 \section{Road Class and Noise on the Same Day}\label{app:roads}
-Major roads were louder than residential streets on the same day. Among stops made on the same date, the estimated probability that the meter reached 85 dB was \rrdelhiGap{} percentage points higher on major roads in Delhi and \rrhcmcGap{} points higher in Ho Chi Minh City (Table~\ref{tab:fe}). Comparing stops within a date rules out differences common to all stops that day, such as riders visiting major roads on noisy days.
+In Ho Chi Minh City, major roads reached 85 dB more often than residential streets on the same day, on video and in the logs. In Delhi the logs show a gap and the videos leave it uncertain (Tables~\ref{tab:fevideo} and~\ref{tab:fe}). Comparing stops within a date rules out differences common to all stops that day, such as riders visiting major roads on noisy days.
 
-We use stops here because two visits to the same location can fall on different dates. We fit a separate linear probability model for each city. For stop $i$ on date $d$, let $Y_{id}$ equal one if the logged maximum reached 85 dB and zero otherwise. Let $M_{id}$ equal one on a major road and zero on a residential street. We estimate
+We use stops here because two visits to the same location can fall on different dates. We fit a separate linear probability model for each city and each measure of the peak. For stop $i$ on date $d$, let $Y_{id}$ equal one if the maximum reached 85 dB and zero otherwise. Let $M_{id}$ equal one on a major road and zero on a residential street. We estimate
 \[
 Y_{id} = \alpha_d + \beta M_{id} + \varepsilon_{id}.
 \]
-The date fixed effects $\alpha_d$ allow the baseline probability to vary by day. The coefficient $\hat\beta$ averages the differences in shares across dates, weighting a date with $m$ major and $r$ residential stops in proportion to $mr/(m+r)$. Both classes were present on \rrdelhiDays{} dates in Delhi and \rrhcmcDays{} in Ho Chi Minh City.
+The date fixed effects $\alpha_d$ allow the baseline probability to vary by day. The coefficient $\hat\beta$ averages the differences in shares across dates, weighting a date with $m$ major and $r$ residential stops in proportion to $mr/(m+r)$. Both classes had logged stops on \rrdelhiDays{} dates in Delhi and \rrhcmcDays{} in Ho Chi Minh City, and filmed stops on \bothdelhiDays{} and \bothhcmcDays{}.
 
 \begin{table}[H]
 \centering
-\caption{Differences between Major Roads and Residential Streets}
+\caption{Differences between Major Roads and Residential Streets on Video}
+\label{tab:fevideo}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{../tabs/contrasts_video.tex}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+Each estimate subtracts the residential value from the major-road value, using the highest reading on video at each filmed stop. All rows but the last give percentage point differences in the share of stops reaching the indicated level, with 85 dB in the first four. The last row gives the difference in dB. We cluster standard errors by survey date and use the CR2 correction and Satterthwaite degrees of freedom for the 95\% intervals.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Differences between Major Roads and Residential Streets in the Rider Logs}
 \label{tab:fe}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{../tabs/contrasts.tex}
+\input{../tabs/contrasts_log.tex}
 \par\medskip
 \begin{minipage}{\linewidth}\footnotesize
-Each estimate subtracts the residential value from the major-road value. Rows one through six give percentage point differences in the share of stops reaching the indicated level, with 85 dB in the first four rows. The last two rows give differences in mean readings in dB. We cluster standard errors by survey date and use the CR2 correction and Satterthwaite degrees of freedom for the 95\% intervals.
+This table repeats Table~\ref{tab:fevideo} with the readings riders logged at every stop. The last two rows give differences in mean readings in dB.
 \end{minipage}
 \end{table}
 
 Comparing stops on the same part of a route or in the same two-hour period gave similar estimates in Ho Chi Minh City and larger ones in Delhi. We fit a separate intercept for each part or period on each date, using only groups with both road classes. The navigation plan defines the parts. The periods begin on even hours in local time.
 
-The difference persisted when we required two stops per class each day and when we changed the threshold. Even the minimum reading was higher on average on major roads. We chose these checks after inspecting the data. With few dates, particularly in Ho Chi Minh City, the intervals are approximate.
+In Ho Chi Minh City and in the Delhi logs, the difference persisted when we required two stops per class each day and when we changed the threshold. Every interval for the Delhi videos includes zero. Even the minimum reading riders logged was higher on average on major roads. We chose these checks after inspecting the data. With few dates, particularly in Ho Chi Minh City, the intervals are approximate.
 
 \clearpage
 \section{Weighting by Road Length}\label{app:mix}
-The two cities stay close when we weight each class of road by its length (Table~\ref{tab:poststrata}). The unweighted shares depend on how often riders stopped on each class. Major roads made up \bothdelhimajorSampleShare\% of the Delhi locations but \bothdelhimajorKmShare\% of the mapped road kilometers in the Delhi study area. In Ho Chi Minh City they made up \bothhcmcmajorSampleShare\% of the locations and \bothhcmcmajorKmShare\% of the kilometers (Table~\ref{tab:mix}).
+Weighting each class of road by its length changes the share of filmed locations reaching 85 dB by less than four points in either city (Table~\ref{tab:poststrata}). The unweighted shares depend on how often riders stopped on each class. Major roads made up \bothdelhimajorSampleShare\% of the Delhi locations but \bothdelhimajorKmShare\% of the mapped road kilometers in the Delhi study area. In Ho Chi Minh City they made up \bothhcmcmajorSampleShare\% of the locations and \bothhcmcmajorKmShare\% of the kilometers (Table~\ref{tab:mix}).
 
 \begin{table}[H]
 \centering
@@ -211,7 +226,7 @@ The two cities stay close when we weight each class of road by its length (Table
 \input{../tabs/road_mix.tex}
 \par\medskip
 \begin{minipage}{\linewidth}\footnotesize
-The columns for each city give the number of locations, their percentage of all surveyed locations, the class's percentage of mapped road kilometers and the percentage of locations that reached 85 dB. Major roads include trunk, primary and secondary roads. Other mapped roads include motorways, ramps, living streets and unclassified roads. Unmatched locations had no mapped motor road within 25 meters. Lengths come from OpenStreetMap, clipped to the Delhi boundary and to the rectangle used to sample Ho Chi Minh City.
+The columns for each city give the number of locations, their percentage of all surveyed locations, the class's percentage of mapped road kilometers and the percentage of locations where riders logged 85 dB or more. Major roads include trunk, primary and secondary roads. Other mapped roads include motorways, ramps, living streets and unclassified roads. Unmatched locations had no mapped motor road within 25 meters. Lengths come from OpenStreetMap, clipped to the Delhi boundary and to the rectangle used to sample Ho Chi Minh City.
 \end{minipage}
 \end{table}
 
@@ -230,7 +245,7 @@ Each city keeps its own road network. The result estimates the chance of a loud 
 \input{../tabs/post_strata.tex}
 \par\medskip
 \begin{minipage}{\linewidth}\footnotesize
-The first row in each group gives every surveyed location equal weight. Weighted rows leave out unmatched locations. The last three rows add back the \dnTraffic{} Delhi stops that the rider marked as traffic stops or jams. The Ho Chi Minh City survey had none. We cluster standard errors by survey date and use the CR2 correction and Satterthwaite degrees of freedom for the 95\% intervals. The intervals treat road lengths as known.
+The first row in each group gives every location equal weight. The first group uses the highest reading on video at filmed locations. The others use the rider logs. Weighted rows leave out unmatched locations. The last three rows add back the \dnTraffic{} Delhi stops that the rider marked as traffic stops or jams. The Ho Chi Minh City logs do not identify traffic stops. We compute the intervals as in Table~\ref{tab:fevideo}. They treat road lengths as known.
 \end{minipage}
 \end{table}
 
@@ -263,7 +278,7 @@ Dots show how much higher the reading was on major roads than on residential str
 \end{minipage}
 \end{figure}
 
-The video mean and median yield similar estimates of the difference between road classes (Figure~\ref{fig:linked}). The two measures of the maximum disagree more. We applied the model in Appendix~\ref{app:roads} to the logged maximum minus the video maximum at each stop. The estimated difference between road classes was larger in the logs by \bothdelhiGap{} dB in Delhi (95\% interval \bothdelhiLow{} to \bothdelhiHigh{}) and \bothhcmcGap{} dB in Ho Chi Minh City (\bothhcmcLow{} to \bothhcmcHigh{}). The latter interval includes zero.
+The video mean and median yield similar estimates of the difference between road classes (Figure~\ref{fig:linked}). The two measures of the maximum disagree more. We applied the model in Appendix~\ref{app:roads} to the logged maximum minus the video maximum at each stop. The estimated difference between road classes was larger in the logs by \bothdelhiGap{} dB in Delhi (95\% interval \bothdelhiLow{} to \bothdelhiHigh{}) and \bothhcmcGap{} dB in Ho Chi Minh City ($\bothhcmcLow$ to \bothhcmcHigh{}). The latter interval includes zero.
 
 \clearpage
 \section{Selection of Survey Locations}\label{app:sites}
@@ -272,7 +287,7 @@ We sampled destinations, but riders often stopped elsewhere, so we cannot treat 
 
 In Delhi all \dnWaypoints{} distinct destinations in the navigation plan matched the sampling file within a meter \citep{geo_sampling,allocator}. But the protocol also called for a reading every five kilometers and at traffic stops. Apart from the marked traffic stops, only \bothdelhiNear{} of \locdelhiStopN{} Delhi stops fell within 50 meters of any planned destination, compared with \bothhcmcNear{} of \rrKept{} in Ho Chi Minh City. The median distance to the nearest destination was \bothdelhiDistance{} meters in Delhi and \bothhcmcDistance{} meters in Ho Chi Minh City. We cannot infer a stop's probability of selection from that of the nearest destination.
 
-The plans also show that riders in Ho Chi Minh City did not take readings at traffic stops. Their plan listed \bothhcmcPointCount{} points. They logged \rrKept{} stops, almost all numbered in the order of the plan, and on no day did they log more stops than the plan listed. Readings at traffic stops would also lie away from the planned points. In Delhi, only \bothdelhiMarkedNearCount{} of the \dnTraffic{} marked traffic stops were within 50 meters of one, compared with more than half of the stops in Ho Chi Minh City.
+The Ho Chi Minh City logs are consistent with riders following the plan. They logged \rrKept{} stops for \bothhcmcPointCount{} planned points, and on no day did they log more stops than the plan listed. More than half of the stops were within 50 meters of a planned point. In Delhi, only \bothdelhiMarkedNearCount{} of the \dnTraffic{} marked traffic stops were that close. The counts alone cannot tell us whether a rider skipped a planned point and took a reading in traffic instead.
 
 \subsection{Delhi with Traffic Stops}
 Traffic stops were louder than the rest of the Delhi survey. Adding them back raises the Delhi share at 85 dB from \locdelhiSitePct\% to \bothdelhiEveryPct\% (\bothdelhiEveryHits{} of \bothdelhiEverySites{} locations). Most of the added locations were on larger roads. The share rises from \bothdelhimajorSitePct\% to \bothdelhiEverymajorPct\% on major roads (\bothdelhiEverymajorHits{} of \bothdelhiEverymajorSites{}) and from \bothdelhilocalSitePct\% to \bothdelhiEverylocalPct\% on residential streets (\bothdelhiEverylocalHits{} of \bothdelhiEverylocalSites{}). The same-day difference between the two classes rises from \rrdelhiGap{} to \rrdelhiEveryGap{} percentage points.
@@ -292,7 +307,7 @@ We use the rider's coordinates to find the nearest motor road in OpenStreetMap e
 
 The nearest road was a major road within 25 meters at \rrdelhiMajorN{} stops in Delhi and \rrhcmcMajorN{} in Ho Chi Minh City. The residential counts were \rrdelhiLocalN{} and \rrhcmcLocalN{}. We assign a location to either class only if all its stops agree. Of the \rrDates{} survey dates in Ho Chi Minh City, \rrhcmcDays{} had stops in both classes.
 
-With a 10-meter limit, the estimated differences in Appendix~\ref{app:roads} at 85 dB were \rrdelhiNear{} percentage points in Delhi and \rrhcmcNear{} in Ho Chi Minh City. With 50 meters they were \rrdelhiFar{} and \rrhcmcFar{} points. Delhi's original map labels gave \rrLegacy{} points.
+With a 10-meter limit, the estimated differences in Appendix~\ref{app:roads} at 85 dB in the logs were \rrdelhiNear{} percentage points in Delhi and \rrhcmcNear{} in Ho Chi Minh City. With 50 meters they were \rrdelhiFar{} and \rrhcmcFar{} points. Delhi's original map labels gave \rrLegacy{} points.
 
 \subsection{Matching by Time and Position}
 We linked recordings to logs by time and position alone. In Delhi, \dnZeros{} recordings had zero coordinates, all on May 6, when the GPS clock reverted to 2021. Another \dnStadium{} shared a stadium coordinate. For each day with usable timestamps, we estimated the median difference between the camera and GPS clocks. Interpolation between May 5 and 7 gave an offset of \dnLag{} seconds for May 6.
@@ -312,7 +327,9 @@ The \hcClips{} recordings from \hcDays{} days in Ho Chi Minh City lasted \cityHc
 \subsection{Transcription}
 We asked GPT-6.3 Astra to read the large digits on the meter to the nearest tenth of a decibel and leave the value blank if the meter was missing or hard to read. We used the same instructions and $1280\times720$ pixel images in both cities. Of \dnFrames{} samples in Delhi, \dnBlanks{} were blank and \dnOutside{} fell outside the meter's range of 30 to 130 dB. Of \hcFrames{} in Ho Chi Minh City, \cityHcBlank{} were blank and one exceeded 130 dB.
 
-Of the \dnReview{} Delhi images for which a human reviewer recorded a number on the first pass, the model returned an in-range value for \dnOverlap{}. The two readings agreed to within 1 dB in \dnClose{} cases. A second review concentrated on disagreements. We have no independent human readings for Ho Chi Minh City. Even perfect agreement would leave the calibration, frequency weighting and handling of the meters uncertain.
+Of the \dnReview{} Delhi images for which a human reviewer recorded a number on the first pass, the model returned an in-range value for \dnOverlap{}. The two readings agreed to within 1 dB in \dnClose{} cases. A second review concentrated on disagreements. We have no independent human readings for Ho Chi Minh City. Even perfect agreement would leave the calibration and handling of the meters uncertain.
+
+A single wrong reading can set the peak for a stop, so a second model, Claude, viewed every frame read as 85 dB or more, \cityLoudRead{} in all, next to the frames before and after it. It judged \cityFalsePeaks{} of them false. In \cityStartUp{} the meter was starting up and showing 88.8 with every segment lit. The rest showed a lower level, and nearly all were filmed as the display changed, when parts of two numbers overlap. In one Delhi recording the meter went from 54.6 to 51.3 dB, and the frame between them was read as 99.8. The bar below the digits still showed a low level. We treat these \cityFalsePeaks{} frames as unreadable and kept the few we could not settle. We did not check frames read as below 85 dB, so we would miss a loud reading mistaken for a quiet one.
 
 \begin{table}[H]
 \centering
@@ -333,7 +350,7 @@ We could read the meter in \cityHcValid{} frames in Ho Chi Minh City, of which \
 \subsection{Agreement Between Logs and Videos}
 At \locdelhiSiteLinked{} locations in Delhi, we have both the rider's log and a video of the meter during the visit. The videos showed a reading of at least 85 dB at \locdelhiSiteVideo{} of them, whereas riders logged a maximum that high at \locdelhiSiteRider{}. At the \lochcmcSiteLinked{} matched locations in Ho Chi Minh City, the corresponding counts were \lochcmcSiteVideo{} and \lochcmcSiteRider{}.
 
-A camera can capture a different interval from the one a rider logged. Handling the meter or misreading a digit can also change a maximum. We have no independent record of the loudest sound at a stop.
+A camera can capture a different interval from the one a rider logged. The riders' photographs show another difference. Claude also read the settings on these screens. In Delhi most show the meter's MAX display, which holds the highest reading. In Ho Chi Minh City most show the live level, so we cannot tell how riders arrived at the maximum they logged. We have no independent record of the loudest sound at a stop.
 
 \subsection{Recording Length and Sampling Frequency}
 \begin{table}[H]
@@ -373,7 +390,7 @@ In Delhi, \bothdelhimajorVideoPct\% of the \bothdelhimajorCount{} stops on major
 The first 20 seconds of video yielded more stops reaching 85 dB than the logs in Delhi and fewer in Ho Chi Minh City. Of \bothdelhiFixed{} Delhi stops, \bothdelhiVideoOnly{} reached 85 dB only on camera and \bothdelhiRiderOnly{} only in the log. Of \bothhcmcFixed{} stops in Ho Chi Minh City, \bothhcmcVideoOnly{} reached that level only on camera and \bothhcmcRiderOnly{} only in the log.
 
 \subsection{Missing Readings}
-One missed reading can change the maximum. To see how much the missing values could change the fraction of individual frames reaching 85 dB, we first counted every excluded frame as below 85 dB and then counted every one as reaching it. The resulting bounds were \cityDelhiLow\% to \cityDelhiHigh\% in Delhi and \cityHcLow\% to \cityHcHigh\% in Ho Chi Minh City. Assigning missing values to the two ends of the meter's range put the median Delhi reading between \dnLowBound{} and \dnHighBound{} dB. The location estimates in Figure~\ref{fig:levels} use the rider logs throughout.
+One missed reading can change the maximum. To see how much the missing values could change the fraction of individual frames reaching 85 dB, we first counted every excluded frame as below 85 dB and then counted every one as reaching it. The resulting bounds were \cityDelhiLow\% to \cityDelhiHigh\% in Delhi and \cityHcLow\% to \cityHcHigh\% in Ho Chi Minh City. Assigning missing values to the two ends of the meter's range put the median Delhi reading between \dnLowBound{} and \dnHighBound{} dB. The peaks on video come from readable frames alone, so a loud sound in an unreadable frame is missed.
 
 \subsection{Variation over Time}
 At high-traffic sites in New York, ten-minute equivalent sound levels averaged 77.2~dBA, compared with 68.4~dBA at low-traffic sites. Variation within sites accounted for 46\% of the total variance \citep{nyc}. In Milan, even 15 minutes of monitoring often gave a poor estimate of the hourly level \citep{milan}. A passing truck can dominate a 20-second recording yet account for little of the sound energy over the hour.
@@ -381,7 +398,7 @@ At high-traffic sites in New York, ten-minute equivalent sound levels averaged 7
 \clearpage
 \section{Sound Energy and Exposure}\label{app:energy}
 \subsection{Averages and Maxima}
-The A-weighted scale discounts frequencies that people hear less readily. We report earlier measurements in A-weighted decibels (dBA) where the authors specified this adjustment. We use dB for the rider surveys because we could not verify the setting on the meters.
+The A-weighted scale discounts frequencies that people hear less readily. We report earlier measurements in A-weighted decibels (dBA) where the authors specified this adjustment. Our meters displayed the A-weighting symbol in both cities. We use dB for our own readings because we have no calibration record for the meters.
 
 The equivalent sound level is the level of a steady sound that would deliver the same energy as the sound heard over a given interval. Across 220 sites in Toronto, the 24-hour equivalent level was 62.9~dBA and the mean one-second maximum was 99.6~dBA \citep{toronto}. In Delhi, measurements over 24 hours at 201 sites helped predict noise from traffic and land use \citep{kumar2025}. Sound levels also vary with distance from major roads \citep{alam2021}.
 

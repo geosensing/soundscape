@@ -63,6 +63,10 @@ exposure <- elapsed(recordings) |>
   inner_join(select(linked, stop_id, city, at85), by = "stop_id", relationship = "one-to-one")
 stopifnot(nrow(exposure) == nrow(linked), all((exposure$seconds85 > 0) == (exposure$at85 > 0)))
 save_tab(exposure, "duration")
+duration_summary <- filter(exposure, at85 > 0) |>
+  summarize(stops = n(), once = sum(at85 == 1), again = sum(returns > 0), span = median(length_s),
+            seconds = median(seconds85), unknown = median(unknown), .by = city)
+save_tab(duration_summary, "duration_summary")
 # Require one clip per visit to guarantee exactly one 20-second window.
 fixed <- read_tab("city_clips") |> filter(schedule == "first20") |>
   select(video_id, video = max_db) |>
@@ -76,30 +80,41 @@ roads <- all_stops |> filter(!is.na(group)) |>
   summarize(stops = n(), hits = sum(high > 0), pct = mean(high), .by = c(city, group))
 save_tab(roads, "city_roads")
 contrast <- function(comparison, fit) bind_cols(tibble(comparison), fit)
-sensitivity <- function(z) {
+sensitivity <- function(z, peak) {
+  z <- mutate(z, peak = .data[[peak]], high = 100 * (peak >= 85))
   bind_rows(
     contrast("At least 85 dB", road_fe(z)),
     contrast("Within route parts", road_fe(z, block = "part")),
     contrast("Within two-hour periods", road_fe(z, block = "period")),
     contrast("Two or more stops per class", road_fe(z, minimum = 2)),
-    contrast("At least 80 dB", road_fe(mutate(z, high = 100 * (max_db >= 80)))),
-    contrast("At least 90 dB", road_fe(mutate(z, high = 100 * (max_db >= 90)))),
+    contrast("At least 80 dB", road_fe(mutate(z, high = 100 * (peak >= 80)))),
+    contrast("At least 90 dB", road_fe(mutate(z, high = 100 * (peak >= 90)))),
     contrast("Mean minimum (dB)", road_fe(z, "min_db")),
-    contrast("Mean maximum (dB)", road_fe(z, "max_db"))
+    contrast("Mean maximum (dB)", road_fe(z, "peak"))
   )
 }
-contrasts <- all_stops |> group_by(city) |> group_modify(~ sensitivity(.x)) |> ungroup()
+by_city <- function(z, peak) z |> group_by(city) |> group_modify(~ sensitivity(.x, peak)) |> ungroup()
+# The minimum comes from the rider log, so it has no video counterpart.
+contrasts <- bind_rows(video = by_city(linked, "loudest") |> filter(comparison != "Mean minimum (dB)"),
+                       log = by_city(all_stops, "max_db"), .id = "measure")
 save_tab(contrasts, "contrasts")
 # A repeated location gets one vote. Never let the loudest visit choose its road class.
 sites <- arrow::read_parquet(file.path(out, "site_members.parquet")) |>
   filter(diameter == 25, !traffic) |>
   mutate(road = case_when(distance_m <= 25 & !is.na(group) ~ group, TRUE ~ "other")) |>
   summarize(road = if (n_distinct(road) == 1) first(road) else "other",
-            peak = max(max_db), .by = c(city, site))
+            peak = max(max_db), video = max(c(video_max, -Inf), na.rm = TRUE), .by = c(city, site)) |>
+  mutate(video = if_else(is.finite(video), video, NA_real_))
+filmed <- filter(sites, !is.na(video))
 site_counts <- sites |> summarize(n = n(), hits = sum(peak >= 85),
                                  pct = 100 * mean(peak >= 85), .by = c(city, road))
 stopifnot(nrow(site_counts) == 6, all(site_counts$n > 0))
 save_tab(site_counts, "road_locations")
+film_counts <- filmed |> summarize(n = n(), hits = sum(video >= 85), pct = 100 * mean(video >= 85),
+                                   log_hits = sum(peak >= 85), log_pct = 100 * mean(peak >= 85),
+                                   .by = c(city, road))
+stopifnot(nrow(film_counts) == 6)
+save_tab(film_counts, "video_locations")
 road_class <- function(x) case_when(
   !is.na(road_group(x)) ~ road_group(x),
   x %in% c("tertiary", "service") ~ x,
@@ -122,16 +137,19 @@ post_stratify <- function(sites, km) {
 # Correct the mix of road classes using each city's own mapped kilometers.
 mapped <- read_tab("road_length") |> mutate(class = road_class(highway)) |>
   summarize(km = sum(km), .by = c(city, class))
-class_sites <- function(visits) {
+class_sites <- function(visits, reading = "max_db") {
   visits |> mutate(class = if_else(distance_m <= 25, road_class(road_type), "unmatched")) |>
     summarize(class = if (n_distinct(class) == 1) first(class) else "unmatched",
               dates = n_distinct(date), date = first(date),
-              peak = max(max_db), high = 100 * (peak >= 85), .by = c(city, site))
+              peak = max(c(.data[[reading]], -Inf), na.rm = TRUE), high = 100 * (peak >= 85),
+              .by = c(city, site)) |>
+    filter(is.finite(peak))
 }
 visits <- arrow::read_parquet(file.path(out, "site_members.parquet")) |> filter(diameter == 25)
 main_sites <- class_sites(filter(visits, !traffic))
 every_site <- class_sites(filter(visits, city == "delhi"))
-stopifnot(all(main_sites$dates == 1), all(every_site$dates == 1))
+film_sites <- class_sites(filter(visits, !traffic), "video_max")
+stopifnot(all(main_sites$dates == 1), all(every_site$dates == 1), all(film_sites$dates == 1))
 road_mix <- main_sites |> summarize(n = n(), pct = mean(high), .by = c(city, class)) |>
   mutate(sample_pct = 100 * n / sum(n), .by = city) |>
   left_join(mutate(mapped, km_pct = 100 * km / sum(km), .by = city),
@@ -147,11 +165,12 @@ weighted <- function(sites) {
               service = post_stratify(z, km), .id = "weights") |> mutate(city = z$city[1])
   }))
 }
-post_strata <- bind_rows(main = weighted(main_sites), every = weighted(every_site), .id = "stops")
+post_strata <- bind_rows(video = weighted(film_sites), main = weighted(main_sites), every = weighted(every_site), .id = "stops")
 save_tab(post_strata, "post_strata")
 curves <- bind_rows(lapply(65:105, function(k) {
-  sites |> filter(road != "other") |>
-    summarize(share = 100 * mean(peak >= k), .by = c(city, road)) |> mutate(level = k)
+  bind_rows(video = transmute(filmed, city, road, peak = video), log = sites, .id = "measure") |>
+    filter(road != "other") |>
+    summarize(share = 100 * mean(peak >= k), .by = c(measure, city, road)) |> mutate(level = k)
 }))
 save_tab(curves, "road_curves")
 labels <- c(typical = "Video median", average = "Video mean", energy = "Video energy average",
@@ -166,6 +185,8 @@ stop_summary <- linked |> group_by(city) |> group_modify(function(z, key) {
 }) |> ungroup()
 save_tab(stop_summary, "stop_summary")
 full <- read_tab("city_clips") |> filter(schedule == "full", readable > 0)
+# Photos whose display shows the setting that was unusual for the city.
+settings <- read_tab("../annotations/meter_settings")
 v <- c()
 for (code in c("delhi", "hcmc")) {
   z <- filter(every_stop, city == code)
@@ -182,6 +203,9 @@ for (code in c("delhi", "hcmc")) {
   near <- apply(geodist::geodist(z[c("longitude","latitude")], points[, 2:1],
                                  measure = "geodesic"), 1, min)
   extra <- road_fe(m, "excess")
+  film_gap <- filter(contrasts, city == code, measure == "video", comparison == "At least 85 dB")
+  log_gap <- road_fe(m)
+  typical <- filter(stop_summary, city == code, summary == "Video median")
   peaks <- read_tab("locations") |> filter(city == code, diameter == 25) |> pull(peak)
   vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
             Near = sum(near[!z$traffic] <= 50), Distance = median(near[!z$traffic]), PointCount = sum(trips$stopCount),
@@ -193,6 +217,12 @@ for (code in c("delhi", "hcmc")) {
             SlowCount = sum(t$seconds85_1s > 0), SlowSeconds = median(t$seconds85_1s),
             SlowReturnCount = sum(t$returns_1s > 0),
             PeakTypical = median(loud$typical), HighCount = sum(loud$typical >= 85),
+            FilmGap = film_gap$gap, FilmLow = film_gap$low, FilmHigh = film_gap$high,
+            TypicalGap = typical$gap, TypicalLow = typical$low, TypicalHigh = typical$high,
+            FilmLogGap = log_gap$gap, BothCount = sum(m$loudest >= 85 & m$max_db >= 85),
+            FilmOnlyCount = sum(m$loudest >= 85 & m$max_db < 85),
+            LogOnlyCount = sum(m$loudest < 85 & m$max_db >= 85),
+            OddSettingCount = sum(settings$city == code & settings$stop_id %in% z$stop_id),
             Rider = sum(m$max_db >= 85), Above = sum(m$excess < -5),
             Gap = extra$gap, Low = extra$low, High = extra$high,
             Fixed = nrow(w), VideoOnly = sum(w$video_high > w$high),
@@ -211,6 +241,9 @@ for (code in c("delhi", "hcmc")) {
     row <- filter(site_counts, city == code, road == g)
     vals <- c(vals, setNames(c(row$n, row$hits, row$pct),
                              paste0(g, c("SiteCount", "SiteHits", "SitePct"))))
+    row <- filter(film_counts, city == code, road == g)
+    vals <- c(vals, setNames(c(row$n, row$hits, row$pct, row$log_hits, row$log_pct),
+                             paste0(g, c("FilmCount", "FilmHits", "FilmPct", "FilmLogHits", "FilmLogPct"))))
   }
   major <- filter(road_mix, city == code, class == "major")
   vals <- c(vals, majorSampleShare = major$sample_pct, majorKmShare = major$km_pct)

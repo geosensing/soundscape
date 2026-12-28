@@ -104,9 +104,4 @@ values <- c(Test = nrow(omit), Clips = nrow(coverage), Frames = nrow(x), Days = 
             Partial = sum(tab$missing[tab$group == "Some frames"]),
             Missing = sum(is.na(x$gps_lat)))
 writeLines(sprintf("\\newcommand{\\hc%s}{%s}", names(values), num(values)), "ms/hcmc-values.tex")
-rows <- with(tab, paste(group, num(clips), num(timed), num(frames), num(placed), num(missing), sep = " & "))
-writeLines(c("\\begin{tabular}{lrrrrr}", "\\toprule",
-             "GPS coverage & Clips & Full window & Frames & Located & Missing \\\\",
-             "\\midrule", paste0(head(rows, -1), " \\\\"), "\\midrule",
-             paste0(tail(rows, 1), " \\\\"), "\\bottomrule", "\\end{tabular}"),
-           "tabs/hcmc.tex")
+write.csv(tab, "data/derived/hcmc/coverage.csv", row.names = FALSE)

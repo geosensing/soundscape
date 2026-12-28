@@ -1,0 +1,47 @@
+city,video_id,frame_number,second,read_db,reason
+delhi,delhi_05_01_2026_GX011931,150,1.5,88.8,startup
+delhi,delhi_05_03_2026_GX011945,250,2.5,90,changing
+delhi,delhi_05_03_2026_GX011947,2050,20.5,88.9,changing
+delhi,delhi_05_03_2026_GX011956,2050,20.5,92,changing
+delhi,delhi_05_05_2026_GX011982,1550,15.5,89.3,changing
+delhi,delhi_05_05_2026_GX011983,2500,25,89.1,changing
+delhi,delhi_05_05_2026_GX011985,2750,27.5,89.9,changing
+delhi,delhi_05_05_2026_GX012003,1050,10.5,87.9,changing
+delhi,delhi_05_05_2026_GX012003,1350,13.5,87.8,changing
+delhi,delhi_05_05_2026_GX012009,900,9,88.4,changing
+delhi,delhi_05_05_2026_GX012009,1600,16,88.7,changing
+delhi,delhi_05_06_2026_GX012030,2250,22.5,98.9,changing
+delhi,delhi_05_06_2026_GX012031,350,3.5,88.4,changing
+delhi,delhi_05_06_2026_GX012037,400,4,98.8,changing
+delhi,delhi_05_08_2026_GX012092,1700,17,98.8,changing
+delhi,delhi_05_08_2026_GX012092,2250,22.5,99.9,changing
+delhi,delhi_05_08_2026_GX012093,1350,13.5,99.8,changing
+delhi,delhi_05_08_2026_GX012093,2650,26.5,88.5,changing
+delhi,delhi_05_09_2026_GX012103,1700,17,92.2,changing
+delhi,delhi_05_09_2026_GX012103,2700,27,98.5,changing
+delhi,delhi_05_13_2026_GX012129,250,2.5,89.9,changing
+delhi,delhi_05_14_2026_GX012159,1850,18.5,98.1,changing
+delhi,delhi_05_14_2026_GX012163,2450,24.5,88.2,changing
+hcmc,decibel meter reading_GX012803_df3b61ed,2750,27.5,88.8,startup
+hcmc,decibel meter reading_GX012803_df3b61ed,3050,30.5,90.9,changing
+hcmc,decibel meter reading_GX012817_69b494d0,1450,14.5,98.5,changing
+hcmc,decibel meter reading_GX012817_69b494d0,1750,17.5,98.7,changing
+hcmc,decibel meter reading_GX012824_c69b1dd6,2350,23.5,96.4,changing
+hcmc,decibel meter reading_GX012834_c904b796,500,5,92,changing
+hcmc,decibel meter reading_GX012871_c7fcce31,250,2.5,89.1,changing
+hcmc,decibel meter reading_GX012882_9c555238,500,5,89.8,changing
+hcmc,decibel meter reading_GX012887_9ceb9756,2000,20,90,changing
+hcmc,decibel meter reading_GX012887_9ceb9756,2100,21,91.1,changing
+hcmc,decibel meter reading_GX012908_ee386737,0,0,99.9,changing
+hcmc,decibel meter reading_GX012938_2b5a5c7e,1050,10.5,94.8,changing
+hcmc,decibel meter reading_GX013048_41b7e43e,338,13.52,94.7,changing
+hcmc,decibel meter reading_GX013063_fdc5a0a2,438,17.52,99.4,changing
+hcmc,decibel meter reading_GX013116_a4387cfa,688,27.52,97.9,changing
+hcmc,decibel meter reading_GX013160_1a2b7b99,150,1.5,89,changing
+hcmc,decibel meter reading_GX013227_c712b9cf,0,0,88.8,startup
+hcmc,decibel meter reading_GX013257_e0fe6170,300,3,99.9,changing
+hcmc,decibel meter reading_GX013257_e0fe6170,2650,26.5,98.5,changing
+hcmc,decibel meter reading_GX013257_e0fe6170,2950,29.5,98.3,changing
+hcmc,decibel meter reading_GX013312_5839a0f8,800,8,97.5,changing
+hcmc,decibel meter_GX013315_b0f52636,500,5,91.2,changing
+hcmc,decibel meter_GX013337_87a61daa,1450,14.5,91.7,changing

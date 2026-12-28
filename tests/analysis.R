@@ -3,6 +3,11 @@ source("tests/public.R")
 # Independently reconstruct the two main denominators and the 20-second
 # comparison from annotation records, without the generated clip table.
 city_results <- read.csv("data/derived/city_results.csv")
+false_peaks <- read.csv("data/annotations/false_peaks.csv")
+stopifnot(nrow(false_peaks) == 46, !anyDuplicated(false_peaks[c("video_id", "frame_number")]),
+          all(false_peaks$read_db >= 85), all(false_peaks$reason %in% c("changing", "startup")))
+corrected <- 0
+loud_read <- 0
 for (city in c("Delhi", "Ho Chi Minh City")) {
   if (city == "Delhi") {
     u <- arrow::read_parquet("data/annotations/readings.parquet")
@@ -28,6 +33,17 @@ for (city in c("Delhi", "Ho Chi Minh City")) {
     db <- u$raw_db
   }
   db[!is.na(db) & (db < 30 | db > 130)] <- NA
+  loud_read <- loud_read + sum(db >= 85, na.rm = TRUE)
+  # Match on elapsed time here because the pipeline matches on frame number.
+  id <- if (city == "Delhi") key else m$video_id
+  wrong <- false_peaks[false_peaks$city == if (city == "Delhi") "delhi" else "hcmc", ]
+  if (city != "Delhi") wrong$video_id <- sub("_[0-9a-f]{8}$", "", wrong$video_id)
+  for (j in seq_len(nrow(wrong))) {
+    at <- which(id == wrong$video_id[j] & abs(seconds - wrong$second[j]) < 1e-6)
+    stopifnot(length(at) == 1, db[at] == wrong$read_db[j])
+    db[at] <- NA
+    corrected <- corrected + 1
+  }
   clips <- split(seq_along(db), key)
   eligible <- lapply(clips, function(idx) idx[match(0:19, seconds[idx])])
   for (schedule in c("full", "first20", "complete")) {
@@ -42,6 +58,10 @@ for (city in c("Delhi", "Ho Chi Minh City")) {
               check$loud == sum(obs >= 85), check$displays == length(obs))
   }
 }
+stopifnot(corrected == nrow(false_peaks),
+          all(sprintf("\\newcommand{\\city%s}{%s}", c("LoudRead", "FalsePeaks", "StartUp"),
+                      c(loud_read, corrected, sum(false_peaks$reason == "startup"))) %in%
+                readLines("ms/cities.tex")))
 
 source("R/inputs.R")
 source("R/rider.R")
@@ -53,6 +73,10 @@ two <- list(list(id = "t", note = "test", captured_at = "1"),
 stopifnot(identical(screen_riders(two, function(x) "same")$keep, c(FALSE, TRUE)))
 raw <- jsonlite::fromJSON("data/rider/hcmc/noise.json")
 used <- arrow::read_parquet("data/derived/city_riders.parquet")
+settings <- read.csv("data/annotations/meter_settings.csv")
+stopifnot(!anyDuplicated(settings$stop_id),
+          all(settings$setting == ifelse(settings$city == "delhi", "slow", "fast")),
+          all(settings$stop_id[settings$city == "hcmc"] %in% raw$id))
 ex <- read.csv("data/derived/hcmc/rider_exclusions.csv")
 test_ids <- raw$id[is_test(raw$note, raw$title)]
 stopifnot(length(test_ids) == 15, setequal(test_ids, ex$id[ex$reason == "test"]),
@@ -115,19 +139,24 @@ stopifnot(nrow(compared) == nrow(observed), nrow(compared) == nrow(peaks),
 
 # Rebuild the contrasts from dates and raw form fields without paired().
 comparisons <- read.csv("data/derived/contrasts.csv")
-for (code in c("delhi", "hcmc")) {
+on_video <- aggregate(max_db ~ stop_id, merge(links, clips[c("video_id", "max_db")], by = "video_id"), max)
+for (measure in c("video", "log")) for (code in c("delhi", "hcmc")) {
   records <- if (code == "delhi") del else raw
   z <- subset(kept, city == code & distance_m <= 25 & !is.na(group))
+  if (measure == "video") z <- subset(z, stop_id %in% on_video$stop_id)
   a <- records[match(z$stop_id, records$id), ]
+  peak <- if (measure == "video") on_video$max_db[match(z$stop_id, on_video$stop_id)] else a$max_db
   hour <- as.integer(substr(a$captured_at, 12, 13))
   minute <- as.integer(substr(a$captured_at, 15, 16))
   local_minutes <- hour * 60 + minute + if (code == "delhi") 330 else 420
   blocks <- list(rep(1, nrow(z)), paste(a$itinerary_id, a$part), local_minutes %/% 120)
-  table <- subset(comparisons, city == code)
-  stopifnot(nrow(table) == 8, all(z$max_db == a$max_db), all(z$min_db == a$min_db))
-  for (i in 1:8) {
-    y <- if (i == 7) a$min_db else if (i == 8) a$max_db else
-      100 * (a$max_db >= c(85, 85, 85, 85, 80, 90)[i])
+  table <- comparisons[comparisons$city == code & comparisons$measure == measure, ]
+  rows <- if (measure == "video") c(1:6, 8) else 1:8
+  stopifnot(nrow(table) == length(rows), all(z$max_db == a$max_db), all(z$min_db == a$min_db))
+  for (r in seq_along(rows)) {
+    i <- rows[r]
+    y <- if (i == 7) a$min_db else if (i == 8) peak else
+      100 * (peak >= c(85, 85, 85, 85, 80, 90)[i])
     # Remove stratum means directly. With strata nested in dates, the CR2
     # adjustment for each date uses its share of the residual road variation.
     block <- blocks[[if (i %in% 2:3) i else 1]]
@@ -144,22 +173,13 @@ for (code in c("delhi", "hcmc")) {
       sqrt(outer(1 - weight, 1 - weight))
     df <- 1 / sum(projection^2)
     margin <- qt(.975, df) * se
-    stopifnot(length(weight) == table$days[i], sum(k) == table$stops[i],
-              abs(beta - table$gap[i]) < 1e-8, abs(se - table$se[i]) < 1e-8,
-              abs(df - table$df[i]) < 1e-8,
-              abs(beta - margin - table$low[i]) < 1e-8,
-              abs(beta + margin - table$high[i]) < 1e-8)
+    stopifnot(length(weight) == table$days[r], sum(k) == table$stops[r],
+              abs(beta - table$gap[r]) < 1e-8, abs(se - table$se[r]) < 1e-8,
+              abs(df - table$df[r]) < 1e-8,
+              abs(beta - margin - table$low[r]) < 1e-8,
+              abs(beta + margin - table$high[r]) < 1e-8)
   }
 }
-# Check what the text says about the overall curves and the two medians.
-peaks <- subset(locations, diameter == 25)
-gap <- vapply(65:105, function(k) {
-  rates <- tapply(peaks$peak >= k, peaks$city, mean)
-  100 * (rates[["delhi"]] - rates[["hcmc"]])
-}, 0)
-medians <- tapply(peaks$peak, peaks$city, median)
-stopifnot(all(abs(gap) < 6), mean(gap[65:105 < 85] < 0) > .5, all(gap[65:105 > 86] > 0),
-          sprintf("%.1f", medians[["delhi"]]) == sprintf("%.1f", medians[["hcmc"]]))
 field <- arrow::read_parquet("data/derived/field_frames.parquet")
 # Cross-check pooled stop counts against the full-clip summaries, including repeat clips.
 counts <- aggregate(cbind(readable, high) ~ stop_id, merge(links, clips, by = "video_id"), sum)
@@ -201,7 +221,8 @@ for (i in seq_len(nrow(win))) {
 # Reconstruct both panels from the original mapped visits and site identifiers.
 curves <- read.csv("data/derived/road_curves.csv")
 counts <- read.csv("data/derived/road_locations.csv")
-stopifnot(nrow(curves) == 164, nrow(counts) == 6)
+stopifnot(nrow(curves) == 328, nrow(counts) == 6)
+films <- read.csv("data/derived/video_locations.csv")
 for (code in c("delhi", "hcmc")) {
   a <- subset(members, city == code & diameter == 25 & !stop_id %in% flagged)
   by_site <- split(a, a$site)
@@ -212,21 +233,24 @@ for (code in c("delhi", "hcmc")) {
     "other"
   }, "")
   maxima <- vapply(by_site, function(s) max(s$max_db), 0)
+  seen <- vapply(by_site, function(s) max(-Inf, on_video$max_db[on_video$stop_id %in% s$stop_id]), 0)
   for (g in c("local", "major", "other")) {
     v <- maxima[classes == g]
     row <- subset(counts, city == code & road == g)
     stopifnot(nrow(row) == 1, length(v) == row$n, sum(v >= 85) == row$hits)
+    film <- subset(films, city == code & road == g)
+    s <- seen[classes == g]
+    stopifnot(nrow(film) == 1, sum(is.finite(s)) == film$n, sum(s >= 85) == film$hits,
+              sum(v[is.finite(s)] >= 85) == film$log_hits)
     if (g == "other") next
-    pts <- subset(curves, city == code & road == g)
-    stopifnot(identical(pts$level, 65:105),
-              max(abs(pts$share - sapply(65:105, function(k) 100 * mean(v >= k)))) < 1e-8)
+    for (measure in c("log", "video")) {
+      w <- if (measure == "log") v else s[is.finite(s)]
+      pts <- curves[curves$city == code & curves$road == g & curves$measure == measure, ]
+      stopifnot(identical(pts$level, 65:105),
+                max(abs(pts$share - sapply(65:105, function(k) 100 * mean(w >= k)))) < 1e-8)
+    }
   }
 }
-
-# Ho Chi Minh City leads on major roads at most levels from 75 to 90 dB, by most just above 80.
-major_gap <- with(subset(curves, road == "major"), tapply(share, list(level, city), sum))
-major_gap <- major_gap[, "delhi"] - major_gap[, "hcmc"]
-stopifnot(mean(major_gap[as.character(75:90)] < 0) > .5, names(which.min(major_gap)) %in% 80:82)
 
 # Every surveyed location contributes once, including other and unmatched roads.
 for (code in c("delhi", "hcmc")) {
@@ -243,11 +267,15 @@ strata <- read.csv("data/derived/post_strata.csv")
 major_tags <- c("trunk", "primary", "secondary")
 collapse <- function(tag) ifelse(tag %in% major_tags, "major",
   ifelse(tag %in% c("residential", "tertiary", "service"), tag, "rest"))
-stopifnot(nrow(strata) == 9)
+stopifnot(nrow(strata) == 15)
 for (i in seq_len(nrow(strata))) {
   row <- strata[i, ]
   a <- subset(members, city == row$city & diameter == 25)
-  if (row$stops == "main") a <- subset(a, !stop_id %in% flagged)
+  if (row$stops != "every") a <- subset(a, !stop_id %in% flagged)
+  if (row$stops == "video") {
+    a <- subset(a, stop_id %in% on_video$stop_id)
+    a$max_db <- on_video$max_db[match(a$stop_id, on_video$stop_id)]
+  }
   a <- a[order(-a$max_db), ]
   a <- a[!duplicated(a$site), ]
   weight <- rep(1, nrow(a))
@@ -316,4 +344,38 @@ for (suffix in c("", "_1s")) {
   for (k in names(sums)[-1]) {
     stopifnot(all(abs(sums[[k]] - elapsed[[paste0(k, suffix)]]) < 1e-7))
   }
+}
+
+# Check what the text says in words about the results.
+video <- subset(comparisons, measure == "video" & city == "delhi")
+steady <- subset(comparisons, !(measure == "video" & city == "delhi"))
+stopifnot(all(video$low < 0), all(video$high > 0), all(steady$low > 0))
+for (z in split(comparisons, comparisons$measure)) {
+  z <- z[z$city == "delhi", ]
+  stopifnot(all(z$gap[2:3] > z$gap[1]))
+}
+shares <- setNames(films$pct, paste(films$city, films$road))
+stopifnot(abs(shares[["hcmc major"]] - 75) < 5, abs(shares[["hcmc local"]] - 25) < 5)
+on_film <- subset(strata, stops == "video")
+base <- subset(on_film, weights == "surveyed")
+stopifnot(all(abs(on_film$estimate - base$estimate[match(on_film$city, base$city)]) < 4))
+stops <- read.csv("data/derived/stops.csv")
+for (code in c("delhi", "hcmc")) {
+  z <- subset(stops, city == code)
+  loud <- elapsed$stop_id %in% z$stop_id[z$loudest >= 85]
+  stopifnot(median(z$loudest) < 85, abs(mean(elapsed$returns[loud] > 0) - .5) < .1,
+            median(locations$peak[locations$city == code & locations$diameter == 25]) < 85)
+}
+stopifnot(abs(mean(stops$loudest[stops$city == "delhi"] >= 85) - .4) < .02)
+ahead <- with(subset(curves, measure == "video"), tapply(share, list(level, city, road), sum))
+stopifnot(all(ahead[, "hcmc", "major"] > ahead[, "hcmc", "local"]),
+          max(abs(ahead[as.character(85:105), "delhi", "major"] - ahead[as.character(85:105), "delhi", "local"])) < 10.5)
+
+# Every table in the paper is generated.
+stopifnot(!any(grepl("begin{tabular}", readLines("ms/soundscape.tex"), fixed = TRUE)))
+rounded <- readLines("tabs/duration.tex")
+for (k in list(c("Median time at or above", "seconds85"), c("Median recording length", "length_s"))) {
+  mid <- sapply(c("delhi", "hcmc"), function(code) median(elapsed[elapsed$city == code & elapsed$at85 > 0, k[2]]))
+  stopifnot(sum(startsWith(rounded, k[1]) &
+                  grepl(paste(sprintf("%.1f", mid), collapse = " & "), rounded, fixed = TRUE)) == 1)
 }
