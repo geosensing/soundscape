@@ -1,6 +1,5 @@
 # Preserve all annotations, including test clips, in the extraction audit.
 library(dplyr, warn.conflicts = FALSE)
-source("R/annotations.R")
 root <- "data/archives/hcmc"
 out <- "data/derived/hcmc"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
@@ -39,7 +38,7 @@ write.csv(filter(audit, missing_gps > 0 | invalid_fixes > 0),
 results <- "data/annotations/hcmc/readings.csv"
 if (file.exists(results)) {
   y <- read.csv(results, na.strings = c("", "NA"))
-  stopifnot(all(y$model == astra), !anyDuplicated(y$frame_filename),
+  stopifnot(all(y$model == "gpt-6.3-astra"), !anyDuplicated(y$frame_filename),
             all(y$frame_filename %in% x$frame_filename),
             all(y$status %in% c("ok", "unreadable", "out_of_range")),
             all((y$status == "ok") == !is.na(y$db)),

@@ -1,6 +1,6 @@
 # Reconcile completed HCMC batches with the original Delhi response reader.
 library(dplyr, warn.conflicts = FALSE)
-source("R/annotations.R")
+source("R/meter_readings.R")
 base <- "data/annotations/hcmc"
 batches <- file.path(base, "batches")
 plan <- jsonlite::read_json(file.path(base, "plan.json"), simplifyVector = TRUE)

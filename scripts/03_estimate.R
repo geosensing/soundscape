@@ -1,6 +1,5 @@
 library(dplyr, warn.conflicts = FALSE)
 source("R/inputs.R")
-source("R/rider.R")
 source("R/analysis.R")
 out <- "data/derived"
 read_tab <- function(name) read.csv(file.path(out, paste0(name, ".csv")), na.strings = c("", "NA"))
@@ -28,11 +27,29 @@ stopifnot(nrow(u) == 192, nrow(clips) == 190, length(d) == 11038, nrow(z) == 25,
           nrow(distinct(r, route, day)) == n_distinct(r$route),
           nrow(distinct(r, date, day)) == n_distinct(r$day), n_distinct(r$day) == n_distinct(r$date))
 
+check_plan <- function(r) {
+  plan <- jsonlite::fromJSON(source_file("plan"))
+  trips <- bind_rows(Map(function(day, trips) mutate(trips, day = day),
+                         plan$days$day, plan$days$trips))
+  stopifnot(all(paste(r$day, r$itinerary) %in%
+                  with(trips, paste(day, paste(itineraryId, part, sep = "-")))))
+  points <- read.csv(source_file("points"))
+  distance <- function(lat, lon) {
+    sqrt((111200 * outer(lat, points$lat, "-"))^2 + (97800 * outer(lon, points$lon, "-"))^2)
+  }
+  # A split itinerary can repeat its joining waypoint.
+  visits <- unique(round(do.call(rbind, trips$coords), 6))
+  matched <- distance(visits[, 1], visits[, 2]) < 1
+  stopifnot(all(colSums(matched) == 1), all(rowSums(matched) == 1))
+  near <- apply(distance(r$latitude, r$longitude), 1, min)
+  list(Waypoints = nrow(points), NearPoint = sum(near <= 50), Routes = n_distinct(r$route),
+       PlanRoutes = plan$uniqueItineraries, WayMedian = median(near))
+}
+
 daily <- paired(r)
 counts <- r |> filter(!is.na(group)) |> count(day, date, group) |>
   tidyr::pivot_wider(names_from = group, values_from = n, names_glue = "{group}_n")
 save_tab(left_join(daily, counts, by = "day") |> select(day, local, major, gap, local_n, major_n, date), "days")
-source("R/comparisons.R", local = new.env())
 major <- filter(r, group == "major")
 home <- filter(r, group == "local")
 values <- c(list(

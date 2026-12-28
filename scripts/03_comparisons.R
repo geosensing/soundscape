@@ -1,3 +1,11 @@
+library(dplyr, warn.conflicts = FALSE)
+source("R/inputs.R")
+source("R/rider.R")
+source("R/analysis.R")
+out <- "data/derived"
+read_tab <- function(name) read.csv(file.path(out, paste0(name, ".csv")), na.strings = c("", "NA"))
+save_tab <- function(data, name) readr::write_csv(data, file.path(out, paste0(name, ".csv")), na = "")
+
 # Compare route parts because HCMC uses a single itinerary ID per day.
 delhi <- jsonlite::fromJSON("data/rider/readings.json")$readings
 hcmc <- jsonlite::fromJSON("data/rider/hcmc/noise.json")
@@ -34,6 +42,15 @@ duration <- bind_rows(
 recordings <- frames |>
   left_join(duration, by = "video_id", relationship = "many-to-one") |>
   arrange(video_id, second)
+# A return requires an observed lower reading in the same recording.
+time_above <- function(t, db, end) {
+  stopifnot(length(t) == length(db), t[1] == 0, all(diff(t) > 0), end >= max(t))
+  width <- diff(c(0, (head(t, -1) + tail(t, -1)) / 2, end))
+  high <- db >= 85
+  observed <- high[!is.na(high)]
+  tibble(seconds85 = sum(width[which(high)]), unknown = sum(width[is.na(high)]),
+         returns = max(0, sum(rle(observed)$values) - 1), length_s = end)
+}
 elapsed <- function(data) {
   data |> group_by(stop_id, video_id) |>
     reframe(time_above(second, db, first(end))) |>
@@ -82,6 +99,25 @@ site_counts <- sites |> summarize(n = n(), hits = sum(peak >= 85),
                                  pct = 100 * mean(peak >= 85), .by = c(city, road))
 stopifnot(nrow(site_counts) == 6, all(site_counts$n > 0))
 save_tab(site_counts, "road_locations")
+road_class <- function(x) case_when(
+  !is.na(road_group(x)) ~ road_group(x),
+  x %in% c("tertiary", "service") ~ x,
+  TRUE ~ "other"
+)
+
+# Weight class shares by mapped length. The lengths are treated as known, so the
+# interval reflects only variation in the readings, clustered by survey date.
+post_stratify <- function(sites, km) {
+  z <- filter(sites, class %in% km$class)
+  stopifnot(!anyDuplicated(km$class), setequal(z$class, km$class))
+  weight <- km$km[match(sort(km$class), km$class)] / sum(km$km)
+  fit <- lm(high ~ 0 + factor(class, levels = sort(km$class)), data = z)
+  ci <- clubSandwich::linear_contrast(fit, vcov = "CR2", cluster = z$date,
+                                      contrasts = matrix(weight, nrow = 1),
+                                      test = "Satterthwaite")
+  tibble(locations = nrow(z), estimate = ci$Est, low = ci$CI_L, high = ci$CI_U)
+}
+
 # Correct the mix of road classes using each city's own mapped kilometers.
 mapped <- read_tab("road_length") |> mutate(class = road_class(highway)) |>
   summarize(km = sum(km), .by = c(city, class))
@@ -94,7 +130,9 @@ class_sites <- function(visits) {
 visits <- arrow::read_parquet(file.path(out, "site_members.parquet")) |> filter(diameter == 25)
 all_sites <- class_sites(visits)
 # Only the Delhi riders marked traffic stops.
-planned_sites <- class_sites(filter(visits, city == "delhi", !stop_id %in% r$stop_id[r$traffic]))
+traffic_stops <- arrow::read_parquet(file.path(out, "riders.parquet")) |>
+  filter(traffic) |> pull(stop_id)
+planned_sites <- class_sites(filter(visits, city == "delhi", !stop_id %in% traffic_stops))
 stopifnot(all(all_sites$dates == 1))
 road_mix <- all_sites |> summarize(n = n(), pct = mean(high), .by = c(city, class)) |>
   mutate(sample_pct = 100 * n / sum(n), .by = city) |>

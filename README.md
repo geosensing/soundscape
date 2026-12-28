@@ -45,9 +45,12 @@ A checkout without those local inputs can still compile the saved exhibits.
 | [Prepare HCMC](scripts/hcmc.R) | Frame annotations, extraction audit and test exclusions |
 | [06 Compare video schedules](scripts/06_cities.R) | Per-clip maxima and schedule comparisons |
 | [07 Group locations](scripts/07_locations.R) | Location maxima, visit counts and linked video results |
-| [03 Estimate](scripts/03_estimate.R) | [Two-city comparisons](R/comparisons.R), stop summaries and matched windows under `data/derived/`, plus [manuscript values](ms/values.tex) |
+| [03 Estimate](scripts/03_estimate.R) | Delhi summaries by day and [manuscript values](ms/values.tex) |
+| [03 Compare cities](scripts/03_comparisons.R) | Road contrasts, stop summaries, matched windows and post-stratified shares under `data/derived/`, plus [manuscript values](ms/comparisons.tex) |
 | [04 Figures](scripts/04_figures.R) | [Road distributions](figs/road_curves.pdf), [stop estimates](figs/stop_gaps.pdf) and [location threshold curves](figs/readings.pdf) |
-| [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex) and [stop summaries](tabs/stop_summary.tex) |
+| [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex), [stop summaries](tabs/stop_summary.tex), [road mix](tabs/road_mix.tex) and [weighted shares](tabs/post_strata.tex) |
+
+Code in `R/` is shared by at least two scripts. Everything else lives in the script that uses it.
 
 The original export assumed 50 frames per second for every clip.
 Use the frame rates from the camera metadata and check the location

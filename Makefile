@@ -14,6 +14,7 @@ paper:
 	Rscript --vanilla scripts/06_cities.R
 	Rscript --vanilla scripts/07_locations.R
 	Rscript --vanilla scripts/03_estimate.R
+	Rscript --vanilla scripts/03_comparisons.R
 	Rscript --vanilla scripts/04_figures.R
 	Rscript --vanilla scripts/05_tables.R
 	$(MAKE) manuscript

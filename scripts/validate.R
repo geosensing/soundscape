@@ -1,5 +1,64 @@
 library(dplyr, warn.conflicts = FALSE)
-source("R/annotations.R")
+source("R/meter_readings.R")
+
+model_scores <- function(data, sample, reference) {
+  x <- data[!is.na(data[[reference]]), ]
+  error <- function(model) abs(x[[model]] - x[[reference]])
+  hit <- function(e) !is.na(e) & e <= 1
+  baseline <- hit(error(sol))
+  bind_rows(lapply(models, function(m) {
+    e <- error(m)
+    tibble(sample, model = m, n = nrow(x), exact = sum(e == 0, na.rm = TRUE),
+           within_1 = sum(hit(e)), over_5 = sum(e > 5, na.rm = TRUE), missing = sum(is.na(e)),
+           gain_vs_sol = sum(hit(e) & !baseline), loss_vs_sol = sum(!hit(e) & baseline))
+  }))
+}
+
+# Count subsets with each possible combination of wins, losses and ties.
+subsets <- function(row, size) {
+  wins <- row$gain_vs_sol
+  losses <- row$loss_vs_sol
+  x <- expand.grid(a = 0:wins, b = 0:losses)
+  p <- with(x, choose(wins, a) * choose(losses, b) *
+              choose(row$n - wins - losses, size - a - b) / choose(row$n, size))
+  stopifnot(abs(sum(p) - 1) < 1e-10)
+  tibble(size, astra_ahead = sum(p[x$a > x$b]), tied = sum(p[x$a == x$b]),
+         sol_ahead = sum(p[x$a < x$b]))
+}
+
+vote <- function(values) {
+  x <- sort(unname(values))
+  majority <- x[duplicated(x)][1]
+  consensus <- NA_real_
+  if (length(x) >= 2) {
+    pairs <- combn(x, 2)
+    gap <- round(10 * (pairs[2, ] - pairs[1, ]))
+    if (min(gap) <= 10) consensus <- round(mean(colMeans(pairs)[gap == min(gap)]), 2)
+  }
+  c(majority = majority, median = if (length(x) == 3) median(x) else NA_real_,
+    consensus = consensus)
+}
+
+vote_scores <- function(panel, reference) {
+  x <- filter(panel, sol_repeated, !is.na(.data[[reference]]))
+  draws <- as.matrix(x[c(sol, "sol_draw2", "sol_draw3")])
+  colnames(draws) <- c("first", "second", "third")
+  predictions <- cbind(draws, t(apply(draws, 1, vote)), astra = x[[astra]])
+  errors <- round(abs(predictions - x[[reference]]), 2)
+  first <- errors[, 1]
+  hit <- function(e) !is.na(e) & e <= 1
+  mse <- function(e) round(mean(e^2, na.rm = TRUE), 4)
+  bind_rows(lapply(colnames(errors), function(method) {
+    e <- errors[, method]
+    both <- !is.na(first) & !is.na(e)
+    tibble(reference, method, n = length(e), returned = sum(!is.na(e)),
+           within_1 = sum(hit(e)), over_5 = sum(e > 5, na.rm = TRUE),
+           gained = sum(hit(e) & !hit(first)), lost = sum(!hit(e) & hit(first)),
+           mse = mse(e), shared = sum(both), first_shared_mse = mse(first[both]),
+           shared_mse = mse(e[both]))
+  }))
+}
+
 out <- "data/derived"
 dir.create(out, showWarnings = FALSE)
 inv <- arrow::read_parquet(file.path(archive, "inventory.parquet"))
