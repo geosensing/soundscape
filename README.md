@@ -230,4 +230,6 @@ lines for each direction. The script reports results with and without
 service roads.
 
 The footprints have different geographic definitions. These road lengths
-describe the sampling areas only. They do not enter the noise estimates.
+describe the sampling areas only. Run this step before `make paper`, which uses
+them to post-stratify the appendix estimates. Each city is weighted by its own
+road kilometers. The results are in road_mix.csv and post_strata.csv under data/derived.

@@ -221,6 +221,32 @@ for (code in c("delhi", "hcmc")) {
   stopifnot(command %in% readLines("ms/locations.tex"))
 }
 
+# Reweight individual locations to the mapped mix without the class table or model.
+km <- read.csv("data/derived/road_length.csv")
+strata <- read.csv("data/derived/post_strata.csv")
+major_tags <- c("trunk", "primary", "secondary")
+collapse <- function(tag) ifelse(tag %in% major_tags, "major",
+  ifelse(tag %in% c("residential", "tertiary", "service"), tag, "rest"))
+notes <- vapply(del$id, function(id) paste0("", del$note[del$id == id]), "")
+flagged <- del$id[grepl("traffic (stop|jam)", notes, ignore.case = TRUE)]
+stopifnot(nrow(strata) == 9)
+for (i in seq_len(nrow(strata))) {
+  row <- strata[i, ]
+  a <- subset(members, city == row$city & diameter == 25)
+  if (row$stops == "planned") a <- subset(a, !stop_id %in% flagged)
+  a <- a[order(-a$max_db), ]
+  a <- a[!duplicated(a$site), ]
+  weight <- rep(1, nrow(a))
+  if (row$weights != "surveyed") {
+    roads <- subset(km, city == row$city & (row$weights == "service" | highway != "service"))
+    a <- subset(a, distance_m <= 25 & collapse(road_type) %in% collapse(roads$highway))
+    lengths_km <- tapply(roads$km, collapse(roads$highway), sum)
+    weight <- as.vector(lengths_km[collapse(a$road_type)] / table(collapse(a$road_type))[collapse(a$road_type)])
+  }
+  stopifnot(nrow(a) == row$locations, row$low < row$estimate, row$estimate < row$high,
+            abs(100 * sum(weight * (a$max_db >= 85)) / sum(weight) - row$estimate) < 1e-8)
+}
+
 # Match the appendix counter to the section containing each labeled exhibit.
 tex <- readLines("ms/soundscape.tex")
 aux <- readLines("ms/soundscape.aux")

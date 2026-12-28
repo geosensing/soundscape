@@ -1,5 +1,6 @@
 library(dplyr, warn.conflicts = FALSE)
 source("R/inputs.R")
+source("R/rider.R")
 source("R/analysis.R")
 out <- "data/derived"
 read_tab <- function(name) read.csv(file.path(out, paste0(name, ".csv")), na.strings = c("", "NA"))

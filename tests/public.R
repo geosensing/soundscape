@@ -16,6 +16,12 @@ stopifnot(vote(c(70, 70, NA))["majority"] == 70,
           is.na(vote(c(70, 72, NA))["consensus"]),
           vote(c(70, 71, 72))["consensus"] == 71)
 
+# Class shares of 50 and 0 percent, weighted 1:3, give 12.5 whatever the sample mix.
+toy <- tibble(class = rep(c("a", "b", "unmatched"), c(4, 2, 1)), date = c(1, 1, 2, 2, 1, 2, 1),
+              high = c(100, 0, 100, 0, 0, 0, 100))
+fit <- post_stratify(toy, tibble(class = c("b", "a"), km = c(3, 1)))
+stopifnot(fit$locations == 6, abs(fit$estimate - 12.5) < 1e-8)
+
 # The unknown interval cannot by itself separate two loud episodes.
 a <- time_above(c(0, .5, 1, 1.5, 2), c(85, NA, 87, 80, 90), 2.4)
 stopifnot(abs(a$seconds85 - 1.4) < 1e-9, a$unknown == .5, a$returns == 1)

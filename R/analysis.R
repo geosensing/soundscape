@@ -63,6 +63,19 @@ road_fe <- function(data, outcome = "high", block = NULL, minimum = 1) {
          gap = ci$beta, se = ci$SE, df = ci$df, low = ci$CI_L, high = ci$CI_U)
 }
 
+# Weight class shares by mapped length. The lengths are treated as known, so the
+# interval reflects only variation in the readings, clustered by survey date.
+post_stratify <- function(sites, km) {
+  z <- filter(sites, class %in% km$class)
+  stopifnot(!anyDuplicated(km$class), setequal(z$class, km$class))
+  weight <- km$km[match(sort(km$class), km$class)] / sum(km$km)
+  fit <- lm(high ~ 0 + factor(class, levels = sort(km$class)), data = z)
+  ci <- clubSandwich::linear_contrast(fit, vcov = "CR2", cluster = z$date,
+                                      contrasts = matrix(weight, nrow = 1),
+                                      test = "Satterthwaite")
+  tibble(locations = nrow(z), estimate = ci$Est, low = ci$CI_L, high = ci$CI_U)
+}
+
 # A return requires an observed lower reading in the same recording.
 time_above <- function(t, db, end) {
   stopifnot(length(t) == length(db), t[1] == 0, all(diff(t) > 0), end >= max(t))
