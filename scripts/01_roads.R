@@ -46,8 +46,8 @@ arrow::write_parquet(r, file.path(out, "city_riders.parquet"))
 print(count(r, city, road_type), n = 50)
 print(r |> summarize(n = n(), med = median(distance_m), far = max(distance_m),
                      beyond = sum(distance_m > 25), .by = city))
-# Only the Delhi protocol asked for readings at traffic stops. Estimates leave them
-# out so that both cities describe the same kind of stop.
+# Only Delhi recorded traffic flags. FALSE in Ho Chi Minh City means that no
+# stop is excluded on this ground. The logs cannot establish traffic conditions.
 main <- filter(r, !traffic)
 daily <- function(data, cutoff) {
   data |> filter(distance_m <= cutoff) |> group_by(city) |>
