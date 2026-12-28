@@ -37,11 +37,11 @@ paired_table(mix, "class", c("n", "sample_pct", "km_pct", "pct"),
              c("Count", "Sites %", "Km %", "Loud %"), "tabs/road_mix.tex",
              name = "Road class", linesep = "")
 strata <- read.csv("data/derived/post_strata.csv")
-rows <- expand.grid(weights = c("surveyed", "no_service", "service"), stops = c("all", "planned"),
+rows <- expand.grid(weights = c("surveyed", "no_service", "service"), stops = c("main", "every"),
                     city = c("delhi", "hcmc"))
 strata <- merge(rows, strata, all.x = TRUE, sort = FALSE)
 strata <- strata[order(strata$city, strata$stops, strata$weights), ]
-strata$label <- paste0(ifelse(strata$stops == "all", "All stops", "No traffic stops"), ", ",
+strata$label <- paste0(ifelse(strata$stops == "main", "Main sample", "With traffic stops"), ", ",
                        c(surveyed = "as surveyed", no_service = "weighted, no service roads",
                          service = "weighted, all roads")[as.character(strata$weights)])
 strata$interval <- with(strata, ifelse(is.na(estimate), "--", sprintf("[%.1f, %.1f]", low, high)))

@@ -44,7 +44,8 @@ sites <- function(x) {
 }
 members <- r |> group_by(city) |> group_modify(~ sites(.x)) |> ungroup()
 arrow::write_parquet(members, file.path(root, "site_members.parquet"))
-locations <- members |> group_by(city, diameter, site) |>
+# Keep marked traffic stops in the members for the appendix, but not in the locations.
+locations <- members |> filter(!traffic) |> group_by(city, diameter, site) |>
   summarize(visits = n(), peak = max(max_db), clips = sum(clips, na.rm = TRUE),
             video = if (any(!is.na(video_max))) max(video_max, na.rm = TRUE) else NA_real_,
             .groups = "drop")
