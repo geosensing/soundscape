@@ -285,7 +285,9 @@ clubSandwich CR2 clustered by date with Satterthwaite degrees of freedom.
 The two-city curves in road_curves.csv use one maximum per location.
 road_locations.csv includes all other and unmatched sites in a third
 group so all locations count toward the overall city estimates. No weighting of
-stops by waypoint selection probabilities is justified. The analysis
+stops by waypoint selection probabilities is justified. The appendix
+post-stratifies road classes to mapped kilometers, with and without the flagged
+traffic stops. This corrects the mix of classes, not the choice of stops within one. The analysis
 is exploratory. The threshold and exclusions were chosen after seeing
 the pooled results. data/derived/windows.csv reports percentages for each city and road group. The 20-second comparison requires exactly one linked clip per stop.
 

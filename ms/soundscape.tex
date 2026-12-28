@@ -195,6 +195,44 @@ The estimates changed little when we compared stops on the same part of a route 
 The difference persisted when we required two stops per class each day and when we changed the threshold. Even the minimum reading was higher on average on major roads. We chose these checks after inspecting the data. With few dates, particularly in Ho Chi Minh City, the intervals are approximate.
 
 \clearpage
+\section{Weighting by Road Length}\label{app:mix}
+The share of surveyed locations that reached 85 dB depends on how often riders stopped on each class of road. Major roads made up \bothdelhimajorSampleShare\% of the Delhi locations but \bothdelhimajorKmShare\% of the mapped road kilometers in the Delhi study area. In Ho Chi Minh City they made up \bothhcmcmajorSampleShare\% of the locations and \bothhcmcmajorKmShare\% of the kilometers (Table~\ref{tab:mix}).
+
+\begin{table}[H]
+\centering
+\caption{Surveyed Locations and Mapped Road Length by Road Class}
+\label{tab:mix}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{../tabs/road_mix.tex}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+The columns for each city give the number of locations, their percentage of all surveyed locations, the class's percentage of mapped road kilometers and the percentage of locations that reached 85 dB. Major roads include trunk, primary and secondary roads. Other mapped roads include motorways, ramps, living streets and unclassified roads. Unmatched locations had no mapped motor road within 25 meters. Lengths come from OpenStreetMap, clipped to the Delhi boundary and to the rectangle used to sample Ho Chi Minh City.
+\end{minipage}
+\end{table}
+
+We post-stratify by road class. For each city we multiply the share of locations in class $c$ that reached 85 dB, $\hat p_c$, by the class's length in kilometers, $L_c$, and compute
+\[
+\hat p = \frac{\sum_c L_c\,\hat p_c}{\sum_c L_c}.
+\]
+Each city keeps its own road network. The result estimates the chance of a loud reading at a random point along that network if the surveyed locations represent the roads in their class. Table~\ref{tab:poststrata} gives estimates with and without service roads because we surveyed few of them.
+
+\begin{table}[H]
+\centering
+\caption{Share of Locations Reaching 85 dB, Weighted by Road Length}
+\label{tab:poststrata}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{../tabs/post_strata.tex}
+\par\medskip
+\begin{minipage}{\linewidth}\footnotesize
+The first row in each group gives every surveyed location equal weight. Weighted rows leave out unmatched locations. The last three rows drop the \dnTraffic{} Delhi stops that the rider marked as traffic stops or jams. The notes in Ho Chi Minh City did not identify traffic stops. We cluster standard errors by survey date and use the CR2 correction and Satterthwaite degrees of freedom for the 95\% intervals. The intervals treat road lengths as known.
+\end{minipage}
+\end{table}
+
+Weighting corrects the mix of road classes. It cannot correct the choice of where to stop within a class. The Delhi protocol called for readings at traffic stops, which were louder than other stops on the same class of road, so we also report Delhi without them. A road mapped as two lines, one per direction, counts twice in these lengths. We chose this analysis after inspecting the data.
+
+\clearpage
 \section{Video and Rider Readings at the Same Stops}\label{app:linked}
 The linked recordings cover \bothdelhiLinked{} stops at \locdelhiSiteLinked{} locations in Delhi and \bothhcmcLinked{} stops at \lochcmcSiteLinked{} locations in Ho Chi Minh City. One Delhi location had two visits with a matched recording. We pool all readable frames from a stop before computing each summary in Table~\ref{tab:linked}. Each stop then counts once. The video maximum exceeded the logged maximum by more than 5 dB at \bothdelhiAbove{} stops in Delhi and \bothhcmcAbove{} in Ho Chi Minh City.
 

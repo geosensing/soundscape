@@ -82,6 +82,37 @@ site_counts <- sites |> summarize(n = n(), hits = sum(peak >= 85),
                                  pct = 100 * mean(peak >= 85), .by = c(city, road))
 stopifnot(nrow(site_counts) == 6, all(site_counts$n > 0))
 save_tab(site_counts, "road_locations")
+# Correct the mix of road classes using each city's own mapped kilometers.
+mapped <- read_tab("road_length") |> mutate(class = road_class(highway)) |>
+  summarize(km = sum(km), .by = c(city, class))
+class_sites <- function(visits) {
+  visits |> mutate(class = if_else(distance_m <= 25, road_class(road_type), "unmatched")) |>
+    summarize(class = if (n_distinct(class) == 1) first(class) else "unmatched",
+              dates = n_distinct(date), date = first(date),
+              high = 100 * (max(max_db) >= 85), .by = c(city, site))
+}
+visits <- arrow::read_parquet(file.path(out, "site_members.parquet")) |> filter(diameter == 25)
+all_sites <- class_sites(visits)
+# Only the Delhi riders marked traffic stops.
+planned_sites <- class_sites(filter(visits, city == "delhi", !stop_id %in% r$stop_id[r$traffic]))
+stopifnot(all(all_sites$dates == 1))
+road_mix <- all_sites |> summarize(n = n(), pct = mean(high), .by = c(city, class)) |>
+  mutate(sample_pct = 100 * n / sum(n), .by = city) |>
+  left_join(mutate(mapped, km_pct = 100 * km / sum(km), .by = city),
+            by = c("city", "class"), relationship = "one-to-one")
+save_tab(road_mix, "road_mix")
+weighted <- function(sites) {
+  bind_rows(lapply(split(sites, sites$city), function(z) {
+    km <- filter(mapped, city == z$city[1])
+    raw <- clubSandwich::conf_int(lm(high ~ 1, data = z), vcov = "CR2", cluster = z$date)
+    bind_rows(surveyed = tibble(locations = nrow(z), estimate = raw$beta,
+                                low = raw$CI_L, high = raw$CI_U),
+              no_service = post_stratify(z, filter(km, class != "service")),
+              service = post_stratify(z, km), .id = "weights") |> mutate(city = z$city[1])
+  }))
+}
+post_strata <- bind_rows(all = weighted(all_sites), planned = weighted(planned_sites), .id = "stops")
+save_tab(post_strata, "post_strata")
 curves <- bind_rows(lapply(65:105, function(k) {
   sites |> filter(road != "other") |>
     summarize(share = 100 * mean(peak >= k), .by = c(city, road)) |> mutate(level = k)
@@ -144,6 +175,8 @@ for (code in c("delhi", "hcmc")) {
     vals <- c(vals, setNames(c(row$n, row$hits, row$pct),
                              paste0(g, c("SiteCount", "SiteHits", "SitePct"))))
   }
+  major <- filter(road_mix, city == code, class == "major")
+  vals <- c(vals, majorSampleShare = major$sample_pct, majorKmShare = major$km_pct)
   ints <- grepl("^(Band|Next|Near|Linked|Days|Video|Rider|Above|Fixed|VideoOnly|RiderOnly)$|Stops$|Hits$|Count$", names(vals))
   v <- c(v, setNames(ifelse(ints, sprintf("%.0f", vals), sprintf("%.1f", vals)), paste0(code, names(vals))))
 }

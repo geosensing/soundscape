@@ -1,4 +1,4 @@
-# Optional audit of mapped centerlines. These proportions never weight noise readings.
+# Mapped centerline kilometers by class, used to post-stratify the appendix estimates.
 library(dplyr, warn.conflicts = FALSE)
 library(sf, warn.conflicts = FALSE)
 source("R/rider.R")
