@@ -274,16 +274,21 @@ Run `make paper` with the inputs above, the local route plan, StreetScope
 sampled points, R, XeLaTeX and latexmk. Run `make manuscript`
 to compile the same manuscript from the saved figures and tables.
 
-The main outcome is a rider maximum of at least 85 dB. In data/derived/days.csv,
+The main outcome is a video maximum of at least 85 dB. The rider maximum is
+reported beside it. Claude viewed every frame read as 85 dB or more, and
+data/annotations/false_peaks.csv lists the ones it judged false. Most were filmed
+while the display changed, and three show the start-up test. The analysis
+treats them as unreadable. Frames read below 85 dB were not checked. In data/derived/days.csv,
 local and major are percentages on residential and major roads. The latter
 combine trunk, primary and secondary roads. Only days with both groups
 contribute. The 99 stops marked as traffic stops or jams are left out here and in every
 main estimate. data/derived/contrasts.csv reports fixed-effects regressions
-by city at the stop level. Each stratum with m major and r residential
+by city at the stop level, for the video and the logged maximum. Each stratum with m major and r residential
 stops receives weight proportional to m*r/(m+r). Strata are dates,
 date by route part, or date by local two-hour period. Inference uses
 clubSandwich CR2 clustered by date with Satterthwaite degrees of freedom.
-The two-city curves in road_curves.csv use one maximum per location.
+The curves in road_curves.csv use one maximum per location and measure.
+video_locations.csv holds the video counts by road class.
 road_locations.csv includes all other and unmatched sites in a third
 group so all locations count toward the overall city estimates. No weighting of
 stops by waypoint selection probabilities is justified. The appendix

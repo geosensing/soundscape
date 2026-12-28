@@ -2,17 +2,18 @@
 
 [Manuscript](ms/soundscape.pdf) · [LaTeX](ms/soundscape.tex) · [References](ms/references.bib) · [Image archive](https://doi.org/10.5281/zenodo.25619874)
 
-We count each surveyed location once, using its highest rider-logged
-reading across visits. The main result is the share reaching 85 dB.
-At filmed stops where the meter reached 85 dB, we estimate total time
-at or above 85 dB and count returns after an intervening lower reading.
-Each stop counts once.
-We compare cities separately on residential streets and major roads.
-Each overall share uses all locations in that city, including other and
-unmatched roads, but not the 99 Delhi stops marked as traffic stops or jams.
-Ho Chi Minh City had no readings at traffic stops. The appendix reports Delhi
-with them. The appendix fits stop-level
-regressions with date fixed effects and CR2 intervals clustered by date.
+The main result is the share of filmed locations where the meter reached
+85 dB on video, on major roads and on residential streets. We show the
+riders' logged maxima beside it, which cover more locations. Each location
+counts once, using its highest reading across visits. We compare streets
+within each city. The meters were set to FAST in Delhi and SLOW in Ho Chi
+Minh City, so levels are not comparable between them.
+
+At filmed stops that reached 85 dB, we estimate total time at or above that
+level and count returns after an intervening lower reading. The 99 Delhi stops
+marked as traffic stops or jams are left out, and the appendix reports Delhi
+with them. The appendix fits stop-level regressions with date fixed effects
+and CR2 intervals clustered by date.
 
 ## Build the paper
 
@@ -49,8 +50,8 @@ A checkout without those local inputs can still compile the saved exhibits.
 | [07 Group locations](scripts/07_locations.R) | Location maxima, visit counts and linked video results |
 | [03 Estimate](scripts/03_estimate.R) | Delhi summaries by day and [manuscript values](ms/values.tex) |
 | [03 Compare cities](scripts/03_comparisons.R) | Road contrasts, stop summaries, matched windows and post-stratified shares under `data/derived/`, plus [manuscript values](ms/comparisons.tex) |
-| [04 Figures](scripts/04_figures.R) | [Road distributions](figs/road_curves.pdf), [stop estimates](figs/stop_gaps.pdf) and [location threshold curves](figs/readings.pdf) |
-| [05 Tables](scripts/05_tables.R) | [Road contrasts](tabs/contrasts.tex), [stop summaries](tabs/stop_summary.tex), [road mix](tabs/road_mix.tex) and [weighted shares](tabs/post_strata.tex) |
+| [04 Figures](scripts/04_figures.R) | [Road distributions](figs/road_curves.pdf) and [stop estimates](figs/stop_gaps.pdf) |
+| [05 Tables](scripts/05_tables.R) | Road contrasts on [video](tabs/contrasts_video.tex) and in the [logs](tabs/contrasts_log.tex), [stop summaries](tabs/stop_summary.tex), [road mix](tabs/road_mix.tex), [weighted shares](tabs/post_strata.tex) and every other table in the paper |
 
 Code in `R/` is shared by at least two scripts. Everything else lives in the script that uses it.
 
@@ -79,6 +80,8 @@ still fails the local inventory check.
 | `data/samples/` | Sample membership and seed, with references to the source images |
 | `data/annotations/human/` and `data/annotations/batches/` | Original human reviews and batch records grouped by model family |
 | `data/annotations/` | Verified meter readings in `readings.parquet`, matched reviews in `validation.parquet` and estimated OpenAI spending in `costs.csv` |
+| `data/annotations/false_peaks.csv` | Frames wrongly read as 85 dB or more, which `scripts/06_cities.R` treats as unreadable |
+| `data/annotations/meter_settings.csv` | Stops whose photo shows SLOW in Delhi or FAST in Ho Chi Minh City |
 | `data/rider/` | Rider observations, fixed road labels and local air measurements |
 | `data/derived/` | Rebuildable intermediate files |
 
@@ -188,12 +191,12 @@ and writes the ZIPs and checksums in `data/archives/zenodo`. Review image
 privacy, permissions, access settings and license before upload.
 
 The HCMC preparation command also writes the manuscript counts in
-`ms/hcmc-values.tex` and the coverage table in `tabs/hcmc.tex`.
+`ms/hcmc-values.tex` and the coverage counts that `scripts/05_tables.R` turns into `tabs/hcmc.tex`.
 Run `make manuscript` to rebuild the PDF from the saved exhibits.
 
 The video analysis in scripts/06_cities.R writes city_clips.csv and
-city_results.csv under data/derived and generates the manuscript table and
-values. A clip contributes to the peak denominator when it has at least
+city_results.csv under data/derived and generates the manuscript values.
+scripts/05_tables.R makes the table. A clip contributes to the peak denominator when it has at least
 one usable observation under that schedule. The paired sensitivity rows
 keep the same clips while varying the sampling schedule.
 

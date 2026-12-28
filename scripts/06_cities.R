@@ -14,6 +14,14 @@ x <- bind_rows(
 stopifnot(!anyDuplicated(x[c("city", "video_id", "frame_number")]),
           all(x$fps > 0), all(is.na(x$db) | between(x$db, 30, 130)))
 x <- mutate(x, second = frame_number / fps)
+# Some frames caught the display between two numbers, or in its start-up test, and
+# were read as loud. The true level is unknown, so treat them as unreadable.
+false_peaks <- read.csv("data/annotations/false_peaks.csv")
+hit <- match(paste(false_peaks$video_id, false_peaks$frame_number), paste(x$video_id, x$frame_number))
+stopifnot(!anyNA(hit), !anyDuplicated(hit), abs(x$db[hit] - false_peaks$read_db) < 1e-6,
+          false_peaks$read_db >= 85)
+loud_read <- sum(x$db >= 85, na.rm = TRUE)
+x$db[hit] <- NA
 source("R/analysis.R")
 arrow::write_parquet(x, file.path(root, "field_frames.parquet"))
 summarize_clips <- function(data) {
@@ -65,6 +73,11 @@ for (i in seq_len(nrow(tab))) {
 d <- read.csv("data/derived/location_check.csv")
 h <- anti_join(read.csv("data/hcmc/exif_metadata.csv"), omit, by = "video_id")
 stopifnot(setequal(d$video_id, delhi$video_id), setequal(h$video_id, hcmc$video_id))
+# Count unreadable frames first as quiet and then as loud.
+bound <- function(place, missing) {
+  db <- x$db[x$city == place]
+  one(100 * mean(ifelse(is.na(db), missing, db >= 85)))
+}
 values <- c(values, HcValid = fmt(sum(!is.na(hcmc$db))),
             HcBlank = fmt(sum(hcmc$status == "unreadable")),
             HcOutside = fmt(sum(hcmc$status == "out_of_range")),
@@ -72,23 +85,9 @@ values <- c(values, HcValid = fmt(sum(!is.na(hcmc$db))),
             HcMedian = one(median(hcmc$db, na.rm = TRUE)),
             HcLength = one(median(h$video_duration_sec)),
             HcMin = one(min(h$video_duration_sec)), HcMax = one(max(h$video_duration_sec)),
-            HcLow = one(100 * sum(hcmc$db >= 85, na.rm = TRUE) / nrow(hcmc)),
-            HcHigh = one(100 * sum(is.na(hcmc$db) | hcmc$db >= 85) / nrow(hcmc)),
-            DelhiLow = one(100 * sum(delhi$decibel >= 85, na.rm = TRUE) / nrow(delhi)),
-            DelhiHigh = one(100 * sum(is.na(delhi$decibel) | delhi$decibel >= 85) / nrow(delhi)),
+            HcLow = bound("Ho Chi Minh City", FALSE), HcHigh = bound("Ho Chi Minh City", TRUE),
+            DelhiLow = bound("Delhi", FALSE), DelhiHigh = bound("Delhi", TRUE),
+            LoudRead = fmt(loud_read), FalsePeaks = nrow(false_peaks),
+            StartUp = sum(false_peaks$reason == "startup"),
             DelhiTimed = fmt(sum(first20$city == "Delhi" & first20$samples == 20)))
 writeLines(sprintf("\\newcommand{\\city%s}{%s}", names(values), values), "ms/cities.tex")
-labels <- c("Full recording", "Full recording, once per second",
-            "Eligible clips, all samples", "Eligible clips, once per second",
-            "First 20 seconds, at least 16 readable", "First 20 seconds, all readable")
-rows <- vapply(seq_along(labels), function(i) {
-  r <- filter(tab, schedule == names(clip_sets)[i])
-  stopifnot(identical(r$city, c("Delhi", "Ho Chi Minh City")))
-  paste0(paste(c(labels[i], paste0(r$hits, "/", r$clips), one(r$clip_pct)), collapse = " & "), " \\\\")
-}, "")
-writeLines(c("\\begin{tabular}{@{}lrrrr@{}}", "\\toprule",
-             " & \\multicolumn{2}{c}{Clips with a peak} & \\multicolumn{2}{c}{Clips (\\%)} \\\\",
-             "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",
-             "Schedule & Delhi & HCMC & Delhi & HCMC \\\\",
-             "\\midrule", rows[1:2], "\\addlinespace", rows[3:5], "\\addlinespace",
-             rows[6], "\\bottomrule", "\\end{tabular}"), "tabs/cities.tex")
