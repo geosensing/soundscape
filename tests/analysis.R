@@ -43,6 +43,7 @@ for (city in c("Delhi", "Ho Chi Minh City")) {
   }
 }
 
+source("R/inputs.R")
 source("R/rider.R")
 stopifnot(all(is_test(c("Test 1.4", "1.4 test", "TEST!", "trial"), c("", "", "", "Test"))),
           !any(is_test(c("latest", "contest", "", NA), "")))
@@ -57,10 +58,17 @@ test_ids <- raw$id[is_test(raw$note, raw$title)]
 stopifnot(length(test_ids) == 15, setequal(test_ids, ex$id[ex$reason == "test"]),
           !any(ex$id %in% used$stop_id), !anyDuplicated(used$stop_id),
           setequal(raw$id, c(ex$id, used$stop_id[used$city == "hcmc"])))
+# Recover the marked traffic stops from the original notes, not the saved flag.
+del <- jsonlite::fromJSON("data/rider/export-2026-05-24/manifest.json")$noise_logs
+notes <- ifelse(is.na(del$note), "", del$note)
+flagged <- del$id[grepl("traffic (stop|jam)", notes, ignore.case = TRUE)]
+stopifnot(setequal(used$stop_id[used$traffic], intersect(flagged, used$stop_id)),
+          sum(used$traffic) == 99, !any(used$traffic[used$city == "hcmc"]))
+kept <- subset(used, !stop_id %in% flagged)
 reported <- read.csv("data/derived/city_road_results.csv")
 for (i in seq_len(nrow(reported))) {
   z <- reported[i, ]
-  a <- subset(used, city == z$city & distance_m <= z$cutoff_m)
+  a <- subset(kept, city == z$city & distance_m <= z$cutoff_m)
   gaps <- sapply(split(a, a$date), function(k) {
     major <- k$road_type %in% c("trunk", "primary", "secondary")
     residential <- k$road_type == "residential"
@@ -81,6 +89,7 @@ for (k in c(0, 10, 25, 50)) {
   m <- subset(members, diameter == k)
   stopifnot(!anyDuplicated(m$stop_id), setequal(m$stop_id, used$stop_id),
             !anyNA(m$site), !anyNA(m$latitude), !anyNA(m$longitude))
+  m <- subset(m, !stop_id %in% flagged)
   for (s in split(m, interaction(m$city, m$site, drop = TRUE))) {
     row <- subset(locations, diameter == k & city == s$city[1] & site == s$site[1])
     stopifnot(nrow(row) == 1, row$peak == max(s$max_db), row$visits == nrow(s))
@@ -90,7 +99,7 @@ for (k in c(0, 10, 25, 50)) {
     }
   }
 }
-stopifnot(sum(locations$diameter == 0) == nrow(used),
+stopifnot(sum(locations$diameter == 0) == nrow(kept),
           !any(read.csv("data/derived/delhi/rider_exclusions.csv")$reason == "test"))
 links <- read.csv("data/derived/video_stop_links.csv")
 clips <- subset(read.csv("data/derived/city_clips.csv"), schedule == "full")
@@ -106,10 +115,9 @@ stopifnot(nrow(compared) == nrow(observed), nrow(compared) == nrow(peaks),
 
 # Rebuild the contrasts from dates and raw form fields without paired().
 comparisons <- read.csv("data/derived/contrasts.csv")
-del <- jsonlite::fromJSON("data/rider/export-2026-05-24/manifest.json")$noise_logs
 for (code in c("delhi", "hcmc")) {
   records <- if (code == "delhi") del else raw
-  z <- subset(used, city == code & distance_m <= 25 & !is.na(group))
+  z <- subset(kept, city == code & distance_m <= 25 & !is.na(group))
   a <- records[match(z$stop_id, records$id), ]
   hour <- as.integer(substr(a$captured_at, 12, 13))
   minute <- as.integer(substr(a$captured_at, 15, 16))
@@ -143,12 +151,15 @@ for (code in c("delhi", "hcmc")) {
               abs(beta + margin - table$high[i]) < 1e-8)
   }
 }
-# Check the direction claimed in Figure 1 over the displayed range only.
+# Check what the text says about the overall curves and the two medians.
 peaks <- subset(locations, diameter == 25)
-for (k in 65:105) {
+gap <- vapply(65:105, function(k) {
   rates <- tapply(peaks$peak >= k, peaks$city, mean)
-  stopifnot(rates["delhi"] > rates["hcmc"])
-}
+  100 * (rates[["delhi"]] - rates[["hcmc"]])
+}, 0)
+medians <- tapply(peaks$peak, peaks$city, median)
+stopifnot(all(abs(gap) < 6), mean(gap[65:105 < 85] < 0) > .5, all(gap[65:105 > 86] > 0),
+          sprintf("%.1f", medians[["delhi"]]) == sprintf("%.1f", medians[["hcmc"]]))
 field <- arrow::read_parquet("data/derived/field_frames.parquet")
 # Cross-check pooled stop counts against the full-clip summaries, including repeat clips.
 counts <- aggregate(cbind(readable, high) ~ stop_id, merge(links, clips, by = "video_id"), sum)
@@ -192,7 +203,7 @@ curves <- read.csv("data/derived/road_curves.csv")
 counts <- read.csv("data/derived/road_locations.csv")
 stopifnot(nrow(curves) == 164, nrow(counts) == 6)
 for (code in c("delhi", "hcmc")) {
-  a <- subset(members, city == code & diameter == 25)
+  a <- subset(members, city == code & diameter == 25 & !stop_id %in% flagged)
   by_site <- split(a, a$site)
   classes <- vapply(by_site, function(s) {
     if (any(s$distance_m > 25)) return("other")
@@ -212,6 +223,11 @@ for (code in c("delhi", "hcmc")) {
   }
 }
 
+# Ho Chi Minh City leads on major roads at most levels from 75 to 90 dB, by most just above 80.
+major_gap <- with(subset(curves, road == "major"), tapply(share, list(level, city), sum))
+major_gap <- major_gap[, "delhi"] - major_gap[, "hcmc"]
+stopifnot(mean(major_gap[as.character(75:90)] < 0) > .5, names(which.min(major_gap)) %in% 80:82)
+
 # Every surveyed location contributes once, including other and unmatched roads.
 for (code in c("delhi", "hcmc")) {
   z <- subset(counts, city == code)
@@ -227,13 +243,11 @@ strata <- read.csv("data/derived/post_strata.csv")
 major_tags <- c("trunk", "primary", "secondary")
 collapse <- function(tag) ifelse(tag %in% major_tags, "major",
   ifelse(tag %in% c("residential", "tertiary", "service"), tag, "rest"))
-notes <- vapply(del$id, function(id) paste0("", del$note[del$id == id]), "")
-flagged <- del$id[grepl("traffic (stop|jam)", notes, ignore.case = TRUE)]
 stopifnot(nrow(strata) == 9)
 for (i in seq_len(nrow(strata))) {
   row <- strata[i, ]
   a <- subset(members, city == row$city & diameter == 25)
-  if (row$stops == "planned") a <- subset(a, !stop_id %in% flagged)
+  if (row$stops == "main") a <- subset(a, !stop_id %in% flagged)
   a <- a[order(-a$max_db), ]
   a <- a[!duplicated(a$site), ]
   weight <- rep(1, nrow(a))
@@ -247,22 +261,21 @@ for (i in seq_len(nrow(strata))) {
             abs(100 * sum(weight * (a$max_db >= 85)) / sum(weight) - row$estimate) < 1e-8)
 }
 
-# Recount Delhi without the stops marked in the original notes.
-a <- subset(members, city == "delhi" & diameter == 25 & !stop_id %in% flagged)
+# Recount Delhi with the marked traffic stops for the appendix.
+a <- subset(members, city == "delhi" & diameter == 25)
 peaks <- tapply(a$max_db, a$site, max)
-major <- tapply(a$distance_m <= 25 & a$road_type %in% major_tags, a$site, all)
-check <- c(Sites = length(peaks), Hits = sum(peaks >= 85),
-           Pct = sprintf("%.1f", 100 * mean(peaks >= 85)),
-           Ninety = sprintf("%.1f", 100 * mean(peaks >= 90)),
-           MajorSites = sum(major), MajorHits = sum(peaks[major] >= 85),
-           MajorPct = sprintf("%.1f", 100 * mean(peaks[major] >= 85)))
-stopifnot(all(sprintf("\\newcommand{\\bothdelhiPlanned%s}{%s}", names(check), check) %in%
-                readLines("ms/comparisons.tex")))
+for (g in c("", "major", "local")) {
+  tags <- if (g == "major") major_tags else "residential"
+  p <- if (nzchar(g)) peaks[tapply(a$distance_m <= 25 & a$road_type %in% tags, a$site, all)] else peaks
+  check <- c(Sites = length(p), Hits = sum(p >= 85), Pct = sprintf("%.1f", 100 * mean(p >= 85)))
+  stopifnot(all(sprintf("\\newcommand{\\bothdelhiEvery%s%s}{%s}", g, names(check), check) %in%
+                  readLines("ms/comparisons.tex")))
+}
 
-# The text says Ho Chi Minh City leads at most levels from 70 to 84 dB without them.
-other <- subset(locations, city == "hcmc" & diameter == 25)$peak
-gap <- sapply(65:105, function(k) mean(peaks >= k) - mean(other >= k))
-stopifnot(mean(gap[65:105 %in% 70:84] < 0) > .5, gap[65:105 == 90] > 0)
+# Riders in Ho Chi Minh City never logged more stops in a day than the plan listed.
+listed <- jsonlite::fromJSON(source_file("hcmc_plan"))$days
+logged <- table(arrow::read_parquet("data/derived/city_riders.parquet") |> subset(city == "hcmc", day))
+stopifnot(all(logged <= listed$stopCount[match(names(logged), listed$day)]))
 
 # Match the appendix counter to the section containing each labeled exhibit.
 tex <- readLines("ms/soundscape.tex")

@@ -46,12 +46,13 @@ check_plan <- function(r) {
        PlanRoutes = plan$uniqueItineraries, WayMedian = median(near))
 }
 
-daily <- paired(r)
-counts <- r |> filter(!is.na(group)) |> count(day, date, group) |>
+main <- filter(r, !traffic)
+daily <- paired(main)
+counts <- main |> filter(!is.na(group)) |> count(day, date, group) |>
   tidyr::pivot_wider(names_from = group, values_from = n, names_glue = "{group}_n")
 save_tab(left_join(daily, counts, by = "day") |> select(day, local, major, gap, local_n, major_n, date), "days")
-major <- filter(r, group == "major")
-home <- filter(r, group == "local")
+major <- filter(main, group == "major")
+home <- filter(main, group == "local")
 values <- c(list(
   Typical = median(d), Lo = quantile(d, .25), Hi = quantile(d, .75),
   Clips = nrow(clips), Total = nrow(u), Frames = nrow(x), Valid = length(d),
@@ -60,7 +61,6 @@ values <- c(list(
   RoadN = nrow(major), RoadHits = sum(major$peak), RoadPct = mean(major$high),
   HomeN = nrow(home), HomeHits = sum(home$peak), HomePct = mean(home$high),
   Days = nrow(daily), Higher = sum(daily$gap > 0),
-  FilteredRoad = mean(major$high[!major$traffic]), FilteredHome = mean(home$high[!home$traffic]),
   Stops = nrow(r), RiderN = nrow(r) + length(reasons), RiderPeak = sum(r$peak),
   RiderPct = mean(r$high), MaxMed = median(r$max_db), Missing = sum(reasons == "missing"),
   Inverted = sum(reasons == "inverted"), Duplicates = sum(reasons == "duplicate"),
@@ -82,8 +82,7 @@ values <- c(list(
   MainMed = median(filter(good, group == "major")$db),
   ResMed = median(filter(good, group == "local")$db),
   MainCount = sum(good$group == "major", na.rm = TRUE), ResCount = sum(good$group == "local", na.rm = TRUE)
-), check_plan(r), list(Traffic = sum(r$traffic),
-  FilterGap = road_fe(filter(r, !traffic))$gap))
+), check_plan(r), list(Traffic = sum(r$traffic)))
 format_value <- function(value) {
   stopifnot(length(value) == 1, !is.na(value))
   if (is.character(value)) return(value)

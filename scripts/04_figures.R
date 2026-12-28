@@ -49,7 +49,7 @@ curves <- do.call(rbind, lapply(split(locations, locations$city), function(z) {
 peak_plot <- ggplot(curves, aes(level, share, color = city, linetype = city)) +
   geom_vline(xintercept = 85, linewidth = .3, color = "grey65") +
   geom_line(linewidth = .8) +
-  geom_point(data = subset(curves, level %in% c(80, 85, 90)), size = 2) +
+  geom_point(data = subset(curves, level == 85), size = 2) +
   scale_x_continuous(breaks = seq(65, 105, 5)) +
   scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
   scale_color_manual(values = unname(paper_palette[c("accent", "ink")]),

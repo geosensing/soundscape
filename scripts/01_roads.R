@@ -18,12 +18,13 @@ print(count(exclusions, reason))
 h <- bind_rows(logs[screen$keep]) |>
   transmute(stop_id = id, day, date = format(as.POSIXct(captured_at, format = "%Y-%m-%dT%H:%M:%S",
                           tz = "UTC"), "%Y-%m-%d", tz = "Asia/Ho_Chi_Minh"), latitude, longitude,
-            min_db, max_db, photo_sha256)
+            min_db, max_db, photo_sha256, traffic = FALSE)
 delhi <- jsonlite::fromJSON("data/rider/readings.json")$readings
 d <- tibble(stop_id = delhi$id, day = delhi$metadata$day,
             date = substr(delhi$timestamp, 1, 10), latitude = delhi$gps$latitude,
             longitude = delhi$gps$longitude, min_db = delhi$reading$min_db,
-            max_db = delhi$reading$max_db, original_type = delhi$metadata$road_type)
+            max_db = delhi$reading$max_db, original_type = delhi$metadata$road_type,
+            traffic = delhi$metadata$is_traffic_stop | delhi$metadata$is_traffic_jam)
 stopifnot(nrow(h) + nrow(exclusions) == length(logs), !anyDuplicated(h$stop_id),
           all(h$longitude > 106 & h$longitude < 107), all(h$latitude > 10 & h$latitude < 11))
 # Match to the nearest motor road before grouping classes. A nearby service
@@ -45,14 +46,17 @@ arrow::write_parquet(r, file.path(out, "city_riders.parquet"))
 print(count(r, city, road_type), n = 50)
 print(r |> summarize(n = n(), med = median(distance_m), far = max(distance_m),
                      beyond = sum(distance_m > 25), .by = city))
+# Only the Delhi protocol asked for readings at traffic stops. Estimates leave them
+# out so that both cities describe the same kind of stop.
+main <- filter(r, !traffic)
 daily <- function(data, cutoff) {
   data |> filter(distance_m <= cutoff) |> group_by(city) |>
     group_modify(function(.x, .y) paired(.x)) |> ungroup() |> mutate(cutoff_m = cutoff)
 }
-days <- bind_rows(lapply(c(10, 25, 50), function(k) daily(r, k)))
+days <- bind_rows(lapply(c(10, 25, 50), function(k) daily(main, k)))
 write.csv(days, file.path(out, "city_road_days.csv"), row.names = FALSE)
 stats <- bind_rows(lapply(c(10, 25, 50), function(k) {
-  r |> filter(distance_m <= k) |> group_by(city) |>
+  main |> filter(distance_m <= k) |> group_by(city) |>
     group_modify(~ road_fe(.x)) |> ungroup() |> mutate(cutoff_m = k)
 }))
 print(stats)
@@ -60,11 +64,12 @@ write.csv(stats, file.path(out, "city_road_results.csv"), row.names = FALSE)
 v <- c(Input = length(logs), Test = sum(exclusions$reason == "test"),
        Outside = sum(exclusions$reason == "out_of_range"), Kept = nrow(h),
        NoPhoto = sum(is.na(h$photo_sha256)), Dates = n_distinct(h$date),
-       Legacy = road_fe(mutate(filter(r, city == "delhi"), group = road_group(original_type)))$gap)
+       Legacy = road_fe(mutate(filter(main, city == "delhi"), group = road_group(original_type)))$gap,
+       delhiEveryGap = road_fe(filter(r, city == "delhi", distance_m <= 25))$gap)
 for (code in c("delhi", "hcmc")) {
   s <- filter(stats, city == code)
   p <- filter(s, cutoff_m == 25)
-  stops <- filter(r, city == code, distance_m <= 25)
+  stops <- filter(main, city == code, distance_m <= 25)
   values <- c(Days = p$days, N = p$stops,
               Gap = p$gap, Low = p$low, High = p$high,
               Near = s$gap[s$cutoff_m == 10], Far = s$gap[s$cutoff_m == 50],

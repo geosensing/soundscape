@@ -8,8 +8,10 @@ At filmed stops where the meter reached 85 dB, we estimate total time
 at or above 85 dB and count returns after an intervening lower reading.
 Each stop counts once.
 We compare cities separately on residential streets and major roads.
-Each overall share uses all surveyed locations in that city, including
-other and unmatched roads. The appendix fits stop-level
+Each overall share uses all locations in that city, including other and
+unmatched roads, but not the 99 Delhi stops marked as traffic stops or jams.
+Ho Chi Minh City had no readings at traffic stops. The appendix reports Delhi
+with them. The appendix fits stop-level
 regressions with date fixed effects and CR2 intervals clustered by date.
 
 ## Build the paper
@@ -218,7 +220,8 @@ separate location analysis, complete-linkage clustering limits the distance
 between any two stops at a site to 25 meters. Both analyses also run with
 10 and 50 meters. A diameter of zero in location_results.csv denotes
 separate visits. Inspect locations.csv for one maximum per site and
-site_members.parquet for the contributing stops. These files and raw
+site_members.parquet for the contributing stops. The latter also holds the
+marked Delhi traffic stops, which locations.csv leaves out. These files and raw
 rider coordinates stay local.
 
 ### Study-area road lengths

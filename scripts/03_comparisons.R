@@ -16,11 +16,12 @@ keys <- bind_rows(
             time = format(as.POSIXct(captured_at, format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC"),
                           "%Y-%m-%dT%H:%M:%S", tz = "Asia/Ho_Chi_Minh"))
 )
-all_stops <- arrow::read_parquet(file.path(out, "city_riders.parquet")) |>
+every_stop <- arrow::read_parquet(file.path(out, "city_riders.parquet")) |>
   inner_join(keys, by = "stop_id", relationship = "one-to-one", unmatched = c("error", "drop")) |>
   mutate(period = as.integer(substr(time, 12, 13)) %/% 2,
          group = if_else(distance_m <= 25, group, NA_character_))
-stopifnot(all(all_stops$date == substr(all_stops$time, 1, 10)))
+stopifnot(all(every_stop$date == substr(every_stop$time, 1, 10)))
+all_stops <- filter(every_stop, !traffic)
 links <- read_tab("video_stop_links")
 frames <- arrow::read_parquet(file.path(out, "field_frames.parquet")) |>
   select(video_id, second, db) |>
@@ -91,7 +92,7 @@ contrasts <- all_stops |> group_by(city) |> group_modify(~ sensitivity(.x)) |> u
 save_tab(contrasts, "contrasts")
 # A repeated location gets one vote. Never let the loudest visit choose its road class.
 sites <- arrow::read_parquet(file.path(out, "site_members.parquet")) |>
-  filter(diameter == 25) |>
+  filter(diameter == 25, !traffic) |>
   mutate(road = case_when(distance_m <= 25 & !is.na(group) ~ group, TRUE ~ "other")) |>
   summarize(road = if (n_distinct(road) == 1) first(road) else "other",
             peak = max(max_db), .by = c(city, site))
@@ -128,13 +129,10 @@ class_sites <- function(visits) {
               peak = max(max_db), high = 100 * (peak >= 85), .by = c(city, site))
 }
 visits <- arrow::read_parquet(file.path(out, "site_members.parquet")) |> filter(diameter == 25)
-all_sites <- class_sites(visits)
-# Only the Delhi riders marked traffic stops.
-traffic_stops <- arrow::read_parquet(file.path(out, "riders.parquet")) |>
-  filter(traffic) |> pull(stop_id)
-planned_sites <- class_sites(filter(visits, city == "delhi", !stop_id %in% traffic_stops))
-stopifnot(all(all_sites$dates == 1))
-road_mix <- all_sites |> summarize(n = n(), pct = mean(high), .by = c(city, class)) |>
+main_sites <- class_sites(filter(visits, !traffic))
+every_site <- class_sites(filter(visits, city == "delhi"))
+stopifnot(all(main_sites$dates == 1), all(every_site$dates == 1))
+road_mix <- main_sites |> summarize(n = n(), pct = mean(high), .by = c(city, class)) |>
   mutate(sample_pct = 100 * n / sum(n), .by = city) |>
   left_join(mutate(mapped, km_pct = 100 * km / sum(km), .by = city),
             by = c("city", "class"), relationship = "one-to-one")
@@ -149,7 +147,7 @@ weighted <- function(sites) {
               service = post_stratify(z, km), .id = "weights") |> mutate(city = z$city[1])
   }))
 }
-post_strata <- bind_rows(all = weighted(all_sites), planned = weighted(planned_sites), .id = "stops")
+post_strata <- bind_rows(main = weighted(main_sites), every = weighted(every_site), .id = "stops")
 save_tab(post_strata, "post_strata")
 curves <- bind_rows(lapply(65:105, function(k) {
   sites |> filter(road != "other") |>
@@ -170,7 +168,7 @@ save_tab(stop_summary, "stop_summary")
 full <- read_tab("city_clips") |> filter(schedule == "full", readable > 0)
 v <- c()
 for (code in c("delhi", "hcmc")) {
-  z <- filter(all_stops, city == code)
+  z <- filter(every_stop, city == code)
   m <- filter(linked, city == code)
   t <- filter(exposure, city == code, at85 > 0)
   loud <- filter(m, at85 > 0)
@@ -186,7 +184,8 @@ for (code in c("delhi", "hcmc")) {
   extra <- road_fe(m, "excess")
   peaks <- read_tab("locations") |> filter(city == code, diameter == 25) |> pull(peak)
   vals <- c(Band = sum(peaks >= 90 & peaks < 95), Next = sum(peaks >= 95 & peaks < 100),
-            Near = sum(near <= 50), Distance = median(near),
+            Near = sum(near[!z$traffic] <= 50), Distance = median(near[!z$traffic]), PointCount = sum(trips$stopCount),
+            MarkedNearCount = sum(near[z$traffic] <= 50),
             Linked = nrow(m), Days = road_fe(m)$days, Video = sum(m$loudest >= 85),
             OnceCount = sum(loud$at85 == 1), PeakShare = median(100 * loud$at85 / loud$readable),
             Seconds = median(t$seconds85), Unknown = median(t$unknown), Span = median(t$length_s),
@@ -218,10 +217,10 @@ for (code in c("delhi", "hcmc")) {
   ints <- grepl("^(Band|Next|Near|Linked|Days|Video|Rider|Above|Fixed|VideoOnly|RiderOnly)$|Stops$|Hits$|Count$", names(vals))
   v <- c(v, setNames(ifelse(ints, sprintf("%.0f", vals), sprintf("%.1f", vals)), paste0(code, names(vals))))
 }
-planned_values <- function(z) c(Sites = nrow(z), Hits = sum(z$peak >= 85),
-                                Pct = sprintf("%.1f", mean(z$high)),
-                                Ninety = sprintf("%.1f", 100 * mean(z$peak >= 90)))
-v <- c(v, setNames(planned_values(planned_sites), paste0("delhiPlanned", c("Sites", "Hits", "Pct", "Ninety"))),
-       setNames(planned_values(filter(planned_sites, class == "major"))[1:3],
-                paste0("delhiPlannedMajor", c("Sites", "Hits", "Pct"))))
+every_values <- function(z) c(Sites = nrow(z), Hits = sum(z$peak >= 85),
+                              Pct = sprintf("%.1f", mean(z$high)))
+for (g in c("", "major", "local")) {
+  a <- every_values(if (nzchar(g)) filter(every_site, class == g) else every_site)
+  v <- c(v, setNames(a, paste0("delhiEvery", g, names(a))))
+}
 writeLines(sprintf("\\newcommand{\\both%s}{%s}", names(v), v), "ms/comparisons.tex")
