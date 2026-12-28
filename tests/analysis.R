@@ -247,6 +247,18 @@ for (i in seq_len(nrow(strata))) {
             abs(100 * sum(weight * (a$max_db >= 85)) / sum(weight) - row$estimate) < 1e-8)
 }
 
+# Recount Delhi without the stops marked in the original notes.
+a <- subset(members, city == "delhi" & diameter == 25 & !stop_id %in% flagged)
+peaks <- tapply(a$max_db, a$site, max)
+major <- tapply(a$distance_m <= 25 & a$road_type %in% major_tags, a$site, all)
+check <- c(Sites = length(peaks), Hits = sum(peaks >= 85),
+           Pct = sprintf("%.1f", 100 * mean(peaks >= 85)),
+           Ninety = sprintf("%.1f", 100 * mean(peaks >= 90)),
+           MajorSites = sum(major), MajorHits = sum(peaks[major] >= 85),
+           MajorPct = sprintf("%.1f", 100 * mean(peaks[major] >= 85)))
+stopifnot(all(sprintf("\\newcommand{\\bothdelhiPlanned%s}{%s}", names(check), check) %in%
+                readLines("ms/comparisons.tex")))
+
 # Match the appendix counter to the section containing each labeled exhibit.
 tex <- readLines("ms/soundscape.tex")
 aux <- readLines("ms/soundscape.aux")

@@ -58,7 +58,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Sound levels reached 85 decibels at \locdelhiSitePct\% of the locations motorcyclists surveyed in Delhi and \lochcmcSitePct\% of those they surveyed in Ho Chi Minh City. In each survey, the meter reached that level at about one in five locations on residential streets and two in three on major roads. Major roads accounted for a quarter of the locations in Delhi and a seventh in Ho Chi Minh City. In the subset of filmed stops where the meter reached 85 decibels, the median estimated time at or above that level was one second in each survey.
+Sound levels reached 85 decibels at \locdelhiSitePct\% of the locations motorcyclists surveyed in Delhi and \lochcmcSitePct\% of those they surveyed in Ho Chi Minh City. Without the stops that the Delhi rider marked as traffic stops or jams, the Delhi share was \bothdelhiPlannedPct\%. In each survey, the meter reached that level at about one in five locations on residential streets and two in three on major roads. Major roads accounted for a quarter of the locations in Delhi and a seventh in Ho Chi Minh City. In the subset of filmed stops where the meter reached 85 decibels, the median estimated time at or above that level was one second in each survey.
 \end{abstract}
 
 \section{Introduction}
@@ -71,6 +71,8 @@ How often does a brief visit to a street coincide with a loud sound? At 100 site
 Motorcyclists carried sound level meters along survey routes in Delhi and Ho Chi Minh City. At each stop they noted the lowest and highest readings. We use the highest reading at each location to estimate the share of places where the sound reached a given level during the visit. Where riders filmed their meters, we also estimate how long the sound remained at or above 85 dB and how often it returned to that level.
 
 A larger share of locations in Delhi reached 85 dB. The same holds for every whole decibel from 65 to 105. The difference grew from four percentage points at 80 dB to ten at 90 dB. On residential streets the two distributions were much closer.
+
+The overall difference depends on readings taken in traffic. Without the stops that the Delhi rider marked as traffic stops or jams, \bothdelhiPlannedPct\% of the Delhi locations reached 85 dB, close to the \lochcmcSitePct\% in Ho Chi Minh City.
 
 \clearpage
 \section{Peak Sound Levels in Delhi and Ho Chi Minh City}
@@ -92,13 +94,14 @@ At each threshold, the curve gives the percentage of the \locdelhiSiteN{} locati
 
 The median maximum was \locdelhiSiteMedian{} dB in Delhi and \lochcmcSiteMedian{} dB in Ho Chi Minh City. We chose 85 dB after examining the readings from both surveys. It falls above both medians. Experiments on annoyance and mental strain have yet to establish a threshold at that level (Appendix~\ref{app:energy}). At 80 dB the shares were closer together (\locdelhiEighty\% and \lochcmcEighty\%). At 90 dB they were farther apart (\locdelhiNinety\% and \lochcmcNinety\%).
 
+The Delhi protocol called for readings at traffic stops, and the rider marked \dnTraffic{} stops as traffic stops or jams. The notes in Ho Chi Minh City did not identify traffic stops, so we cannot tell how many readings there were taken in traffic. When we leave out the marked stops, \bothdelhiPlannedHits{} of \bothdelhiPlannedSites{} Delhi locations reached 85 dB (\bothdelhiPlannedPct\%), nearly the same share as in Ho Chi Minh City. At 90 dB the Delhi share falls to \bothdelhiPlannedNinety\%. Weighting each class of road by its mapped length also brings the two cities closer together (Appendix~\ref{app:mix}).
+
 The Delhi curve is nearly flat between 90 and 95 dB (Figure~\ref{fig:levels}). We found only \ifnum\bothdelhiBand=1 one location\else\bothdelhiBand{} locations\fi{} with a maximum of at least 90 but less than 95 dB, compared with \bothdelhiNext{} between 95 and just under 100 dB. The corresponding counts in Ho Chi Minh City were \bothhcmcBand{} and \bothhcmcNext{}. We cannot tell whether the scarcity of readings between 90 and 95 dB reflects street noise or how riders recorded it.
 
-\clearpage
 \section{Peak Sound Levels by Road Class}
 On residential streets, \bothdelhilocalSiteHits{} of \bothdelhilocalSiteCount{} locations in Delhi (\bothdelhilocalSitePct\%) and \bothhcmclocalSiteHits{} of \bothhcmclocalSiteCount{} in Ho Chi Minh City (\bothhcmclocalSitePct\%) reached 85 dB. The two curves track each other closely over much of the range in Figure~\ref{fig:roadcurves}.
 
-On major roads the curves cross. A larger share of the Ho Chi Minh City locations reached 80 dB. By 85 dB the order had reversed. In Delhi, \bothdelhimajorSiteHits{} of \bothdelhimajorSiteCount{} locations reached that level (\bothdelhimajorSitePct\%), compared with \bothhcmcmajorSiteHits{} of \bothhcmcmajorSiteCount{} in Ho Chi Minh City (\bothhcmcmajorSitePct\%). With only \bothhcmcmajorSiteCount{} locations on major roads in Ho Chi Minh City, a few readings can change the comparison.
+On major roads the curves cross. A larger share of the Ho Chi Minh City locations reached 80 dB. By 85 dB the order had reversed. In Delhi, \bothdelhimajorSiteHits{} of \bothdelhimajorSiteCount{} locations reached that level (\bothdelhimajorSitePct\%), compared with \bothhcmcmajorSiteHits{} of \bothhcmcmajorSiteCount{} in Ho Chi Minh City (\bothhcmcmajorSitePct\%). With only \bothhcmcmajorSiteCount{} locations on major roads in Ho Chi Minh City, a few readings can change the comparison. So can the traffic stops. Without them, \bothdelhiPlannedMajorHits{} of \bothdelhiPlannedMajorSites{} major-road locations in Delhi reached 85 dB (\bothdelhiPlannedMajorPct\%).
 
 \begin{figure}[H]
 \centering
@@ -112,7 +115,7 @@ Each curve gives the percentage of locations in the indicated city and road clas
 
 Figure~\ref{fig:roadcurves} omits \bothdelhiotherSiteCount{} locations in Delhi and \bothhcmcotherSiteCount{} in Ho Chi Minh City. Most were on other kinds of roads. A few had no road within 25 meters. Of these remaining locations, \bothdelhiotherSitePct\% in Delhi and \bothhcmcotherSitePct\% in Ho Chi Minh City reached 85 dB. Figure~\ref{fig:levels} includes these locations.
 
-Major roads accounted for roughly a quarter of the Delhi locations and a seventh of those in Ho Chi Minh City. The road network does not explain the difference. Major roads made up \bothdelhimajorKmShare\% of mapped road length in the Delhi study area and \bothhcmcmajorKmShare\% in Ho Chi Minh City (Appendix~\ref{app:mix}). Riders may have chosen different routes or stopped more frequently along major roads. In Delhi, for example, the field instructions called for measurements at traffic stops (Appendix~\ref{app:sites}). The surveys alone cannot tell us how much each explanation accounts for.
+Major roads accounted for roughly a quarter of the Delhi locations and a seventh of those in Ho Chi Minh City. The road network does not explain the difference, since major roads made up \bothdelhimajorKmShare\% of mapped road length in the Delhi study area and \bothhcmcmajorKmShare\% in Ho Chi Minh City (Appendix~\ref{app:mix}). Riders may have chosen different routes or stopped there more often. The Delhi instructions called for readings at traffic stops (Appendix~\ref{app:sites}). The surveys cannot separate these explanations.
 
 \clearpage
 \section{Duration and Recurrence of Loud Sounds}
@@ -148,7 +151,7 @@ Each stop counts once. We sum time across recordings from the same stop. A retur
 We left intervals with illegible readings unclassified. Counting all of that time as loud would raise the medians to \bothdelhiUpperTime{} seconds in Delhi and \bothhcmcUpperTime{} seconds in Ho Chi Minh City. Brief changes were easy to miss. With one sample per second we detected returns at only \bothdelhiSlowReturnCount{} and \bothhcmcSlowReturnCount{} of the same stops, respectively (Appendix~\ref{app:returns}).
 
 \section{Conclusion}
-Riders logged at least 85 dB at a larger share of locations in Delhi than in Ho Chi Minh City. On residential streets about a fifth of locations reached that level in each survey, and on major roads about two thirds did. Major roads made up a larger share of the Delhi sample. At about half the filmed stops that reached 85 dB, the meter fell below that level and reached it again.
+Riders logged at least 85 dB at a larger share of locations in Delhi than in Ho Chi Minh City. The shares were nearly equal once we left out the stops that the Delhi rider marked as traffic stops or jams. On residential streets about a fifth of locations reached that level in each survey, and on major roads about two thirds did. Major roads made up a larger share of the Delhi sample. At about half the filmed stops that reached 85 dB, the meter fell below that level and reached it again.
 
 Estimating residents' daily exposure would require knowing where they spend their time and how sound levels vary there. To learn how much honking contributes to the peaks, we would need to identify horn blasts in the audio and match them to the meter readings.
 
